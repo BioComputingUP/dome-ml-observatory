@@ -8,6 +8,7 @@ import { AppModule } from './app.module';
 import { setupSwagger } from './swagger/swagger';
 import { AppConfig } from './config/configuration';
 import { MongoUnavailableFilter } from './common/mongo-unavailable.filter';
+import { loadShed } from './common/load-shed';
 import { NEXT_CURSOR_HEADER, RECORD_COUNT_HEADER } from './export/export.controller';
 
 async function bootstrap(): Promise<void> {
@@ -26,6 +27,9 @@ async function bootstrap(): Promise<void> {
   // CSP off: this API serves JSON plus its own Swagger UI (which needs inline scripts to render)
   // under the same origin -- nginx's frontend image, not this one, is where a real CSP belongs.
   app.use(helmet({ contentSecurityPolicy: false }));
+
+  // Bounded backlog: past this many requests in progress, answer 503 at once. See load-shed.ts.
+  app.use(loadShed(config.get('maxInFlight', { infer: true })));
 
   // The throttler guard keys on req.ip, which Express reads from X-Forwarded-For only as far back
   // as it is told to trust. Behind the UI's nginx alone that is 1 hop. Production also has the

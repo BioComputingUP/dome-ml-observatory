@@ -83,6 +83,13 @@ class EnvironmentVariables {
   @Max(5)
   TRUST_PROXY_HOPS?: number;
 
+  // Requests in progress before the API sheds load with a 503. See common/load-shed.ts.
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(10_000)
+  MAX_IN_FLIGHT?: number;
+
   // Both rate limits are per minute per client IP. @Min(1) rather than @Min(0): zero would mean
   // "refuse every request", which is never what an operator means to type, and is indistinguishable
   // from the service being down.

@@ -14,6 +14,8 @@ export interface AppConfig {
    *  per-client rate limit, is the address that many hops back along X-Forwarded-For. Too low and
    *  every client shares the nearest proxy's bucket; too high and a client can spoof its address. */
   trustProxyHops: number;
+  /** Requests allowed in progress at once before the API answers 503 instead of queueing. */
+  maxInFlight: number;
   rateLimit: {
     /** Requests per minute per client IP for the ordinary read endpoints. */
     perMinute: number;
@@ -69,6 +71,7 @@ export const configuration = (): AppConfig => ({
     '',
   ),
   trustProxyHops: parseInt(process.env.TRUST_PROXY_HOPS ?? '1', 10),
+  maxInFlight: parseInt(process.env.MAX_IN_FLIGHT ?? '100', 10),
   rateLimit: {
     perMinute: parseInt(process.env.RATE_LIMIT_PER_MINUTE ?? '1200', 10),
     exportPerMinute: parseInt(process.env.EXPORT_RATE_LIMIT_PER_MINUTE ?? '60', 10),
