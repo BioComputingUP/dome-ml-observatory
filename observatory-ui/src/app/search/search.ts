@@ -140,7 +140,7 @@ export class Search {
       case 'prefix':
         return q.includes('*')
           ? { text: `Matching word beginnings for ${q}.${expanded}` }
-          : { text: `No whole-word matches for ${q}; showing words that begin with it.${expanded}` };
+          : { text: `No whole words matched ${q}. These results have words that begin with it.${expanded}` };
       default: {
         const single = !/\s/.test(q) && !q.includes('"');
         const few = this.total() > 0 && this.total() <= 100;
@@ -216,7 +216,7 @@ export class Search {
       chips.push({ label: `Year ${f.yearMin ?? '…'}–${f.yearMax ?? '…'}`, clear: { yearMin: undefined, yearMax: undefined } });
     }
     if (f.enrichedOnly) {
-      chips.push({ label: 'Enriched only', clear: { enrichedOnly: undefined } });
+      chips.push({ label: 'With model details', clear: { enrichedOnly: undefined } });
     }
 
     const listFacets: { key: keyof SearchFilters; label: string }[] = [
@@ -225,13 +225,13 @@ export class Search {
       { key: 'meshHeadings', label: 'MeSH' },
       { key: 'keywordsAuthor', label: 'Keyword' },
       { key: 'pubTypes', label: 'Type' },
-      { key: 'domainTier1', label: 'Domain 1' },
-      { key: 'domainTier2', label: 'Domain 2' },
-      { key: 'domainTier3', label: 'Domain 3' },
-      { key: 'learningParadigm', label: 'Paradigm' },
-      { key: 'modelFamily', label: 'Family' },
-      { key: 'modelUse', label: 'Use' },
-      { key: 'modelType', label: 'Method' },
+      { key: 'domainTier1', label: 'Domain' },
+      { key: 'domainTier2', label: 'Domain level 2' },
+      { key: 'domainTier3', label: 'Domain level 3' },
+      { key: 'learningParadigm', label: 'Learning paradigm' },
+      { key: 'modelFamily', label: 'Model family' },
+      { key: 'modelUse', label: 'Model use' },
+      { key: 'modelType', label: 'Model type' },
       { key: 'dataResources', label: 'Linked data' },
     ];
     for (const facet of listFacets) {
@@ -376,7 +376,7 @@ function searchErrorMessage(err: unknown): string {
     return 'Could not load results. Please try again.';
   }
   if (err.status === 503) {
-    return 'Database temporarily unavailable — please retry shortly.';
+    return 'The database is not responding. Try again in a moment.';
   }
   if (err.status === 400) {
     const msg: unknown = err.error?.message;

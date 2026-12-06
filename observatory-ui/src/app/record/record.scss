@@ -417,16 +417,6 @@
   }
 }
 
-.process-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  background-color: rgba(246, 103, 41, 0.12);
-  color: var(--observatory-accent-dark);
-}
 
 .verdict {
   font-weight: 600;
@@ -445,6 +435,18 @@
   font-size: var(--font-size-sm);
   line-height: 1.6;
   color: var(--status-neutral);
+}
+
+.provenance {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-sm);
+
+  summary {
+    cursor: pointer;
+    color: var(--observatory-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 
 .process-facts {

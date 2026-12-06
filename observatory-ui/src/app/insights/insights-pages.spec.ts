@@ -199,13 +199,13 @@ describe('Data page', () => {
 describe('Navbar', () => {
   beforeEach(() => setup());
 
-  it('lights "Data & Models" on both /data and /models', async () => {
+  it('lights "Data and models" on both /data and /models', async () => {
     const harness = await RouterTestingHarness.create('/data');
     const fixture = TestBed.createComponent(Navbar);
     TestBed.inject(HttpTestingController).match(() => true);
     fixture.detectChanges();
     const entry = () =>
-      [...(fixture.nativeElement as HTMLElement).querySelectorAll('a')].find((a) => a.textContent?.includes('Data & Models'))!;
+      [...(fixture.nativeElement as HTMLElement).querySelectorAll('a')].find((a) => a.textContent?.includes('Data and models'))!;
     expect(entry().classList).toContain('active');
     await harness.navigateByUrl('/models');
     TestBed.inject(HttpTestingController).match(() => true);

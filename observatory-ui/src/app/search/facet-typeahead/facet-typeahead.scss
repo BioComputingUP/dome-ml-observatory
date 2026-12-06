@@ -14,11 +14,6 @@
   margin-bottom: var(--space-2);
 }
 
-.facet-cap {
-  font-weight: 500;
-  font-size: var(--font-size-xs);
-  color: var(--status-neutral);
-}
 
 // MeSH headings' label links out to the NLM MeSH browser (facet-panel.html) -- inherits the
 // label's own colour/weight rather than the global link blue, then switches to the accent colour
@@ -124,4 +119,10 @@
   font-size: var(--font-size-xs);
   color: var(--status-neutral);
   margin: var(--space-2) 0 0;
+}
+
+.more-note {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
+  color: var(--status-neutral);
 }

@@ -196,7 +196,7 @@ describe('FacetPanel', () => {
     it('states the live enriched and positive counts once the stats arrive', () => {
       const { fixture } = setup();
       fixture.detectChanges();
-      expect(bannerText(fixture)).toContain('0 of 355,558 AI/ML papers are enriched');
+      expect(bannerText(fixture)).toContain('0 of 355,558 AI/ML methods papers have');
     });
 
     it('states no count at all before the stats arrive, rather than a false "0 of 0"', () => {
@@ -205,7 +205,7 @@ describe('FacetPanel', () => {
       fixture.componentRef.setInput('stats', null);
       fixture.detectChanges();
       expect(bannerText(fixture)).not.toMatch(/\d+ of \d+/);
-      expect(bannerText(fixture)).toContain('These filters only match enriched records.');
+      expect(bannerText(fixture)).toContain('These filters only find those papers.');
     });
   });
 
@@ -229,7 +229,7 @@ describe('FacetPanel', () => {
         f.querySelector('legend')?.textContent?.startsWith('Model use'),
       );
 
-    it('lists the vocabulary terms in the vocabulary order, with the cap and the live counts', () => {
+    it('lists the vocabulary terms in the vocabulary order, with the live counts', () => {
       const { fixture } = setup();
       fixture.componentRef.setInput('vocab', vocab(USES));
       // Counts arrive in descending-count order; the list keeps the vocabulary's.
@@ -246,7 +246,7 @@ describe('FacetPanel', () => {
       fixture.detectChanges();
 
       const fieldset = group(fixture);
-      expect(fieldset?.querySelector('legend')?.textContent).toContain('max 2');
+      expect(fieldset?.querySelector('legend')?.textContent?.trim()).toBe('Model use');
       const rows = [...(fieldset?.querySelectorAll('label.check') ?? [])].map((l) =>
         [...l.querySelectorAll('span')].map((span) => span.textContent?.trim()),
       );

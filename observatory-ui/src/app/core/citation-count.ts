@@ -25,5 +25,5 @@ export function citationCountNote(record: AiMlRecord): string {
   const from = SOURCE_NAMES[source ?? 'europepmc'] ?? source;
   const date = citationCountDate(record);
   const fetched = date ? `, fetched ${date}` : '';
-  return `Citation count from ${from}${fetched}. A snapshot refreshed periodically with the corpus, not a live figure.`;
+  return `Citation count from ${from}${fetched}. Updated with each corpus refresh.`;
 }

@@ -12,7 +12,7 @@ describe('citation count freshness', () => {
     const rec = record({ citation_count_updated: '2026-09-03T13:49:11.247182+00:00', citation_source: 'europepmc' });
     expect(citationCountDate(rec)).toBe('3 Sep 2026');
     expect(citationCountNote(rec)).toBe(
-      'Citation count from Europe PMC, fetched 3 Sep 2026. A snapshot refreshed periodically with the corpus, not a live figure.',
+      'Citation count from Europe PMC, fetched 3 Sep 2026. Updated with each corpus refresh.',
     );
   });
 
@@ -20,7 +20,7 @@ describe('citation count freshness', () => {
     const rec = record({});
     expect(citationCountDate(rec)).toBeNull();
     expect(citationCountNote(rec)).toBe(
-      'Citation count from Europe PMC. A snapshot refreshed periodically with the corpus, not a live figure.',
+      'Citation count from Europe PMC. Updated with each corpus refresh.',
     );
   });
 

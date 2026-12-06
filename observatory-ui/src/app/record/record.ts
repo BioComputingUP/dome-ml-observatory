@@ -212,9 +212,9 @@ export class RecordPage {
       case 'positive':
         return 'Classified as an AI/ML methods paper.';
       case 'negative':
-        return 'Screened out — not an AI/ML methods paper.';
+        return 'Not an AI/ML methods paper.';
       default:
-        return 'Undeterminable from the available metadata.';
+        return 'Could not be decided from the title and abstract.';
     }
   });
 
@@ -227,14 +227,14 @@ export class RecordPage {
     return [
       { label: 'Model', value: c.model_id, icon: 'icon-microchip' },
       {
-        label: 'Prompt version',
+        label: 'Prompt',
         value: c.prompt_version,
         icon: 'icon-documentation',
         href: promptUrl('classification', c.prompt_version),
       },
-      { label: 'Run at', value: c.timestamp, icon: 'icon-calendar-check' },
+      { label: 'Date', value: c.timestamp, icon: 'icon-calendar-check' },
       {
-        label: 'Criteria hash',
+        label: 'Criteria file (SHA-256)',
         value: c.ruleset_sha256,
         icon: 'icon-hashtag',
         mono: true,
@@ -248,12 +248,12 @@ export class RecordPage {
     return [
       { label: 'Model', value: e.model_id, icon: 'icon-microchip' },
       {
-        label: 'Prompt version',
+        label: 'Prompt',
         value: e.prompt_version,
         icon: 'icon-documentation',
         href: promptUrl('enrichment', e.prompt_version),
       },
-      { label: 'Run at', value: e.timestamp, icon: 'icon-calendar-check' },
+      { label: 'Date', value: e.timestamp, icon: 'icon-calendar-check' },
     ];
   });
 
@@ -262,12 +262,12 @@ export class RecordPage {
     const tag = (value: string, display = value) => ({ value, display });
     return [
       {
-        label: 'Domain (tier 1)',
+        label: 'Domain',
         values: cf.domain_tier1 ? [tag(cf.domain_tier1)] : [],
         param: 'd1',
       },
-      { label: 'Domain (tier 2)', values: cf.domain_tier2.map((v) => tag(v)), param: 'd2' },
-      { label: 'Domain (tier 3)', values: cf.domain_tier3.map((v) => tag(v)), param: 'd3' },
+      { label: 'Domain level 2', values: cf.domain_tier2.map((v) => tag(v)), param: 'd2' },
+      { label: 'Domain level 3', values: cf.domain_tier3.map((v) => tag(v)), param: 'd3' },
       {
         label: 'Learning paradigm',
         values: cf.learning_paradigm.map((v) => tag(v)),
@@ -290,8 +290,8 @@ export class RecordPage {
    *  collapsing to a paragraph. Enrichment reaches only a small share of the positives so far, so
    *  this is what most records show and it has to look deliberate rather than broken. */
   readonly enrichmentPlaceholders = [
-    'Domain (tier 1)',
-    'Domain (tier 2)',
+    'Domain',
+    'Domain level 2',
     'Learning paradigm',
     'Model family',
     'Model use',

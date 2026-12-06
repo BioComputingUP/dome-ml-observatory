@@ -27,7 +27,6 @@
           routerLink="/"
           routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: true }"
-          title="Home"
           (click)="collapseNav()"
           >Home</a
         >
@@ -37,7 +36,6 @@
           class="nav-item nav-link btn-navbar"
           routerLinkActive="active"
           routerLink="search"
-          title="Search & browse"
           (click)="collapseNav()"
           >Search</a
         >
@@ -47,7 +45,6 @@
           class="nav-item nav-link btn-navbar"
           routerLinkActive="active"
           routerLink="journals"
-          title="Journals & temporal trends"
           (click)="collapseNav()"
           >Journals</a
         >
@@ -60,9 +57,8 @@
           routerLink="data"
           [class.active]="insightsActive()"
           [attr.aria-current]="insightsActive() ? 'page' : null"
-          title="Data resources and models over time"
           (click)="collapseNav()"
-          >Data &amp; Models</a
+          >Data and models</a
         >
       </li>
       <li class="nav-item">
@@ -70,7 +66,6 @@
           class="nav-item nav-link btn-navbar"
           routerLinkActive="active"
           routerLink="download"
-          title="Bulk download"
           (click)="collapseNav()"
           >Download</a
         >
@@ -80,7 +75,6 @@
           class="nav-item nav-link btn-navbar"
           routerLinkActive="active"
           routerLink="about"
-          title="About"
           (click)="collapseNav()"
           >About</a
         >
@@ -90,9 +84,8 @@
           class="nav-item nav-link btn-navbar"
           routerLinkActive="active"
           routerLink="news"
-          title="News & Events"
           (click)="collapseNav()"
-          >News & Events</a
+          >News</a
         >
       </li>
     </ul>

@@ -24,10 +24,10 @@
   }
 
   @if (enriched()) {
-    <li class="badge-chip tone-positive">Enriched</li>
+    <li class="badge-chip tone-positive">Model details</li>
   } @else if (classification() === 'positive') {
-    <li class="badge-chip tone-neutral" title="No enrichment yet: the record has no abstract, or was added after the last enrichment round">
-      Not yet enriched
+    <li class="badge-chip tone-neutral" title="Model details are read from the abstract. This paper has no abstract, or was added after the last round.">
+      No model details
     </li>
   }
 </ul>

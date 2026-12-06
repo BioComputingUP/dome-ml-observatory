@@ -152,17 +152,17 @@
     }
   </section>
 
-  <!-- ============ AI/ML enrichment ============ -->
+  <!-- ============ Model details ============ -->
   <section class="facet-group enrichment" aria-labelledby="fg-enrich">
-    <h2 id="fg-enrich" class="facet-group-title">AI/ML enrichment</h2>
+    <h2 id="fg-enrich" class="facet-group-title">Model details</h2>
 
     <p class="coverage-banner">
-      <strong>Enrichment coverage.</strong>
       <span class="coverage-count">
         @if (enrichedCount() !== null && positiveCount() !== null) {
-          {{ enrichedCount() | number }} of {{ positiveCount() | number }} AI/ML papers are enriched.
+          {{ enrichedCount() | number }} of {{ positiveCount() | number }} AI/ML methods papers have
+          model details.
         }
-        These filters only match enriched records.
+        These filters only find those papers.
       </span>
     </p>
 
@@ -172,12 +172,12 @@
         [checked]="filters().enrichedOnly === true"
         (change)="toggleTriState('enrichedOnly', $any($event.target).checked ? true : undefined)"
       />
-      <span>Only show enriched records</span>
+      <span>Only papers with model details</span>
     </label>
 
     @if (domainTier1().length) {
       <fieldset class="facet-block">
-        <legend>Domain — tier 1 <span class="facet-cap">max 1</span></legend>
+        <legend>Domain</legend>
         @for (d of domainTier1(); track d) {
           <label class="check">
             <input
@@ -195,7 +195,7 @@
     }
 
     <app-facet-typeahead
-      label="Domain — tier 2"
+      label="Domain level 2"
       placeholder="Search EDAM topics…"
       [options]="domainTier2()"
       [selected]="filters().domainTier2 ?? []"
@@ -204,7 +204,7 @@
     />
 
     <app-facet-typeahead
-      label="Domain — tier 3"
+      label="Domain level 3"
       placeholder="Search EDAM topics…"
       [options]="domainTier3()"
       [selected]="filters().domainTier3 ?? []"
@@ -214,7 +214,7 @@
 
     @if (paradigms().length) {
       <fieldset class="facet-block">
-        <legend>Learning paradigm <span class="facet-cap">max {{ caps().learningParadigm }}</span></legend>
+        <legend>Learning paradigm</legend>
         @for (p of paradigms(); track p) {
           <label class="check">
             <input
@@ -233,7 +233,7 @@
 
     @if (modelFamilies().length) {
       <fieldset class="facet-block">
-        <legend>Model family <span class="facet-cap">max {{ caps().modelFamily }}</span></legend>
+        <legend>Model family</legend>
         @for (f of modelFamilies(); track f) {
           <label class="check">
             <input
@@ -252,7 +252,7 @@
 
     @if (modelUses().length) {
       <fieldset class="facet-block">
-        <legend>Model use <span class="facet-cap">max {{ caps().modelUse }}</span></legend>
+        <legend>Model use</legend>
         @for (u of modelUses(); track u) {
           <label class="check">
             <input
@@ -271,7 +271,7 @@
 
     <app-facet-typeahead
       label="Model type"
-      placeholder="Search methods…"
+      placeholder="Search model types…"
       [options]="modelTypes()"
       [selected]="filters().modelType ?? []"
       [displayFn]="modelTypeLabel"

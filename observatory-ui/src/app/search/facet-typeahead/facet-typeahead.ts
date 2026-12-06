@@ -18,6 +18,9 @@ import { Observable, Subject, catchError, debounceTime, distinctUntilChanged, of
  * paradigm 2, family 3) so the UI can't produce a filter combination the enrichment vocabulary
  * would never emit.
  */
+/** Options shown at once in the dropdown; typing narrows the rest. */
+const VISIBLE_OPTIONS = 20;
+
 @Component({
   selector: 'app-facet-typeahead',
   imports: [],
@@ -56,16 +59,23 @@ export class FacetTypeahead {
     return max !== undefined && this.selected().length >= max;
   });
 
-  readonly matches = computed(() => {
+  /** Every local option that matches what has been typed, before the list is cut to its
+   *  visible length -- so the list can say when there are more than it shows. */
+  private readonly allMatches = computed(() => {
     const chosen = new Set(this.selected());
     if (this.searchFn()) {
       return this.remoteMatches().filter((o) => !chosen.has(o));
     }
     const q = this.query().trim().toLowerCase();
-    return this.options()
-      .filter((o) => !chosen.has(o) && (q === '' || o.toLowerCase().includes(q)))
-      .slice(0, 20);
+    return this.options().filter((o) => !chosen.has(o) && (q === '' || o.toLowerCase().includes(q)));
   });
+
+  readonly matches = computed(() => this.allMatches().slice(0, VISIBLE_OPTIONS));
+
+  /** How many matching options the list is not showing; 0 when it shows them all. */
+  readonly hiddenCount = computed(() =>
+    this.searchFn() ? 0 : Math.max(0, this.allMatches().length - VISIBLE_OPTIONS),
+  );
 
   constructor() {
     this.query$

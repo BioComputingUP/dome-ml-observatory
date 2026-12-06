@@ -358,7 +358,8 @@ a.card {
   transition: border-color 0.15s ease;
 
   h2,
-  h3 {
+  h3,
+  h4 {
     color: var(--observatory-primary);
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -371,7 +372,8 @@ a.card {
     border-color: var(--observatory-accent);
 
     h2,
-    h3 {
+    h3,
+    h4 {
       color: var(--observatory-accent-dark);
     }
   }

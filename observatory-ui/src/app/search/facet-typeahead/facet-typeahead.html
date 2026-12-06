@@ -8,9 +8,6 @@
     } @else {
       {{ label() }}
     }
-    @if (maxSelections() !== undefined) {
-      <span class="facet-cap">max {{ maxSelections() }}</span>
-    }
   </label>
 
   @if (selected().length) {
@@ -25,7 +22,7 @@
   }
 
   @if (atLimit()) {
-    <p class="cap-note">Maximum of {{ maxSelections() }} selected. Remove one to choose another.</p>
+    <p class="cap-note">You can choose up to {{ maxSelections() }}. Remove one to choose another.</p>
   } @else {
     <input
       [id]="'ta-' + label()"
@@ -56,6 +53,9 @@
               {{ displayFn()(option) }}
             </button>
           </li>
+        }
+        @if (hiddenCount()) {
+          <li class="more-note" role="presentation">{{ hiddenCount() }} more. Type to narrow the list.</li>
         }
       </ul>
     } @else if (open() && query().trim()) {
