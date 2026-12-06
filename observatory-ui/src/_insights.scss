@@ -240,18 +240,25 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 3px var(--space-3) 3px 4px;
+  padding: 3px var(--space-3) 3px 3px;
 }
 
-// The designation's own logo. A white backing keeps the dark lettering legible on the selected
-// (navy) chip.
+// The designation's own logo, on a white pill that keeps the dark lettering legible on the
+// selected (navy) chip. The pill is inset 3px from the chip on every side and rounded the same
+// way, so it follows the chip's curve: a square-cornered backing ran across the chip's rounded
+// left edge. Height is fixed and width follows each logo's own proportions (content-box, so the
+// padding does not eat into the height, and no max-width): capping the width squashed the wide
+// EMBL-EBI and ELIXIR marks. overflow: visible because an object-fit image clips to its content
+// box, which shaved the last letter off the GCBR wordmark (its artwork ends on the viewBox edge).
 .ins-chip-logo {
-  height: 32px;
+  box-sizing: content-box;
+  height: 24px;
   width: auto;
-  max-width: 96px;
-  padding: 1px 4px;
+  object-fit: contain;
+  overflow: visible;
+  padding: 3px 10px;
   background-color: #ffffff;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
 }
 
 .ins-selects {
@@ -375,19 +382,10 @@
   }
 }
 
-// Each page's opening figures sit centred under the centred Data & Models header, the note below.
-:is(app-data-page, app-models-page) > .band:first-child .band-inner {
-  > .stat-pills {
-    justify-content: center;
-    margin-top: 0;
-  }
-
-  > .explainer {
-    text-align: center;
-
-    > p {
-      margin-inline: auto;
-      text-align: left;
-    }
-  }
+// Each page's opening figures sit centred under the centred Data & Models header. The "How these
+// are counted" note below them stays left-aligned with the page's content: centred, its summary
+// floated alone mid-page and its opened text jumped back to the left.
+:is(app-data-page, app-models-page) > .band:first-child .band-inner > .stat-pills {
+  justify-content: center;
+  margin-top: 0;
 }
