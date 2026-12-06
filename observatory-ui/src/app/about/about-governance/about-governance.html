@@ -2,9 +2,8 @@
   <div class="band-inner">
     <h1>Governance</h1>
     <p class="lead">
-      DOME Observatory is run by the BioComputing UP lab at the University of Padua (see
-      <a routerLink="/about/team">the team</a>). A Scientific Advisory Board oversees its
-      direction.
+      DOME Observatory is run by <a routerLink="/about/team">the BioComputing UP lab</a> at the
+      University of Padua, with a Scientific Advisory Board overseeing its direction.
     </p>
   </div>
 </div>
@@ -24,7 +23,7 @@
     <div class="member-grid">
       @for (m of advisory; track m.name) {
         <article class="member-card info-panel">
-          <img [src]="m.photo" [alt]="m.name" class="member-photo" width="140" height="140" decoding="async" />
+          <img [src]="m.photo" [alt]="m.name" class="member-photo" width="140" height="140" fetchpriority="high" />
           <h3>{{ m.name }}</h3>
           <p class="member-role">{{ m.focus }}</p>
           <p class="member-affiliation">{{ m.affiliation }}</p>

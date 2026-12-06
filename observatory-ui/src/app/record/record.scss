@@ -103,6 +103,25 @@
   }
 }
 
+// Links on the dark header band: white, underlined, orange on hover.
+.record-facts a {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  word-break: break-word;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--observatory-accent);
+  }
+}
+
+.read-at {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
 // ---------- Shared section furniture ----------------------------------------------------------
 .section-note {
   color: var(--status-neutral);
@@ -127,72 +146,12 @@
   }
 }
 
-// ---------- Article sources -------------------------------------------------------------------
-.access-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: var(--space-3);
-  list-style: none;
-  padding: 0;
-  margin: 0 0 var(--space-5);
-}
-
-.access-tile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-default);
-
-  &.tone-positive {
-    background-color: var(--status-positive-bg);
-    border-color: var(--status-positive-bg);
-
-    .access-value {
-      color: var(--status-positive);
-    }
-  }
-
-  &.tone-neutral {
-    background-color: var(--status-neutral-bg);
-
-    .access-value {
-      color: var(--status-neutral);
-    }
-  }
-
-  // "Not recorded" is not "no" -- it gets the uncertain tone, not the negative one.
-  &.tone-unknown {
-    background-color: var(--surface-card);
-    border-style: dashed;
-
-    .access-value {
-      color: var(--status-neutral);
-    }
-  }
-}
-
-.access-label {
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--status-neutral);
-}
-
-.access-value {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
-}
-
 .source-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: var(--space-4);
 }
 
-.source-card,
 .asset-card {
   display: flex;
   flex-direction: column;
@@ -293,6 +252,12 @@
   object-position: left center;
 }
 
+// A logo that spells out the name stands alone on its card, so it may be larger.
+.source-logo.wordmark {
+  height: 36px;
+  max-width: min(200px, 85%);
+}
+
 .source-icon {
   flex-shrink: 0;
   display: flex;
@@ -310,43 +275,6 @@
   color: var(--status-neutral);
   margin: 0;
   flex-grow: 1;
-}
-
-// The identifier lives on the card of the resource it belongs to, rather than in a separate
-// Identifiers list -- it is the thing you copy when you are already looking at that source.
-.source-id {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--border-default);
-
-  code {
-    font-size: var(--font-size-xs);
-    color: var(--observatory-primary);
-    word-break: break-all;
-  }
-}
-
-.source-id-label {
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--observatory-accent-dark);
-}
-
-.source-open {
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--observatory-accent-dark);
-  }
 }
 
 // ONE quiet dashed panel, deliberately not a grid of greyed-out placeholder boxes. The previous
@@ -387,12 +315,6 @@
 // Two components of one section, side by side, so the machine-made judgement and the machine-made
 // tagging are read together rather than as unrelated blocks.
 
-// Wider than the shared 70ch .section-note. At 70ch this specific sentence broke across three
-// lines with only two words on the third; 88ch lands it on two full lines. Scoped rather than
-// applied to .section-note globally, since the Article sources note reads correctly at 70ch.
-.process-note {
-  max-width: 88ch;
-}
 .process-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));

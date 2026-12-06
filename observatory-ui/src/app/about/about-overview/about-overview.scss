@@ -38,6 +38,29 @@ h1 {
   }
 }
 
+// The Observatory mark beside the page title.
+.hero-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+
+  h1 {
+    margin-bottom: 0;
+  }
+}
+
+.about-mark {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  padding: 6px;
+  // The mark is drawn in light strokes for the navy navbar; it sits on the same navy here.
+  background-color: var(--observatory-primary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
 .hero-copy p {
   line-height: 1.6;
 }

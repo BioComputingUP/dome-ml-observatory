@@ -125,6 +125,8 @@ export interface CrossLinkedAsset {
   explainer: string;
   url: string;
   logo?: string;
+  /** The logo spells out the name, so the card shows it without the text label. */
+  wordmark?: boolean;
   icon: string;
 }
 
@@ -163,6 +165,7 @@ export function crossLinkedAssets(record: AiMlRecord): CrossLinkedAsset[] {
       explainer: 'The structured DOME annotation of this method.',
       url: assetUrl(ids.dome_registry, (id) => `https://registry.dome-ml.org/review/${id}`),
       logo: 'assets/img/DOME_Registry_Rounded-cropped.svg',
+      wordmark: true,
       icon: 'icon-classification',
     });
   }
@@ -196,6 +199,7 @@ export function crossLinkedAssets(record: AiMlRecord): CrossLinkedAsset[] {
       explainer: 'Archived code or data deposit, with a citable DOI.',
       url: assetUrl(ids.zenodo, (id) => `https://zenodo.org/records/${id}`),
       logo: 'assets/img/zenodo-logo.svg',
+      wordmark: true,
       icon: 'icon-database',
     });
   }
@@ -207,6 +211,7 @@ export function crossLinkedAssets(record: AiMlRecord): CrossLinkedAsset[] {
       explainer: 'The associated dataset or notebook.',
       url: assetUrl(ids.kaggle, (id) => `https://www.kaggle.com/${id}`),
       logo: 'assets/img/Kaggle_logo.png',
+      wordmark: true,
       icon: 'icon-database',
     });
   }

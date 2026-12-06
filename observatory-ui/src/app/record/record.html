@@ -68,6 +68,31 @@
                 </dd>
               </div>
             }
+            @if (doi(); as d) {
+              <div class="record-fact">
+                <dt><i class="icon icon-common icon-link" aria-hidden="true"></i> DOI</dt>
+                <dd class="pid-value">
+                  <a [href]="d.url" target="_blank" rel="noopener">{{ d.id }}<span class="visually-hidden"> (opens in a new tab)</span></a>
+                  <app-copy-button [value]="d.id" label="DOI" />
+                </dd>
+              </div>
+            }
+            @if (readAt().length) {
+              <div class="record-fact">
+                <dt><i class="icon icon-common icon-book" aria-hidden="true"></i> Read at</dt>
+                <dd class="read-at">
+                  @for (link of readAt(); track link.label) {
+                    <a [href]="link.url" target="_blank" rel="noopener" [title]="link.idLabel + ' ' + link.idValue">{{ link.label }}<span class="visually-hidden"> (opens in a new tab)</span></a>
+                  }
+                </dd>
+              </div>
+            }
+            @if (licence()) {
+              <div class="record-fact">
+                <dt><i class="icon icon-common icon-copyright" aria-hidden="true"></i> Licence</dt>
+                <dd>{{ licence() }}</dd>
+              </div>
+            }
             <div class="record-fact">
               <dt><i class="icon icon-common icon-id-badge" aria-hidden="true"></i> Record ID</dt>
               <dd class="pid-value">
@@ -101,12 +126,6 @@
             <span class="icon-badge"><i class="icon icon-common icon-cogs" aria-hidden="true"></i></span>
             <h2>Classification and model details</h2>
           </div>
-          <p class="section-note process-note">
-            A language model wrote both panels below. The method was checked against expert
-            annotation, but no one has reviewed this record by hand.
-            <a routerLink="/about">How the corpus is built</a>.
-          </p>
-
           <div class="process-grid">
             <!-- Screening -->
             <section class="process-card info-panel">
@@ -228,13 +247,13 @@
                       <a [href]="asset.url" target="_blank" rel="noopener" class="asset-card card">
                         <div class="source-head">
                           @if (asset.logo) {
-                            <img [src]="asset.logo" [alt]="asset.label + ' logo'" class="source-logo" />
+                            <img [src]="asset.logo" [alt]="asset.wordmark ? '' : asset.label + ' logo'" class="source-logo" [class.wordmark]="asset.wordmark" />
                           } @else {
                             <span class="source-icon" aria-hidden="true">
                               <i class="icon icon-common" [class]="asset.icon"></i>
                             </span>
                           }
-                          <h4>{{ asset.label }}</h4>
+                          <h4 [class.visually-hidden]="asset.logo && asset.wordmark">{{ asset.label }}</h4>
                         </div>
                         <p class="source-explainer">{{ asset.explainer }}</p>
                         <span class="visually-hidden">(opens in a new tab)</span>
@@ -243,13 +262,13 @@
                       <div class="asset-card asset-card-multi card">
                         <div class="source-head">
                           @if (asset.logo) {
-                            <img [src]="asset.logo" [alt]="asset.label + ' logo'" class="source-logo" />
+                            <img [src]="asset.logo" [alt]="asset.wordmark ? '' : asset.label + ' logo'" class="source-logo" [class.wordmark]="asset.wordmark" />
                           } @else {
                             <span class="source-icon" aria-hidden="true">
                               <i class="icon icon-common" [class]="asset.icon"></i>
                             </span>
                           }
-                          <h4>{{ asset.label }}</h4>
+                          <h4 [class.visually-hidden]="asset.logo && asset.wordmark">{{ asset.label }}</h4>
                         </div>
                         <p class="source-explainer">{{ asset.explainer }}</p>
                         @if (asset.links.length) {
@@ -300,65 +319,6 @@
             <p class="crosslink-empty">
               <strong>No links yet.</strong> This paper's data links have not been looked up.
             </p>
-          }
-        </div>
-      </div>
-
-      <!-- ===== Article sources, with access shown alongside them ===== -->
-      <div class="band band-tint">
-        <div class="band-inner">
-          <div class="card-header">
-            <span class="icon-badge"><i class="icon icon-common icon-globe" aria-hidden="true"></i></span>
-            <h2>Article sources</h2>
-          </div>
-          <p class="section-note">
-            Where to read the paper, and where it is indexed.
-          </p>
-
-          <ul class="access-tiles">
-            <li class="access-tile" [class]="'tone-' + access().openAccess.tone">
-              <span class="access-label">Access</span>
-              <span class="access-value">{{ access().openAccess.text }}</span>
-            </li>
-            <li class="access-tile" [class]="'tone-' + access().licence.tone">
-              <span class="access-label">Licence</span>
-              <span class="access-value">{{ access().licence.text }}</span>
-            </li>
-            <li class="access-tile" [class]="'tone-' + access().fulltext.tone">
-              <span class="access-label">Full text</span>
-              <span class="access-value">{{ access().fulltext.text }}</span>
-            </li>
-          </ul>
-
-          @if (sources().length) {
-            <div class="source-grid">
-              @for (source of sources(); track source.label) {
-                <div class="source-card info-panel">
-                  <div class="source-head">
-                    @if (source.logo) {
-                      <img [src]="source.logo" [alt]="source.label + ' logo'" class="source-logo" />
-                    } @else {
-                      <span class="source-icon" aria-hidden="true">
-                        <i class="icon icon-common" [class]="source.icon"></i>
-                      </span>
-                    }
-                    <h3>{{ source.label }}</h3>
-                  </div>
-                  <p class="source-explainer">{{ source.explainer }}</p>
-                  <div class="source-id">
-                    <span class="source-id-label">{{ source.idLabel }}</span>
-                    <code>{{ source.idValue }}</code>
-                    <app-copy-button [value]="source.idValue" [label]="source.idLabel" />
-                  </div>
-                  <a [href]="source.url" target="_blank" rel="noopener" class="source-open">
-                    View at {{ source.label }}
-                    <span class="visually-hidden">(opens in a new tab)</span>
-                  </a>
-                </div>
-              }
-            </div>
-          } @else {
-            <p class="section-note">No external identifier is recorded for this article.</p>
           }
         </div>
       </div>

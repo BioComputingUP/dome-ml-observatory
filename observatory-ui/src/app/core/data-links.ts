@@ -59,6 +59,8 @@ export interface DataLinkAsset extends Omit<CrossLinkedAsset, 'group' | 'url'> {
 interface ResourceStyle {
   group?: DataLinkGroup;
   logo?: string;
+  /** The logo spells out the resource's name, so the card shows it without the text label. */
+  wordmark?: boolean;
   icon?: string;
 }
 
@@ -67,45 +69,45 @@ const EBISEARCH_ROUTES = new Set(['ebisearch_xref', 'ebisearch_domain']);
 
 /** Per-slug overrides: where a logo exists in assets/img/, or the category's default is wrong. */
 const RESOURCE_STYLES: Record<string, ResourceStyle> = {
-  zenodo: { logo: 'assets/img/zenodo-logo.svg' },
-  kaggle: { logo: 'assets/img/Kaggle_logo.png' },
+  zenodo: { logo: 'assets/img/zenodo-logo.svg', wordmark: true },
+  kaggle: { logo: 'assets/img/Kaggle_logo.png', wordmark: true },
   huggingface: { group: 'Models', logo: 'assets/img/hf-logo.svg', icon: 'icon-microchip' },
   github: { group: 'Code', logo: 'assets/img/GitHub-Mark-64px.png', icon: 'icon-code-branch' },
   software_heritage: { group: 'Code', logo: 'assets/img/resources/software_heritage.svg', icon: 'icon-archive' },
   code_ocean: { group: 'Code', icon: 'icon-code' },
   biomodels: { group: 'Models', logo: 'assets/img/resources/biomodels.png', icon: 'icon-sitemap' },
   alphafold: { icon: 'icon-microchip' },
-  biostudies: { group: 'Supplementary', logo: 'assets/img/resources/biostudies.png', icon: 'icon-archive' },
+  biostudies: { group: 'Supplementary', logo: 'assets/img/resources/biostudies.png', wordmark: true, icon: 'icon-archive' },
   rrid: { logo: 'assets/img/resources/rrid.png', icon: 'icon-tag' },
   biotools: { logo: 'assets/img/biotools-logo.svg' },
   // Each resource's own logo, downloaded from its own site (2026-12-06) and served from here:
   // the CSP allows images from this origin only. OMIM, IGSR and AlphaFold DB publish no logo
   // file, and OSF's is white for dark backgrounds, so those keep their icon.
-  arrayexpress: { logo: 'assets/img/resources/arrayexpress.png' },
-  cellosaurus: { logo: 'assets/img/resources/cellosaurus.png' },
+  arrayexpress: { logo: 'assets/img/resources/arrayexpress.png', wordmark: true },
+  cellosaurus: { logo: 'assets/img/resources/cellosaurus.png', wordmark: true },
   chembl: { logo: 'assets/img/resources/chembl.png' },
-  clinicaltrials: { logo: 'assets/img/resources/clinicaltrials.svg' },
-  dataverse: { logo: 'assets/img/resources/dataverse.svg' },
-  dryad: { logo: 'assets/img/resources/dryad.png' },
-  ega: { logo: 'assets/img/resources/ega.png' },
-  emdb: { logo: 'assets/img/resources/emdb.png' },
-  empiar: { logo: 'assets/img/resources/empiar.png' },
-  ena: { logo: 'assets/img/resources/ena.svg' },
+  clinicaltrials: { logo: 'assets/img/resources/clinicaltrials.svg', wordmark: true },
+  dataverse: { logo: 'assets/img/resources/dataverse.svg', wordmark: true },
+  dryad: { logo: 'assets/img/resources/dryad.png', wordmark: true },
+  ega: { logo: 'assets/img/resources/ega.png', wordmark: true },
+  emdb: { logo: 'assets/img/resources/emdb.png', wordmark: true },
+  empiar: { logo: 'assets/img/resources/empiar.png', wordmark: true },
+  ena: { logo: 'assets/img/resources/ena.svg', wordmark: true },
   ena_assembly: { logo: 'assets/img/resources/ena.svg' },
-  ensembl: { logo: 'assets/img/resources/ensembl.svg' },
-  figshare: { logo: 'assets/img/resources/figshare.svg' },
-  go: { logo: 'assets/img/resources/go.png' },
+  ensembl: { logo: 'assets/img/resources/ensembl.svg', wordmark: true },
+  figshare: { logo: 'assets/img/resources/figshare.svg', wordmark: true },
+  go: { logo: 'assets/img/resources/go.png', wordmark: true },
   gwas: { logo: 'assets/img/resources/gwas.png' },
-  hpa: { logo: 'assets/img/resources/hpa.svg' },
+  hpa: { logo: 'assets/img/resources/hpa.svg', wordmark: true },
   interpro: { logo: 'assets/img/resources/interpro.png' },
-  mendeley_data: { logo: 'assets/img/resources/mendeley_data.svg' },
+  mendeley_data: { logo: 'assets/img/resources/mendeley_data.svg', wordmark: true },
   metabolights: { logo: 'assets/img/resources/metabolights.png' },
   pdb: { logo: 'assets/img/resources/pdb.png' },
-  pfam: { logo: 'assets/img/resources/pfam.png' },
-  pride: { logo: 'assets/img/resources/pride.png' },
-  reactome: { logo: 'assets/img/resources/reactome.svg' },
-  tcia: { logo: 'assets/img/resources/tcia.png' },
-  uniprot: { logo: 'assets/img/resources/uniprot.svg' },
+  pfam: { logo: 'assets/img/resources/pfam.png', wordmark: true },
+  pride: { logo: 'assets/img/resources/pride.png', wordmark: true },
+  reactome: { logo: 'assets/img/resources/reactome.svg', wordmark: true },
+  tcia: { logo: 'assets/img/resources/tcia.png', wordmark: true },
+  uniprot: { logo: 'assets/img/resources/uniprot.svg', wordmark: true },
   // The NCBI resources share NCBI's own logo.
   bioproject: { logo: 'assets/img/resources/ncbi.png' },
   biosample: { logo: 'assets/img/resources/ncbi.png' },
@@ -114,7 +116,7 @@ const RESOURCE_STYLES: Record<string, ResourceStyle> = {
   refseq: { logo: 'assets/img/resources/ncbi.png' },
   refsnp: { logo: 'assets/img/resources/ncbi.png' },
   // The -cropped variant, as on the integrations page: the full SVG is mostly empty canvas.
-  dome_registry: { logo: 'assets/img/DOME_Registry_Rounded-cropped.svg' },
+  dome_registry: { logo: 'assets/img/DOME_Registry_Rounded-cropped.svg', wordmark: true },
 };
 
 /** Icon by category, for every slug without an override. */
@@ -284,11 +286,17 @@ export function provenanceLabel(resource: DataLinkResource): string {
   return obtainedByLabel(resource.obtained_by);
 }
 
-function styleFor(resource: DataLinkResource): { group: DataLinkGroup; logo?: string; icon: string } {
+function styleFor(resource: DataLinkResource): {
+  group: DataLinkGroup;
+  logo?: string;
+  wordmark?: boolean;
+  icon: string;
+} {
   const override = RESOURCE_STYLES[resource.resource] ?? {};
   return {
     group: override.group ?? CATEGORY_GROUPS[resource.category] ?? 'Data',
     logo: override.logo,
+    wordmark: override.wordmark,
     icon: override.icon ?? CATEGORY_ICONS[resource.category] ?? DEFAULT_ICON,
   };
 }
@@ -338,6 +346,7 @@ export function dataLinkAssets(record: AiMlRecord): DataLinkAsset[] {
       links: single ? [] : stored.map((l) => ({ id: l.id, title: l.title, url: l.url })),
       seeAll: single ? null : seeAllFor(resource, stored, articlePage),
       logo: style.logo,
+      wordmark: style.wordmark,
       icon: style.icon,
     });
   }

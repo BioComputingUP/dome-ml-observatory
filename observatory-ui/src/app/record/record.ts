@@ -17,7 +17,7 @@ import {
 } from '../core/data-links';
 import { plainText, richAbstract, richTitle, truncatePlain } from '../core/rich-text';
 import { StructuredData } from '../core/structured-data';
-import { isPreprint, preprintServer, publicationVenue } from '../core/venue';
+import { publicationVenue } from '../core/venue';
 import { SearchStateService } from '../core/search-state.service';
 import { toBibtex, toRis } from '../core/citation';
 import { citationCountDate, citationCountNote } from '../core/citation-count';
@@ -150,7 +150,19 @@ export class RecordPage {
   readonly pid = computed(() => this.rec()._id);
 
   // ---- Article sources and assets ------------------------------------------------------------
-  readonly sources = computed(() => articleSources(this.rec()));
+  /** The DOI, linked to its resolver; it leads to the publisher's version of record. */
+  readonly doi = computed(() => {
+    const id = this.rec().identifiers.doi?.trim();
+    return id ? { id, url: `https://doi.org/${id}` } : null;
+  });
+
+  /** Where the article itself can be read, for the header's "Read at" row. The publisher is
+   *  reached by the DOI row. */
+  readonly readAt = computed(() =>
+    articleSources(this.rec())
+      .filter((s) => s.label !== 'Publisher')
+      .map((s) => ({ ...s, label: s.label === 'PMC full text' ? 'PMC' : s.label })),
+  );
   /** The reserved cross-links (identifiers.*) and the data links, as one list of cards. Each
    *  data-link card is one linked resource -- PDB, GEO, bio.tools, the DOME Registry, the BioStudies
    *  supplementary entry -- one click from the source; see core/data-links.ts. */
@@ -188,27 +200,9 @@ export class RecordPage {
    *  pass has reached this record, in which case the empty state says so. */
   readonly dataLinksNote = computed(() => dataLinksNote(this.rec()));
 
-  // ---- Access. `null` means "not recorded", which is not the same as "no". -------------------
-  readonly access = computed(() => {
-    const rec = this.rec();
-    const a = rec.source.access;
-    const yesNo = (value: boolean | null | undefined, yes: string, no: string) =>
-      value == null ? { text: 'Not recorded', tone: 'unknown' } : value
-        ? { text: yes, tone: 'positive' }
-        : { text: no, tone: 'neutral' };
-    return {
-      // A preprint is free to read on its server, whatever Europe PMC holds (status-badge.ts).
-      openAccess: isPreprint(rec)
-        ? { text: 'Open access', tone: 'positive' }
-        : yesNo(a.open_access, 'Open access', 'Closed access'),
-      fulltext: isPreprint(rec)
-        ? { text: `On ${preprintServer(rec) ?? 'the preprint server'}`, tone: 'positive' }
-        : yesNo(a.fulltext_available, 'Available', 'Not available'),
-      licence: a.license
-        ? { text: a.license.toUpperCase(), tone: 'positive' }
-        : { text: 'Not recorded', tone: 'unknown' },
-    };
-  });
+  /** The article's licence as recorded; null when none is (an empty string means Europe PMC
+   *  disclosed none). */
+  readonly licence = computed(() => this.rec().source.access.license?.toUpperCase() || null);
 
   // ---- Screening + enrichment ----------------------------------------------------------------
   readonly enriched = computed(() => isEnriched(this.rec()));
