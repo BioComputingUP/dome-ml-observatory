@@ -143,8 +143,14 @@
         A separate pass tags positively-classified records with EDAM domain, learning paradigm,
         model family, model use and model type. The fields and their permitted terms are defined in
         <a [href]="schemaUrl()" target="_blank" rel="noopener">the current schema release</a>. It
-        runs in batches, one cohort of records at a time, and each batch is logged below, newest
-        first.
+        reads each record's title and abstract, runs in rounds, one cohort of records at a time, and
+        each round is logged below, newest first.
+      </p>
+      <p class="round-intro">
+        Each enrichment is checked against the vocabularies as it is loaded. A term that belongs to
+        another field moves to that field when it has room. A recognised synonym or spelling of a
+        vocabulary term, such as <em>Endocrinology</em> for <em>Endocrinology and metabolism</em>, is
+        replaced by that term. Anything else is removed. Each change is recorded on the record.
       </p>
 
       <div class="coverage coverage-lead">
@@ -268,7 +274,7 @@
 </div>
 
 @if (corrections.length > 0) {
-  <div class="band">
+  <div class="band band-tint">
     <div class="band-inner">
       <h2><i class="icon icon-common icon-redo" aria-hidden="true"></i>Corrections</h2>
       <p class="round-intro">
@@ -310,7 +316,7 @@
   </div>
 }
 
-<div class="band band-tint">
+<div class="band">
   <div class="band-inner">
     <h2><i class="icon icon-common icon-rocket" aria-hidden="true"></i>Future rounds</h2>
     <p class="future-intro">
@@ -329,7 +335,8 @@
       </li>
       <li>
         <i class="icon icon-common icon-tags" aria-hidden="true"></i>
-        Enrichment batches, tagging positively-classified records with domain and method.
+        Enrichment of the positive records each new pull adds, and of the 151 records whose answer
+        was cut off at the length limit in enrichment round 3.
       </li>
     </ul>
   </div>

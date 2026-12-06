@@ -196,7 +196,7 @@ describe('FacetPanel', () => {
     it('states the live enriched and positive counts once the stats arrive', () => {
       const { fixture } = setup();
       fixture.detectChanges();
-      expect(bannerText(fixture)).toContain('0 of 355,558 AI/ML papers enriched so far');
+      expect(bannerText(fixture)).toContain('0 of 355,558 AI/ML papers are enriched');
     });
 
     it('states no count at all before the stats arrive, rather than a false "0 of 0"', () => {

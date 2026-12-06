@@ -51,4 +51,12 @@ describe('StatusBadge', () => {
     expect(shown).toContain('Open access');
     expect(shown).toContain('Full text');
   });
+
+  it('says "Not yet enriched" only on a positive record: the others are never enriched', () => {
+    const access = { open_access: false, license: null, fulltext_available: false };
+    expect(chips(record(access), 'record')).toContain('Not yet enriched');
+    const negative = record(access);
+    negative.llm_classification.classification = 'negative';
+    expect(chips(negative, 'record')).not.toContain('Not yet enriched');
+  });
 });

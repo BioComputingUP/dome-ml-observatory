@@ -32,6 +32,9 @@ const CRITERIA_PINS: Record<string, string> = {
 const PROMPT_PINS: Record<string, string> = {
   v1: FIRST_COMMIT,
   e1: FIRST_COMMIT,
+  // The commits that added prompts/enrichment_system_message.e2.txt and .e3.txt; both are frozen.
+  e2: '97456a73c3a75baf1d40391e148cdd4af14ea3b9',
+  e3: 'c6086ba0f6c001d598aab4f040ea854ffb039213',
 };
 
 const PROMPT_FILES: Record<'classification' | 'enrichment', string> = {

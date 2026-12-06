@@ -139,9 +139,13 @@
         </div>
         <p>
           A separate pass tags positively-classified records with EDAM domain, learning paradigm,
-          model family, model use and model type, drawn from published controlled vocabularies. It
-          has run on part of the corpus so far. The <a routerLink="/search">search page</a> shows
-          the current coverage, and the <a routerLink="/models">Models page</a> what it has found.
+          model family, model use and model type, drawn from published controlled vocabularies,
+          reading each record's title and abstract.
+          @if (corpus(); as c) {
+            {{ c.enriched | number }} of the {{ c.positive | number }} positive records are enriched.
+          }
+          The <a routerLink="/about/processing">processing history</a> lists each enrichment round,
+          and the <a routerLink="/models">Models page</a> shows what it has found.
         </p>
       </li>
     </ol>
@@ -160,8 +164,9 @@
         expert benchmark before it was run on the whole corpus (see <em>Method validation</em>
         above), so figures across the corpus are reliable. No individual record has been checked
         by a curator, though, so treat a single record's tags as a starting point.</li>
-      <li><strong>Enrichment coverage is partial:</strong> the pass has run on part of the corpus,
-        so most records still show "not yet enriched".</li>
+      <li><strong>Enrichment reads the abstract, not the full text:</strong> a record's tags say
+        what its title and abstract report. A positive record with no abstract is not enriched, and
+        one added since the last enrichment round waits for the next.</li>
       <li><strong>Cross-links are partly filled:</strong> data links from Europe PMC and EBI Search,
         and DOME Registry entries, are on the records. The Hugging Face, Kaggle and Zenodo fields
         are reserved in <a [href]="schemaUrl()" target="_blank" rel="noopener">the schema</a> but
@@ -217,7 +222,7 @@
 
     <p class="pub-note">
       The corpus itself is derived from Europe PMC, which has its own citation.
-      <a routerLink="/about/licensing">Licensing &amp; Citation</a> gives the full attribution.
+      <a routerLink="/about/licensing">Licensing &amp; citation</a> gives the full attribution.
     </p>
   </div>
 </div>

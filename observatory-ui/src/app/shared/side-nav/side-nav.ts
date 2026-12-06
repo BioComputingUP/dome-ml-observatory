@@ -26,7 +26,7 @@ export class SideNav {
 
   constructor() {
     // The pill strip (narrow-screen fallback) can overflow sideways with enough items -- e.g.
-    // About's 5 entries including "Licensing & Citation". Without this, landing deep in a
+    // About's 5 entries including "Licensing & citation". Without this, landing deep in a
     // section (or navigating within it) can leave the active pill scrolled out of view, so the
     // page looks like it's on a different section than it actually is. router-outlet stays put
     // across sub-page navigation within About/Download -- this component isn't recreated -- so

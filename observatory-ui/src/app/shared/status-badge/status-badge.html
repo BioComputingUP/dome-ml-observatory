@@ -25,8 +25,8 @@
 
   @if (enriched()) {
     <li class="badge-chip tone-positive">Enriched</li>
-  } @else {
-    <li class="badge-chip tone-neutral" title="The AI/ML enrichment pass has not run on this record yet">
+  } @else if (classification() === 'positive') {
+    <li class="badge-chip tone-neutral" title="No enrichment yet: the record has no abstract, or was added after the last enrichment round">
       Not yet enriched
     </li>
   }

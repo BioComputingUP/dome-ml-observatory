@@ -82,8 +82,8 @@
         <h2 id="use-h">How models are used</h2>
         <p class="ins-lead">
           Whether a paper trains its own model, adapts a pretrained one, applies one as it comes, or
-          prompts a language model. Only the later enrichment rounds record this, so the chart
-          covers {{ d.coverage.withModelUse | number }} papers.
+          prompts a language model. The chart covers the {{ d.coverage.withModelUse | number }}
+          papers with a model use recorded.
         </p>
         <app-stacked-bars
           [series]="useStack().series"

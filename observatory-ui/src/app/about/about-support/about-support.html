@@ -285,8 +285,9 @@
         Enrichment is the second pass: domain, learning paradigm, model family, model use and model
         type, drawn from controlled vocabularies defined in
         <a [href]="schemaUrl()" target="_blank" rel="noopener">schema release v{{ schemaVersion() }}</a>.
-        It has run on part of the corpus so far, and a record outside those rounds has these fields
-        empty.
+        It reads each positive record's title and abstract. A positive record shows "not yet
+        enriched" when it has no abstract, or when it was added after the last enrichment round and
+        waits for the next. Negative and undeterminable records are not enriched.
       </p>
       <p>
         The <a routerLink="/about/processing">processing history</a> page reports how many records
