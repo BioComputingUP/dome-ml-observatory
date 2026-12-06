@@ -96,10 +96,6 @@ details.round-card {
     color: var(--observatory-primary);
     transition: color 0.15s ease;
   }
-
-  .badge-chip {
-    flex: none;
-  }
 }
 
 .round-card[open] > .round-summary::before {

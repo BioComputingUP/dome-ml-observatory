@@ -106,115 +106,39 @@ h1 {
   }
 }
 
-// ---- "How the corpus is built": a connected sequence, not a bullet list ----
-// Three stages on one row at desktop, each a card on the page's surface, joined by a dashed rule
-// that runs behind them. Collapses to a vertical rail on narrow screens with the same connector
-// running down the left, so the sequence still reads as a sequence.
 .method-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-5);
-  position: relative;
-
-  // The connector. Sits behind the cards (z-index) and spans the gaps between them.
-  &::before {
-    content: '';
-    position: absolute;
-    top: calc(var(--space-5) + 14px);
-    left: var(--space-5);
-    right: var(--space-5);
-    border-top: 2px dashed var(--border-strong);
-    z-index: 0;
-  }
+  padding-left: var(--space-5);
+  max-width: 48rem;
 
   li {
-    position: relative;
-    z-index: 1;
-    background-color: var(--surface-card);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    padding: var(--space-5);
+    margin-bottom: var(--space-4);
     line-height: 1.6;
-  }
 
-  // Number and heading on ONE line. The pip used to be a block-level flex box sitting above the
-  // heading, which read as a floating bullet with an unrelated title under it rather than as
-  // "step 1: Method validation".
-  .step-head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    margin-bottom: var(--space-3);
+    &::marker {
+      font-weight: 700;
+      color: var(--observatory-primary);
+    }
   }
 
   h3 {
     font-size: var(--font-size-base);
     font-weight: 700;
     color: var(--observatory-primary);
-    margin: 0;
+    margin: 0 0 var(--space-1);
   }
 
   p {
     margin: 0;
-    font-size: var(--font-size-sm);
-    color: var(--status-neutral);
   }
-
-  @media (max-width: 991px) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-
-    // Vertical rail: the connector runs down the left, aligned with the step pips.
-    &::before {
-      top: var(--space-5);
-      bottom: var(--space-5);
-      left: calc(var(--space-5) + 13px);
-      right: auto;
-      border-top: none;
-      border-left: 2px dashed var(--border-strong);
-    }
-  }
-}
-
-.step-num {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-pill);
-  background-color: var(--observatory-accent);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: var(--font-size-sm);
-  // Solid ring in the card's own background so the dashed connector visibly terminates at the
-  // pip rather than running underneath it.
-  box-shadow: 0 0 0 4px var(--surface-card);
 }
 
 .limitations {
   padding-left: var(--space-5);
+  max-width: 48rem;
 
   li {
     margin-bottom: var(--space-3);
     line-height: 1.6;
-    color: var(--status-neutral);
-  }
-
-  // Each bullet opens with a bold title and a colon, so the list can be skimmed for the ONE
-  // limitation you care about instead of read start to finish. Darkened against the grey body
-  // text so the title actually reads as the entry point rather than as incidental emphasis.
-  strong {
-    color: var(--observatory-primary);
-  }
-
-  code {
-    background: var(--surface-sunken);
-    padding: 1px 6px;
-    border-radius: var(--radius-sm);
   }
 }
 
