@@ -12,6 +12,8 @@ const CORPUS = {
   screened: 200,
   positive: 30,
   withoutJournal: { screened: 10, positive: 5 },
+  totalsAsOf: { pdateThrough: '2026-09-10', idateThrough: '2026-09-15' },
+  journalsWithTotals: 1,
 };
 
 function listResult(): JournalListResult {
@@ -19,11 +21,14 @@ function listResult(): JournalListResult {
     generated: '2026-09-28T00:00:00Z',
     sort: 'count',
     minScreened: 100,
+    minPublished: 100,
     total: 2,
     corpus: CORPUS,
     rows: [
       {
         journal: 'Nature',
+        key: 'nlm:0410462',
+        titles: ['Nature'],
         screened: 120,
         positive: 20,
         negative: 95,
@@ -34,9 +39,13 @@ function listResult(): JournalListResult {
         firstYear: 2001,
         lastYear: 2026,
         peakYear: 2024,
+        published: 50000,
+        aiShareOfOutput: 20 / 50000,
       },
       {
         journal: 'Cell',
+        key: null,
+        titles: ['Cell'],
         screened: 80,
         positive: 10,
         negative: 68,
@@ -47,6 +56,8 @@ function listResult(): JournalListResult {
         firstYear: 2005,
         lastYear: 2025,
         peakYear: 2022,
+        published: null,
+        aiShareOfOutput: null,
       },
     ],
   };
@@ -58,6 +69,8 @@ function detailResult(): JournalDetailResult {
     corpus: CORPUS,
     journal: {
       journal: 'Nature',
+      key: 'nlm:0410462',
+      titles: ['Nature', 'Nature (London)'],
       screened: 120,
       positive: 20,
       negative: 95,
@@ -68,11 +81,13 @@ function detailResult(): JournalDetailResult {
       firstYear: 2001,
       lastYear: 2026,
       peakYear: 2024,
+      published: 50000,
+      aiShareOfOutput: 20 / 50000,
       series: [
-        { year: 2024, screened: 40, positive: 8 },
-        { year: 2025, screened: 50, positive: 12 },
+        { year: 2024, screened: 40, positive: 8, published: 3000 },
+        { year: 2025, screened: 50, positive: 12, published: 3100 },
       ],
-      pre: { screened: 0, positive: 0 },
+      pre: { screened: 0, positive: 0, published: 20000 },
     },
     rank: 1,
     rankOf: 2,
@@ -164,5 +179,32 @@ describe('Journals page', () => {
 
     expect(harness.routeNativeElement?.textContent).toContain('Temporarily unavailable');
     expect(harness.routeNativeElement?.textContent).not.toContain('No journal by that name');
+  });
+
+  it('ranks by share of output with the published floor, and shows the totals cutoff', async () => {
+    const harness = await RouterTestingHarness.create('/journals?view=output&min=500');
+    const req = httpMock.expectOne((r) => r.url === '/api/journals');
+    expect(req.request.params.get('sort')).toBe('output');
+    expect(req.request.params.get('minPublished')).toBe('500');
+    req.flush({ ...listResult(), sort: 'output', minPublished: 500 });
+    harness.detectChanges();
+
+    expect(harness.routeNativeElement?.textContent).toContain('Share of output divides');
+    expect(harness.routeNativeElement?.textContent).toContain('2026-09-10');
+    const cells = harness.routeNativeElement?.querySelectorAll('.journal-table tbody tr')[1];
+    // Cell has no Europe PMC total: a dash, never 0%.
+    expect(cells?.textContent).toContain('—');
+  });
+
+  it('shows the journal output figures and links every title variant into search', async () => {
+    const harness = await RouterTestingHarness.create('/journals?j=Nature');
+    httpMock.expectOne((r) => r.url === '/api/journals/detail').flush(detailResult());
+    harness.detectChanges();
+
+    expect(harness.routeNativeElement?.textContent).toContain('Published in Europe PMC');
+    expect(harness.routeNativeElement?.textContent).toContain('50,000');
+    expect(harness.routeNativeElement?.textContent).toContain('Also stored as Nature (London)');
+    const browse = harness.routeNativeElement?.querySelector('a[href^="/search"]');
+    expect(browse?.getAttribute('href')).toContain('jrnl=Nature&jrnl=Nature%20(London)');
   });
 });

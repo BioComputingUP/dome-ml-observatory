@@ -8,6 +8,7 @@ export interface JournalListOptions {
   sort?: JournalSort;
   limit?: number;
   minScreened?: number;
+  minPublished?: number;
 }
 
 /** Bound on remembered journal details -- enough for a whole browsing session, small enough
@@ -40,10 +41,13 @@ export class JournalsService {
     if (options.sort) params['sort'] = options.sort;
     if (options.limit !== undefined) params['limit'] = String(options.limit);
     if (options.minScreened !== undefined) params['minScreened'] = String(options.minScreened);
+    if (options.minPublished !== undefined) params['minPublished'] = String(options.minPublished);
 
     if (options.q) return this.http.get<JournalListResult>('/api/journals', { params });
 
-    const key = `${options.sort ?? ''}|${options.limit ?? ''}|${options.minScreened ?? ''}`;
+    const key =
+      `${options.sort ?? ''}|${options.limit ?? ''}|${options.minScreened ?? ''}|` +
+      `${options.minPublished ?? ''}`;
     let cached = this.listCache.get(key);
     if (!cached) {
       cached = this.http.get<JournalListResult>('/api/journals', { params }).pipe(

@@ -334,6 +334,13 @@ host are not.
   this rather than each calling `MongooseModule.forFeatureAsync` themselves). Registering the same
   model name from two places on the same connection throws `OverwriteModelError` — don't add a
   second registration to "fix" a missing-model error in a new feature module; import this instead.
+- `observatory-ws/src/database/journal-totals-model.module.ts` — the one other collection the API
+  reads (schema v1.10.0): `JournalTotals`, in the same database. It holds each journal's whole
+  Europe PMC output up to the corpus cutoff, and is written only by dome-ml-observatory-triage's
+  `load_journal_totals.py`. Only `JournalsService` reads it, never per request: the totals join into
+  the boot-built journal table, which ignores them if the collection is missing or holds more than one
+  cutoff. The service must remain read-only here too. A refreshed cutoff shows after a restart of
+  `observatory-ws`, like any load.
 - **Boot-time warm-up is a contract, not an implementation detail.** `FacetsService`,
   `StatsService` and `JournalsService` each `await` real Mongo work in `onModuleInit` *before*
   Nest calls `app.listen()` — the distinct facet values (~36k when measured on 2026-09-01), one

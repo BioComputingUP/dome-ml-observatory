@@ -10,6 +10,7 @@ import {
 } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import {
+  DEFAULT_MIN_PUBLISHED,
   DEFAULT_MIN_SCREENED,
   JournalDetailResult,
   JournalListResult,
@@ -46,14 +47,17 @@ export class JournalsController {
   @Get()
   @ApiOperation({
     summary:
-      'Journals ranked by AI/ML methods paper count, or by the share of their screened output ' +
-      'that is AI/ML. Served from an in-memory table refreshed at most once a day.',
+      'Journals ranked by AI/ML methods paper count, by the share of their screened papers that ' +
+      'is AI/ML, or by the share of their whole Europe PMC output that is AI/ML. Served from an ' +
+      'in-memory table refreshed at most once a day.',
   })
   @ApiOkResponse({
     description:
       'JournalListResult -- rows omit the per-year series. `corpus.screened` and ' +
       '`corpus.positive` count only records that carry a journal name; `corpus.withoutJournal` ' +
-      'holds the rest (almost all preprints), and the two add up to the whole corpus.',
+      'holds the rest (almost all preprints), and the two add up to the whole corpus. ' +
+      "`published` is the journal's whole Europe PMC output up to `corpus.totalsAsOf`, the " +
+      'cutoff the corpus was fetched to; null when the journal has no total.',
   })
   list(@Query() query: JournalListDto): Promise<JournalListResult> {
     return this.journals.list(
@@ -61,6 +65,7 @@ export class JournalsController {
       (query.sort as JournalSort) ?? 'count',
       toInt(query.limit, DEFAULT_LIMIT),
       toInt(query.minScreened, DEFAULT_MIN_SCREENED),
+      toInt(query.minPublished, DEFAULT_MIN_PUBLISHED),
     );
   }
 

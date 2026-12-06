@@ -20,7 +20,8 @@
           <h2>No journal by that name</h2>
           <p class="muted">
             Nothing in the corpus is published under “{{ journal }}”. Journal names are matched
-            exactly; search above to find the exact spelling.
+            exactly (any of a journal's title variants, or its key); search above to find the
+            exact spelling.
           </p>
           <button type="button" class="cta-pill cta-pill-accent" (click)="clearJournal()">
             Back to all journals
@@ -55,7 +56,12 @@
         <div class="band-inner">
           <div class="journal-head">
             <div>
-              <h2 class="journal-name">{{ journal }}</h2>
+              <h2 class="journal-name">{{ journalTitle() }}</h2>
+              @if ((result()?.journal?.titles?.length ?? 0) > 1) {
+                <p class="muted journal-variants">
+                  Also stored as {{ result()!.journal.titles.slice(1).join('; ') }}.
+                </p>
+              }
               <p class="muted journal-rank">
                 Ranked <strong>#{{ (result()?.rank | number) ?? '—' }}</strong> of
                 {{ (result()?.rankOf | number) ?? '—' }} journals by AI/ML methods papers —
@@ -108,6 +114,20 @@
               </div>
             </div>
             <div class="stat-pill">
+              <i class="icon icon-common icon-book" aria-hidden="true"></i>
+              <div>
+                <span class="stat-pill-value">{{ (result()?.journal?.published | number) ?? '—' }}</span>
+                <span class="stat-pill-label">Published in Europe PMC</span>
+              </div>
+            </div>
+            <div class="stat-pill">
+              <i class="icon icon-common icon-pie-chart" aria-hidden="true"></i>
+              <div>
+                <span class="stat-pill-value">{{ (detailOutputPct() | number: '1.0-2') ?? '—' }}%</span>
+                <span class="stat-pill-label">AI/ML share of output</span>
+              </div>
+            </div>
+            <div class="stat-pill">
               <i class="icon icon-common icon-text-mining" aria-hidden="true"></i>
               <div>
                 <span class="stat-pill-value">{{ (result()?.journal?.enriched | number) ?? '—' }}</span>
@@ -115,6 +135,18 @@
               </div>
             </div>
           </div>
+          @if (result(); as detail) {
+            <p class="muted footnote">
+              @if (detail.journal.published !== null) {
+                Published counts everything Europe PMC holds for this journal, AI/ML or not, up to
+                {{ totalsAsOf() }}, the date the corpus was fetched to. Screened is the part that
+                matched Observatory's AI/ML search.
+              } @else {
+                No Europe PMC total for this journal: its records carry no ISSN to count by, or the
+                totals have not been loaded yet.
+              }
+            </p>
+          }
         </div>
       </div>
 
@@ -131,7 +163,7 @@
                 <app-line-chart
                   [series]="trendSeries()"
                   [labels]="years()"
-                  caption="Papers per year from this journal, and how many of them are AI/ML methods papers."
+                  caption="Papers per year from this journal: everything it published in Europe PMC, what Observatory screened, and how many are AI/ML methods papers."
                   tableLabel="Year"
                 />
               </div>
@@ -144,7 +176,7 @@
                   [labels]="years()"
                   unit="%"
                   [maxOverride]="100"
-                  caption="Share of that year's screened output classified as AI/ML methods papers."
+                  caption="AI/ML methods papers as a share of that year's screened papers, and of everything the journal published that year."
                   tableLabel="Year"
                 />
               </div>
@@ -246,6 +278,11 @@
             journal name. The other {{ c.withoutJournal.positive | number }} have none, almost all of
             them preprints, so they appear in search but not here. Counted across the
             {{ c.journalsScreened | number }} journals Observatory has screened anything from.
+            @if (c.totalsAsOf) {
+              {{ c.journalsWithTotals | number }} of the {{ c.journals | number }} journals with
+              AI/ML papers also carry their whole Europe PMC output up to
+              {{ c.totalsAsOf.pdateThrough }}, the date the corpus was fetched to.
+            }
           </p>
         }
       </div>
@@ -274,19 +311,29 @@
               [attr.aria-pressed]="sort() === 'density'"
               (click)="setSort('density')"
             >
-              By AI/ML share
+              By share of screened
+            </button>
+            <button
+              type="button"
+              [class.active]="sort() === 'output'"
+              [attr.aria-pressed]="sort() === 'output'"
+              (click)="setSort('output')"
+            >
+              By share of output
             </button>
           </div>
 
-          @if (sort() === 'density') {
+          @if (sort() !== 'count') {
             <div class="lens-min">
-              <label for="min-screened">Minimum screened</label>
+              <label for="min-screened">
+                {{ sort() === 'output' ? 'Minimum published' : 'Minimum screened' }}
+              </label>
               <!-- [selected] per option, not [value] on the select: the select's value property
                    is set before @for has rendered the options, so it does not stick and the
                    control shows the first option regardless of the real setting. -->
               <select id="min-screened" (change)="setMinScreened($any($event.target).value)">
-                @for (option of minScreenedOptions; track option) {
-                  <option [value]="option" [selected]="option === minScreened()">{{ option }}</option>
+                @for (option of minOptions(); track option) {
+                  <option [value]="option" [selected]="option === minValue()">{{ option }}</option>
                 }
               </select>
             </div>
@@ -295,10 +342,18 @@
 
         @if (sort() === 'density') {
           <p class="muted caveat">
-            Share is measured against what Observatory screened from a journal, which is its
-            life-sciences intake from Europe PMC. The corpus does not hold a journal's total
-            published output. The minimum keeps two-paper journals off the top of the
-            list; {{ rankedTotal() | number }} journals clear it.
+            Share is measured against what Observatory screened from a journal: the papers that
+            matched its AI/ML search in Europe PMC. For the share of everything a journal
+            published, rank by share of output. The minimum keeps two-paper journals off the top
+            of the list; {{ rankedTotal() | number }} journals clear it.
+          </p>
+        } @else if (sort() === 'output') {
+          <p class="muted caveat">
+            Share of output divides a journal's AI/ML methods papers by everything it published in
+            Europe PMC, AI/ML or not, up to {{ totalsAsOf() ?? '—' }}, the date the corpus was
+            fetched to. It picks out the journals that publish mostly AI/ML, where a count favours
+            the largest journals. Journals with no ISSN in Europe PMC have no total and are not
+            ranked. {{ rankedTotal() | number }} journals clear the minimum.
           </p>
         }
 
@@ -339,12 +394,14 @@
                   <th scope="col" class="col-num">AI/ML papers</th>
                   <th scope="col" class="col-num">Screened</th>
                   <th scope="col" class="col-num">Screened out</th>
-                  <th scope="col" class="col-share">AI/ML share</th>
+                  <th scope="col" class="col-share">Share of screened</th>
+                  <th scope="col" class="col-num">Published</th>
+                  <th scope="col" class="col-share">Share of output</th>
                   <th scope="col" class="col-num">Entries enriched</th>
                 </tr>
               </thead>
               <tbody>
-                @for (row of rows(); track row.journal; let i = $index) {
+                @for (row of rows(); track row.key ?? row.journal; let i = $index) {
                   <tr>
                     <td class="col-rank">{{ i + 1 }}</td>
                     <th scope="row">
@@ -360,6 +417,17 @@
                         <span class="share-bar-fill" [style.width.%]="row.positiveRate * 100"></span>
                       </span>
                       <span class="share-value">{{ row.positiveRate * 100 | number: '1.0-1' }}%</span>
+                    </td>
+                    <td class="col-num">{{ (row.published | number) ?? '—' }}</td>
+                    <td class="col-share">
+                      @if (row.aiShareOfOutput !== null) {
+                        <span class="share-bar" aria-hidden="true">
+                          <span class="share-bar-fill" [style.width.%]="row.aiShareOfOutput * 100"></span>
+                        </span>
+                        <span class="share-value">{{ row.aiShareOfOutput * 100 | number: '1.0-1' }}%</span>
+                      } @else {
+                        <span class="share-value muted">—</span>
+                      }
                     </td>
                     <td class="col-num">{{ row.enriched | number }}</td>
                   </tr>

@@ -1,24 +1,47 @@
 import { Model } from 'mongoose';
 import { RecordDocument } from '../records/schemas/record.schema';
+import { JournalTotalsDocument } from '../database/journal-totals-model.module';
 import {
   JournalsService,
+  RawJournalGroup,
   SERIES_START,
   buildJournalPipeline,
+  indexTotals,
   shapeJournalTable,
 } from './journals.service';
 
-/** Builds the aggregation's own output shape, so the tests exercise the real contract. */
+/** Builds the aggregation's own output shape, so the tests exercise the real contract. `key` is
+ *  the record's publication_metadata.journal_ids.key (null: not keyed). */
 function group(
   journal: string | null,
   buckets: [number | null, string | null, number, number?, number?][],
-): {
-  _id: string | null;
-  buckets: { y: number | null; c: string | null; n: number; oa: number; enr: number }[];
-} {
+  key: string | null = null,
+): RawJournalGroup {
   return {
-    _id: journal,
+    _id: { k: key, j: journal },
     buckets: buckets.map(([y, c, n, oa, enr]) => ({ y, c, n, oa: oa ?? 0, enr: enr ?? 0 })),
   };
+}
+
+const AS_OF = {
+  ledger_query_sha256: 'abc',
+  pdate_through: '2026-09-10',
+  idate_through: '2026-09-15',
+};
+
+function totalsDoc(key: string, total: number, byYear: Record<string, number>, asOf = AS_OF) {
+  return { _id: key, total, by_year: byYear, as_of: asOf } as JournalTotalsDocument;
+}
+
+/** A JournalTotals model whose find().lean().maxTimeMS().exec() resolves with `docs`. */
+function totalsModelOver(docs: JournalTotalsDocument[] | Error): Model<JournalTotalsDocument> {
+  const exec =
+    docs instanceof Error ? jest.fn().mockRejectedValue(docs) : jest.fn().mockResolvedValue(docs);
+  return {
+    find: jest.fn().mockReturnValue({
+      lean: jest.fn().mockReturnValue({ maxTimeMS: jest.fn().mockReturnValue({ exec }) }),
+    }),
+  } as unknown as Model<JournalTotalsDocument>;
 }
 
 describe('shapeJournalTable', () => {
@@ -89,8 +112,8 @@ describe('shapeJournalTable', () => {
       ]),
     ]);
     const row = table.byName.get('Old journal')!;
-    expect(row.pre).toEqual({ screened: 10, positive: 7 });
-    expect(row.series).toEqual([{ year: 2001, screened: 2, positive: 2 }]);
+    expect(row.pre).toEqual({ screened: 10, positive: 7, published: null });
+    expect(row.series).toEqual([{ year: 2001, screened: 2, positive: 2, published: null }]);
     expect(row.screened).toBe(12);
     expect(row.positive).toBe(9);
   });
@@ -101,8 +124,8 @@ describe('shapeJournalTable', () => {
       group('Many', [[2020, 'positive', 50]]),
       group('None', [[2020, 'negative', 900]]),
     ]);
-    expect(table.rankedNames).toEqual(['Many', 'Few']);
-    expect(table.rankIndex.get('Many')).toBe(0);
+    expect(table.rankedNames).toEqual(['title:Many', 'title:Few']);
+    expect(table.rankIndex.get('title:Many')).toBe(0);
     expect(table.corpus).toMatchObject({
       journals: 2,
       journalsScreened: 3,
@@ -139,13 +162,15 @@ describe('shapeJournalTable', () => {
       group('  ', [[2022, 'positive', 2]]),
     ]);
     expect(table.rows.map((r) => r.journal)).toEqual(['Nature']);
-    expect(table.rankedNames).toEqual(['Nature']);
+    expect(table.rankedNames).toEqual(['title:Nature']);
     expect(table.corpus).toEqual({
       journals: 1,
       journalsScreened: 1,
       screened: 50,
       positive: 20,
       withoutJournal: { screened: 16, positive: 10 },
+      totalsAsOf: null,
+      journalsWithTotals: 0,
     });
   });
 });
@@ -156,7 +181,7 @@ describe('JournalsService.detail', () => {
     const model = {
       aggregate: jest.fn().mockReturnValue({ option: jest.fn().mockReturnValue({ exec }) }),
     } as unknown as Model<RecordDocument>;
-    return new JournalsService(model);
+    return new JournalsService(model, totalsModelOver([]));
   }
 
   it("measures a journal's share against every AI/ML methods paper, preprints included", async () => {
@@ -221,7 +246,7 @@ describe('buildJournalPipeline', () => {
   it('regroups by journal so the driver receives one document per journal, not per year', () => {
     const pipeline = stages();
     expect(pipeline).toHaveLength(2);
-    expect(pipeline[1]).toMatchObject({ $group: { _id: '$_id.j' } });
+    expect(pipeline[1]).toMatchObject({ $group: { _id: { k: '$_id.k', j: '$_id.j' } } });
   });
 
   it('counts enriched documents on the same test the rest of the service uses', () => {
@@ -254,7 +279,7 @@ describe('JournalsService table lifecycle', () => {
     for (const p of then) exec.mockReturnValueOnce(p);
     const aggregate = jest.fn().mockReturnValue({ option: jest.fn().mockReturnValue({ exec }) });
     const model = { aggregate } as unknown as Model<RecordDocument>;
-    return { service: new JournalsService(model), aggregate };
+    return { service: new JournalsService(model, totalsModelOver([])), aggregate };
   }
 
   it('shares ONE aggregation across concurrent cold requests', async () => {
@@ -291,9 +316,150 @@ describe('JournalsService table lifecycle', () => {
     expect(aggregate).toHaveBeenCalledTimes(2);
 
     resolveRebuild([group('Nature', [[2020, 'positive', 9]])]);
-    await Promise.resolve();
-    await Promise.resolve();
+    // The rebuild awaits the aggregation and the JournalTotals read together, then swaps the
+    // table in; let those promise hops settle (no timer is involved).
+    for (let i = 0; i < 10; i++) await Promise.resolve();
     const fresh = await service.list(undefined, 'count', 50, 0);
     expect(fresh.rows[0].positive).toBe(9);
+  });
+});
+
+describe('journal keys and Europe PMC totals (schema v1.10.0)', () => {
+  it('groups title variants of one journal on their key and shows the most frequent title', () => {
+    const table = shapeJournalTable([
+      group('PloS one', [[2020, 'positive', 2]], 'nlm:101285081'),
+      group(
+        'PLoS One',
+        [
+          [2020, 'positive', 30],
+          [2020, 'negative', 70],
+        ],
+        'nlm:101285081',
+      ),
+    ]);
+    expect(table.rows).toHaveLength(1);
+    const row = table.rows[0];
+    expect(row).toMatchObject({
+      journal: 'PLoS One',
+      key: 'nlm:101285081',
+      screened: 102,
+      positive: 32,
+    });
+    expect(row.titles).toEqual(['PLoS One', 'PloS one']);
+    expect(table.byName.get('PloS one')).toBe(row);
+    expect(table.byName.get('nlm:101285081')).toBe(row);
+    expect(table.rankedNames).toEqual(['nlm:101285081']);
+  });
+
+  it('folds unkeyed records into the one key their title maps to, and no further', () => {
+    const table = shapeJournalTable([
+      group('Nature', [[2020, 'positive', 10]], 'nlm:0410462'),
+      group('Nature', [[2021, 'positive', 3]]),
+      // A title that two keys carry is ambiguous: its unkeyed records stay a row of their own.
+      group('Cell', [[2020, 'positive', 1]], 'nlm:1'),
+      group('Cell', [[2020, 'positive', 1]], 'nlm:2'),
+      group('Cell', [[2020, 'positive', 4]]),
+    ]);
+    expect(table.byName.get('nlm:0410462')!.positive).toBe(13);
+    expect(table.rows.map((r) => r.key ?? `title:${r.journal}`).sort()).toEqual(
+      ['nlm:0410462', 'nlm:1', 'nlm:2', 'title:Cell'].sort(),
+    );
+  });
+
+  it('joins the Europe PMC total, the share of output and the per-year output', () => {
+    const totals = indexTotals([
+      totalsDoc('nlm:9808944', 19722, { pre: 276, '2020': 979, '2021': 1000 }),
+    ]);
+    const table = shapeJournalTable(
+      [
+        group(
+          'Bioinformatics (Oxford, England)',
+          [
+            [2020, 'positive', 300],
+            [2021, 'negative', 50],
+            [null, 'positive', 2],
+          ],
+          'nlm:9808944',
+        ),
+        group('Unkeyed', [[2020, 'positive', 1]]),
+      ],
+      totals,
+    );
+    const row = table.byName.get('nlm:9808944')!;
+    expect(row.published).toBe(19722);
+    expect(row.aiShareOfOutput).toBeCloseTo(302 / 19722);
+    expect(row.series.map((p) => p.published)).toEqual([979, 1000]);
+    expect(row.pre.published).toBe(276);
+    expect(table.byName.get('Unkeyed')!).toMatchObject({ published: null, aiShareOfOutput: null });
+    expect(table.corpus.totalsAsOf).toEqual({
+      pdateThrough: '2026-09-10',
+      idateThrough: '2026-09-15',
+    });
+    expect(table.corpus.journalsWithTotals).toBe(1);
+  });
+
+  it('refuses a collection holding two cutoffs rather than mixing windows', () => {
+    const warn = jest.fn();
+    const index = indexTotals(
+      [
+        totalsDoc('nlm:1', 10, {}),
+        totalsDoc('nlm:2', 10, {}, { ...AS_OF, idate_through: '2026-12-01' }),
+      ],
+      warn,
+    );
+    expect(index.asOf).toBeNull();
+    expect(index.byKey.size).toBe(0);
+    expect(warn).toHaveBeenCalled();
+  });
+
+  function serviceWith(
+    raw: RawJournalGroup[],
+    totals: JournalTotalsDocument[] | Error,
+  ): JournalsService {
+    const exec = jest.fn().mockResolvedValue(raw);
+    const model = {
+      aggregate: jest.fn().mockReturnValue({ option: jest.fn().mockReturnValue({ exec }) }),
+    } as unknown as Model<RecordDocument>;
+    return new JournalsService(model, totalsModelOver(totals));
+  }
+
+  it('ranks by share of output above the published floor', async () => {
+    const service = serviceWith(
+      [
+        group('Big', [[2020, 'positive', 500]], 'nlm:1'),
+        group('Focused', [[2020, 'positive', 80]], 'nlm:2'),
+        group('Tiny', [[2020, 'positive', 9]], 'nlm:3'),
+        group('Unknown', [[2020, 'positive', 50]]),
+      ],
+      [totalsDoc('nlm:1', 50000, {}), totalsDoc('nlm:2', 200, {}), totalsDoc('nlm:3', 10, {})],
+    );
+    const list = await service.list(undefined, 'output', 50, 0, 100);
+    expect(list.rows.map((r) => r.journal)).toEqual(['Focused', 'Big']);
+    expect(list.minPublished).toBe(100);
+    expect(list.rows[0]).toMatchObject({ published: 200, aiShareOfOutput: 0.4, key: 'nlm:2' });
+  });
+
+  it('serves every other figure when the totals collection cannot be read', async () => {
+    const service = serviceWith(
+      [group('Nature', [[2020, 'positive', 5]], 'nlm:1')],
+      new Error('down'),
+    );
+    const detail = await service.detail('Nature');
+    expect(detail.journal).toMatchObject({ positive: 5, published: null });
+    expect(detail.corpus.totalsAsOf).toBeNull();
+  });
+
+  it('finds a journal by key and by any of its titles', async () => {
+    const service = serviceWith(
+      [
+        group('PLoS One', [[2020, 'positive', 5]], 'nlm:7'),
+        group('PloS one', [[2020, 'positive', 1]], 'nlm:7'),
+      ],
+      [],
+    );
+    expect((await service.detail('nlm:7')).journal.positive).toBe(6);
+    expect((await service.detail('PloS one')).journal.journal).toBe('PLoS One');
+    const found = await service.list('plos', 'count', 50, 0);
+    expect(found.rows).toHaveLength(1);
   });
 });

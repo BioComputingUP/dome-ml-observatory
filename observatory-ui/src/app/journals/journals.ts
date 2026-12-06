@@ -19,16 +19,21 @@ import { JournalDetailResult, JournalListResult, JournalSort } from '../core/jou
 import { ChartSeries, LineChart } from '../shared/line-chart/line-chart';
 import { JournalSearch } from './journal-search/journal-search';
 
-/** Selectable floors for the share ranking. Defaults to 100 -- see the caveat in the template. */
+/** Selectable floors for the two share rankings: papers screened for "density", papers published
+ *  for "output". Defaults to 100 -- see the caveats in the template. */
 export const MIN_SCREENED_OPTIONS = [50, 100, 500];
 const DEFAULT_MIN_SCREENED = 100;
+export const MIN_PUBLISHED_OPTIONS = [100, 500, 1000];
+const DEFAULT_MIN_PUBLISHED = 100;
 const TOP_N = 50;
 
 /** Params this page keeps in the URL, so any view of it is shareable. */
 interface JournalsQuery {
   journal: string | null;
   sort: JournalSort;
+  /** The floor for whichever share lens is active (`?min=`). */
   minScreened: number;
+  minPublished: number;
 }
 
 /**
@@ -49,10 +54,12 @@ function parseParams(params: Record<string, unknown>): JournalsQuery {
     return typeof value === 'string' ? value : undefined;
   };
   const min = Number(raw('min'));
+  const view = raw('view');
   return {
     journal: raw('j')?.trim() || null,
-    sort: raw('view') === 'density' ? 'density' : 'count',
+    sort: view === 'density' || view === 'output' ? view : 'count',
     minScreened: MIN_SCREENED_OPTIONS.includes(min) ? min : DEFAULT_MIN_SCREENED,
+    minPublished: MIN_PUBLISHED_OPTIONS.includes(min) ? min : DEFAULT_MIN_PUBLISHED,
   };
 }
 
@@ -78,6 +85,7 @@ export class Journals {
   private readonly router = inject(Router);
 
   readonly minScreenedOptions = MIN_SCREENED_OPTIONS;
+  readonly minPublishedOptions = MIN_PUBLISHED_OPTIONS;
   readonly topN = TOP_N;
 
   private readonly query = toSignal(this.route.queryParams.pipe(map(parseParams)), {
@@ -87,6 +95,14 @@ export class Journals {
   readonly selected = computed(() => this.query().journal);
   readonly sort = computed(() => this.query().sort);
   readonly minScreened = computed(() => this.query().minScreened);
+  readonly minPublished = computed(() => this.query().minPublished);
+  /** The floor selector's options and value for the active share lens. */
+  readonly minOptions = computed(() =>
+    this.sort() === 'output' ? MIN_PUBLISHED_OPTIONS : MIN_SCREENED_OPTIONS,
+  );
+  readonly minValue = computed(() =>
+    this.sort() === 'output' ? this.minPublished() : this.minScreened(),
+  );
 
   /** Bumped by the retry buttons. The service evicts an errored request from its session cache,
    *  so re-running the stream is a real request for whatever failed -- and a free cache replay
@@ -100,12 +116,28 @@ export class Journals {
   private readonly listState = toSignal(
     combineLatest([this.route.queryParams.pipe(map(parseParams)), this.retry$]).pipe(
       filter(([q]) => q.journal === null),
-      map(([q, attempt]) => ({ sort: q.sort, minScreened: q.minScreened, attempt })),
+      map(([q, attempt]) => ({
+        sort: q.sort,
+        minScreened: q.minScreened,
+        minPublished: q.minPublished,
+        attempt,
+      })),
       distinctUntilChanged(
-        (a, b) => a.sort === b.sort && a.minScreened === b.minScreened && a.attempt === b.attempt,
+        (a, b) =>
+          a.sort === b.sort &&
+          a.minScreened === b.minScreened &&
+          a.minPublished === b.minPublished &&
+          a.attempt === b.attempt,
       ),
       switchMap((q) =>
-        this.journals.list({ sort: q.sort, minScreened: q.minScreened, limit: TOP_N }).pipe(
+        this.journals
+          .list({
+            sort: q.sort,
+            minScreened: q.minScreened,
+            minPublished: q.sort === 'output' ? q.minPublished : undefined,
+            limit: TOP_N,
+          })
+          .pipe(
           map((data): Remote<JournalListResult> => ({ status: 'ok', data })),
           catchError(() => of<Remote<JournalListResult>>({ status: 'error' })),
           startWith<Remote<JournalListResult>>({ status: 'loading' }),
@@ -169,6 +201,15 @@ export class Journals {
     const r = this.result();
     return r ? r.shareOfCorpusPositive * 100 : null;
   });
+  /** AI/ML share of the journal's whole Europe PMC output; null without a total. */
+  readonly detailOutputPct = computed(() => {
+    const share = this.result()?.journal.aiShareOfOutput;
+    return share === null || share === undefined ? null : share * 100;
+  });
+  /** The cutoff the totals were counted to, for the captions. */
+  readonly totalsAsOf = computed(() => this.corpus()?.totalsAsOf?.pdateThrough ?? null);
+  /** The heading: the journal's display title once known (the URL may name a variant or a key). */
+  readonly journalTitle = computed(() => this.result()?.journal.journal ?? this.selected());
 
   retry(): void {
     this.retry$.next(this.retry$.value + 1);
@@ -179,7 +220,7 @@ export class Journals {
   /** Counts per year. Two series on ONE axis -- both are papers per year, the same unit. */
   readonly trendSeries = computed<ChartSeries[]>(() => {
     const series = this.result()?.journal.series ?? [];
-    return [
+    const out: ChartSeries[] = [
       {
         key: 'positive',
         label: 'AI/ML methods papers',
@@ -193,27 +234,49 @@ export class Journals {
         values: series.map((p) => p.screened),
       },
     ];
+    // Same unit (papers per year), so the same axis: everything the journal published.
+    if (series.some((p) => p.published !== null)) {
+      out.push({
+        key: 'published',
+        label: 'All papers published (Europe PMC)',
+        color: 'var(--viz-series-3)',
+        values: series.map((p) => p.published ?? 0),
+      });
+    }
+    return out;
   });
 
   /** The share, as its own panel rather than a second y-axis on the chart above -- a percentage
    *  and a count share no scale, and overlaying them is the standard way a chart misleads. */
   readonly shareSeries = computed<ChartSeries[]>(() => {
     const series = this.result()?.journal.series ?? [];
-    return [
+    const out: ChartSeries[] = [
       {
         key: 'share',
-        label: 'AI/ML share of that year',
+        label: 'AI/ML share of that year\'s screened papers',
         color: 'var(--viz-series-1)',
         values: series.map((p) => (p.screened ? (p.positive / p.screened) * 100 : 0)),
       },
     ];
+    if (series.some((p) => p.published !== null)) {
+      out.push({
+        key: 'output-share',
+        label: 'AI/ML share of everything it published that year',
+        color: 'var(--viz-series-3)',
+        values: series.map((p) => (p.published ? (p.positive / p.published) * 100 : 0)),
+      });
+    }
+    return out;
   });
 
   readonly years = computed(() => (this.result()?.journal.series ?? []).map((p) => p.year));
   readonly hasTrend = computed(() => this.years().length > 1);
 
-  /** Query params that open this journal's records in the search page. */
-  readonly recordsLink = computed(() => ({ jrnl: this.selected() ?? '' }));
+  /** Query params that open this journal's records in the search page: every title the corpus
+   *  stores for it (`?jrnl=A&jrnl=B`), so the search finds every paper the figures count. */
+  readonly recordsLink = computed(() => ({
+    jrnl: this.result()?.journal.titles?.length ? this.result()!.journal.titles : (this.selected() ?? ''),
+  }));
 
   // ---- Navigation ------------------------------------------------------------------------------
 
@@ -231,7 +294,8 @@ export class Journals {
 
   setMinScreened(value: string): void {
     const min = Number(value);
-    this.navigate({ min: min === DEFAULT_MIN_SCREENED ? null : String(min) });
+    const fallback = this.sort() === 'output' ? DEFAULT_MIN_PUBLISHED : DEFAULT_MIN_SCREENED;
+    this.navigate({ min: min === fallback ? null : String(min) });
   }
 
   /** Merges into the existing params so changing the lens keeps the selected journal and vice
