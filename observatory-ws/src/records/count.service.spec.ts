@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import { mongo } from 'mongoose';
 import { CountService } from './count.service';
 import { AppConfig } from '../config/configuration';
 
@@ -166,5 +167,45 @@ describe('CountService budgets', () => {
 
     const exact = model.countDocuments.mock.results[0].value as { maxTimeMS: jest.Mock };
     expect(exact.maxTimeMS).toHaveBeenCalledWith(5000);
+  });
+});
+
+describe('CountService.countExact', () => {
+  const timeLimit = () =>
+    new mongo.MongoServerError({ message: 'operation exceeded time limit', code: 50 });
+
+  it('returns the exact number and shares the cache with count()', async () => {
+    const exec = jest.fn<Promise<number>, []>().mockResolvedValue(0);
+    const model = fakeModel({ exec });
+    const service = new CountService(model as never, fakeConfig);
+
+    expect(await service.countExact({ x: 1 }, 'k', 1000)).toBe(0);
+    expect(await service.count({ x: 1 }, 'k')).toEqual({ total: 0, totalRelation: 'eq' });
+    expect(exec).toHaveBeenCalledTimes(1);
+  });
+
+  it('answers undefined, never a stand-in number, when the count runs out of time', async () => {
+    const exec = jest.fn<Promise<number>, []>().mockRejectedValue(timeLimit());
+    const service = new CountService(fakeModel({ exec }) as never, fakeConfig);
+
+    expect(await service.countExact({ x: 1 }, 'k', 1000)).toBeUndefined();
+    expect(exec).toHaveBeenCalledTimes(1); // no bounded second attempt
+  });
+
+  it('lets an outage through', async () => {
+    const down = new Error('buffering timed out');
+    const exec = jest.fn<Promise<number>, []>().mockRejectedValue(down);
+    const service = new CountService(fakeModel({ exec }) as never, fakeConfig);
+
+    await expect(service.countExact({ x: 1 }, 'k', 1000)).rejects.toBe(down);
+  });
+
+  it('remembers a total proved by the page itself', async () => {
+    const exec = jest.fn<Promise<number>, []>().mockResolvedValue(99);
+    const service = new CountService(fakeModel({ exec }) as never, fakeConfig);
+
+    service.remember('k', 3);
+    expect(await service.count({ x: 1 }, 'k')).toEqual({ total: 3, totalRelation: 'eq' });
+    expect(exec).not.toHaveBeenCalled();
   });
 });

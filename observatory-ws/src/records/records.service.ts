@@ -6,9 +6,9 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { FilterQuery, Model, mongo } from 'mongoose';
+import { FilterQuery, Model } from 'mongoose';
 import { ConfigService } from '@nestjs/config';
-import { CountService } from './count.service';
+import { CountResult, CountService, isTimeLimitExpiry } from './count.service';
 import { TermFrequencyService } from './term-frequency.service';
 import { TtlCache } from '../common/ttl-cache';
 import { PUBLIC_RECORD_PROJECTION, RecordDocument } from './schemas/record.schema';
@@ -16,12 +16,15 @@ import { AppConfig } from '../config/configuration';
 import {
   buildAuthorProbeFilter,
   buildMongoFilter,
+  buildNameRescueFilter,
   buildPagination,
   buildPromotedFilter,
   buildSortSpec,
   buildTextSearch,
   buildTextSearchFilter,
   canonicalCacheKey,
+  hasStructuredFilters,
+  textOnlyFilters,
   canUseTextIndex,
   DocumentFrequency,
   identifierQuery,
@@ -60,11 +63,11 @@ export interface SearchResult {
   totalRelation: 'eq' | 'gte';
   page: number;
   pageSize: number;
-  /** True when fetching this page itself hit its time budget and gave up (items is [] in that
-   *  case) -- distinct from a genuine MongoDB outage, which throws through untouched to
-   *  MongoUnavailableFilter's 503 instead (see isSearchTimeout below). Only reachable for a
-   *  free-text (q=) search on the scan path: filter-only searches stay within the ordinary 5s
-   *  budget, and the index path retries on the scan path rather than reporting this. */
+  /** True when the search ran out of its time budget before the answer was known (items is [] in
+   *  that case) -- distinct from a genuine MongoDB outage, which throws through untouched to
+   *  MongoUnavailableFilter's 503 instead (see isSearchTimeout below). Never set beside a proven
+   *  zero: an exact `total: 0` is an answer, not a timeout. Reachable on every path, a filter-only
+   *  search included (5s budget, and no index behind the facet filters). */
   timedOut?: boolean;
   search?: SearchInfo;
 }
@@ -117,10 +120,56 @@ const HEAD_CACHE_ENTRIES = 1_000;
  * rethrows and reaches MongoUnavailableFilter's 503 unchanged.
  */
 function isSearchTimeout(err: unknown): boolean {
-  return (
-    err instanceof mongo.MongoServerError &&
-    (err.code === 50 || err.codeName === 'MaxTimeMSExpired')
-  );
+  return isTimeLimitExpiry(err);
+}
+
+/**
+ * One request's time budget, shared by every query it issues.
+ *
+ * Each query used to be given the whole budget for itself, and a search can issue several in a
+ * row: the author probe, the index path, then the scan's promoted tier and its remainder. Measured
+ * 2026-12-06, a name the corpus does not hold took 25-32s to answer, against a nominal 20s, and
+ * the worst case ran past the proxy's 60s. Every query now gets what is LEFT, so the request as a
+ * whole ends on time whatever route it takes.
+ */
+class Budget {
+  private readonly endsAt: number;
+
+  constructor(readonly totalMs: number) {
+    this.endsAt = Date.now() + totalMs;
+  }
+
+  /** Milliseconds left, never below 1: MongoDB reads maxTimeMS 0 as "no limit". */
+  remaining(): number {
+    return Math.max(1, this.endsAt - Date.now());
+  }
+}
+
+/** What one `$text` query came to. `zero` is exact: the index holds nothing for it. */
+type TextOutcome =
+  | { kind: 'found'; result: Omit<SearchResult, 'page' | 'pageSize'> }
+  | { kind: 'zero' }
+  | { kind: 'timedOut'; count: CountResult }
+  | { kind: 'unusable' };
+
+/** At or under this many matches the scan path reads every matching id in one pass and orders
+ *  them in process, instead of walking the collection in `_id` order. See runSmallFetch. An id is
+ *  36 characters, so the largest such read is a few hundred KB. */
+const SMALL_RESULT = 5_000;
+
+type PageResult = { items: RecordDocument[]; timedOut?: boolean };
+
+/** The first of two page reads to finish with a page; the timeout only if both ran out of time. */
+function firstUsable(a: Promise<PageResult>, b: Promise<PageResult>): Promise<PageResult> {
+  return new Promise((resolve, reject) => {
+    let pending = 2;
+    for (const read of [a, b]) {
+      read.then((page) => {
+        pending -= 1;
+        if (!page.timedOut || pending === 0) resolve(page);
+      }, reject);
+    }
+  });
 }
 
 @Injectable()
@@ -181,6 +230,7 @@ export class RecordsService implements OnModuleInit {
     const filter = buildMongoFilter(filters);
     const cacheKey = canonicalCacheKey(filters);
     const hasFreeText = Boolean(filters.q);
+    const budget = new Budget(hasFreeText ? this.searchBudgetMs : this.filterBudgetMs);
     const info = (matched: SearchInfo['matched']): SearchInfo => ({
       matched,
       expansions: hasFreeText ? queryExpansions(filters.q as string) : [],
@@ -218,8 +268,11 @@ export class RecordsService implements OnModuleInit {
           skip,
           pageSize,
           `${cacheKey}|author`,
+          budget,
         );
-        if (probed) return { ...probed, page, pageSize, search: info('author') };
+        if (probed.kind === 'found') {
+          return { ...probed.result, page, pageSize, search: info('author') };
+        }
       }
     }
 
@@ -229,30 +282,230 @@ export class RecordsService implements OnModuleInit {
     // scan below when the index is absent, the classification filter is cleared (the partial
     // index cannot serve that), every term is a `*` word-beginning search, or the words as typed
     // are simply not in the index -- see shouldFallBackFromText.
+    let afterZero = false;
     if (this.textIndexAvailable && canUseTextIndex(filters)) {
-      const textResult = await this.tryTextSearch(filters, sort, skip, pageSize, cacheKey);
-      if (textResult) return { ...textResult, page, pageSize, search: info('word') };
+      const text = await this.tryTextSearch(filters, sort, skip, pageSize, cacheKey, budget);
+      if (text.kind === 'found') {
+        return { ...text.result, page, pageSize, search: info('word') };
+      }
+      if (text.kind === 'timedOut') {
+        // An indexed search that ran out of time is not one the scan will beat. It used to be
+        // tried anyway, a second full budget spent to reach the same answer.
+        return {
+          items: [],
+          ...text.count,
+          page,
+          pageSize,
+          timedOut: true,
+          search: info('word'),
+        };
+      }
+      if (text.kind === 'zero') {
+        // "Silvio C.E. Tosatto": nothing as typed, because no given name is stored. Asked as a
+        // name before anything slower is tried.
+        const rescue = buildNameRescueFilter(filters);
+        if (rescue) {
+          const named = await this.runTextPath(
+            rescue,
+            filters,
+            sort,
+            skip,
+            pageSize,
+            `${cacheKey}|name`,
+            budget,
+          );
+          if (named.kind === 'found') {
+            return { ...named.result, page, pageSize, search: info('author') };
+          }
+        }
+        // The filters emptied a search whose words the index does know: that is the answer.
+        // Scanning for word beginnings would spend the whole budget to confirm it (measured
+        // 2026-12-06: a model family filter plus an author with no paper in it, 32s then a
+        // "took too long").
+        if (hasStructuredFilters(filters) && (await this.textAloneMatches(filters, budget))) {
+          return { items: [], total: 0, totalRelation: 'eq', page, pageSize, search: info('word') };
+        }
+        afterZero = true;
+      }
     }
 
-    const [pageResult, countResult] = await Promise.all([
-      this.fetchPage(filter, sort, skip, pageSize, hasFreeText, promoted),
-      this.countService.count(filter, cacheKey, hasFreeText ? this.searchBudgetMs : undefined),
-    ]);
+    if (afterZero) {
+      const scanned = await this.scanAfterZero(
+        filter,
+        cacheKey,
+        sort,
+        skip,
+        pageSize,
+        promoted,
+        budget,
+      );
+      return { ...scanned, page, pageSize, search: info('prefix') };
+    }
 
+    const settled = await this.scan(
+      filter,
+      cacheKey,
+      sort,
+      skip,
+      pageSize,
+      promoted,
+      budget,
+      hasFreeText,
+    );
     return {
-      items: pageResult.items,
-      total: countResult.total,
-      totalRelation: countResult.totalRelation,
+      ...settled,
       page,
       pageSize,
-      timedOut: pageResult.timedOut,
       search: hasFreeText ? info('prefix') : undefined,
     };
   }
 
   /**
-   * The `$text` path. Returns null to mean "use the regex path instead", because the composite
-   * found nothing for the words as typed (see shouldFallBackFromText).
+   * The path with no text index behind it: a filter-only search, a `*` search, a cleared
+   * classification. The page and the count are separate queries and start together.
+   *
+   * The page is fetched in `_id` order, which is quick when matches are common (the first 25 turn
+   * up early in the walk) and slow when they are rare: the walk covers the whole collection to
+   * find them. Measured 2026-12-06, a filter value held by ONE record ran the full 5s and reported
+   * a timeout, and a 2,020-record model family took 4.5s on page 40. The count has no such
+   * dependence. So when the total is small -- known already, or known first -- the page is read
+   * the other way (runSmallFetch), and whichever read finishes first is used. A total of zero
+   * needs no page at all.
+   */
+  private async scan(
+    filter: ReturnType<typeof buildMongoFilter>,
+    cacheKey: string,
+    sort: SortOrder,
+    skip: number,
+    limit: number,
+    promoted: Promoted | undefined,
+    budget: Budget,
+    hasFreeText: boolean,
+  ): Promise<Omit<SearchResult, 'page' | 'pageSize'>> {
+    const isSmall = (total: number): boolean => total <= SMALL_RESULT && sort === 'relevance';
+    const zero = { items: [], total: 0, totalRelation: 'eq' as const };
+
+    const known = this.countService.peek(cacheKey);
+    if (known === 0) return zero;
+    if (known !== undefined && isSmall(known)) {
+      const page = await this.fetchPage(filter, sort, skip, limit, budget, promoted, known);
+      return this.reconcile(page, { total: known, totalRelation: 'eq' }, skip, limit, cacheKey);
+    }
+
+    const counting = this.countService.count(
+      filter,
+      cacheKey,
+      hasFreeText ? this.searchBudgetMs : undefined,
+    );
+    const paging = this.fetchPage(filter, sort, skip, limit, budget, promoted);
+    // The page may be left behind below; an outage must still not surface as an unhandled
+    // rejection. Whoever awaits `paging` sees the error itself.
+    paging.catch(() => undefined);
+
+    const early = await Promise.race([counting, paging.then(() => undefined)]);
+    if (early?.totalRelation === 'eq') {
+      if (early.total === 0) return zero;
+      if (isSmall(early.total)) {
+        const small = this.fetchPage(filter, sort, skip, limit, budget, promoted, early.total);
+        small.catch(() => undefined);
+        return this.reconcile(await firstUsable(paging, small), early, skip, limit, cacheKey);
+      }
+    }
+
+    return this.reconcile(await paging, await counting, skip, limit, cacheKey);
+  }
+
+  /**
+   * Makes the page and the count tell one story. They are separate queries with separate limits,
+   * and CountService reports "10,000+" when it cannot finish, so three contradictions were
+   * reachable: a short first page beside "10,000+", an empty page beside it, and "took too long"
+   * beside an exact zero. A first page that came back short IS the whole result, and an exact zero
+   * is an answer whether or not the page fetch finished.
+   */
+  private reconcile(
+    pageResult: { items: RecordDocument[]; timedOut?: boolean },
+    count: CountResult,
+    skip: number,
+    limit: number,
+    cacheKey: string,
+  ): Omit<SearchResult, 'page' | 'pageSize'> {
+    if (pageResult.timedOut) {
+      if (count.totalRelation === 'eq' && count.total === 0) {
+        return { items: [], total: 0, totalRelation: 'eq' };
+      }
+      return { items: [], ...count, timedOut: true };
+    }
+    if (skip === 0 && pageResult.items.length < limit) {
+      if (count.totalRelation !== 'eq' || count.total !== pageResult.items.length) {
+        this.countService.remember(cacheKey, pageResult.items.length);
+      }
+      return { items: pageResult.items, total: pageResult.items.length, totalRelation: 'eq' };
+    }
+    return { items: pageResult.items, ...count };
+  }
+
+  /**
+   * Whether the free text, without the filters beside it, has whole-word hits on the index. The
+   * count is the one an unfiltered search for the same words caches, so it is usually free.
+   * False when it cannot be answered in time: the caller then scans, which is the old behaviour.
+   */
+  private async textAloneMatches(
+    filters: ReturnType<typeof parseSearchParams>['filters'],
+    budget: Budget,
+  ): Promise<boolean> {
+    const bare = textOnlyFilters(filters);
+    const q = bare.q as string;
+    const frequencies = await this.termFrequency.lookup(textSearchWords(q));
+    const df: DocumentFrequency = (word) => frequencies.get(word);
+    const textFilter = buildTextSearchFilter(bare, df);
+    if (!textFilter) return false;
+    const key = `${canonicalCacheKey(bare)}|text|${buildTextSearch(q, df)}`;
+    const total = await this.countService.countExact(textFilter, key, budget.remaining());
+    if (total !== undefined && total > 0) return true;
+
+    // A name written with middle initials matches nothing as typed even unfiltered; what it
+    // matches is its author reading.
+    const rescue = buildNameRescueFilter(bare);
+    if (!rescue) return false;
+    const named = await this.countService.countExact(
+      rescue,
+      `${canonicalCacheKey(bare)}|name`,
+      budget.remaining(),
+    );
+    return named !== undefined && named > 0;
+  }
+
+  /**
+   * The word-beginning scan, run because the index knew none of the words as typed.
+   *
+   * Counted FIRST, where every other path counts beside the page fetch. This path is entered
+   * knowing the likeliest answer is nothing, and proving nothing takes a pass over every positive
+   * whichever query does it: the count, the promoted tier and the remainder each made that pass,
+   * the last two walking the whole collection in `_id` order. One pass now answers the empty case,
+   * and its zero is cached for the day. When there are matches, the total is known before the page
+   * is fetched, which is what lets a small result be read in one pass too (runSmallFetch).
+   */
+  private async scanAfterZero(
+    filter: ReturnType<typeof buildMongoFilter>,
+    cacheKey: string,
+    sort: SortOrder,
+    skip: number,
+    limit: number,
+    promoted: Promoted | undefined,
+    budget: Budget,
+  ): Promise<Omit<SearchResult, 'page' | 'pageSize'>> {
+    const total = await this.countService.countExact(filter, cacheKey, budget.remaining());
+    if (total === 0) return { items: [], total: 0, totalRelation: 'eq' };
+    if (total === undefined) return { items: [], total: 0, totalRelation: 'gte', timedOut: true };
+
+    const pageResult = await this.fetchPage(filter, sort, skip, limit, budget, promoted, total);
+    if (pageResult.timedOut) return { items: [], total, totalRelation: 'eq', timedOut: true };
+    return { items: pageResult.items, total, totalRelation: 'eq' };
+  }
+
+  /**
+   * The `$text` path. `zero` means the composite found nothing for the words as typed (see
+   * shouldFallBackFromText); `unusable` that no `$text` query could be built for them.
    *
    * Which word selects the candidates depends on how common each is, measured on the index and
    * cached for the day (TermFrequencyService); see buildTextSearch for why one word beats them
@@ -266,25 +519,25 @@ export class RecordsService implements OnModuleInit {
     skip: number,
     limit: number,
     cacheKey: string,
-  ): Promise<Omit<SearchResult, 'page' | 'pageSize'> | null> {
+    budget: Budget,
+  ): Promise<TextOutcome> {
     const q = filters.q as string;
     const frequencies = await this.termFrequency.lookup(textSearchWords(q));
     const df: DocumentFrequency = (word) => frequencies.get(word);
     const textFilter = buildTextSearchFilter(filters, df);
-    if (!textFilter) return null;
+    if (!textFilter) return { kind: 'unusable' };
     // The count, the page order and the ranked head all follow from the word chosen, so it is part
     // of the key: a cached total has to describe the candidate set the page was served from. The
     // regex path keeps its own key -- for a `*` search the two genuinely disagree.
     const key = `${cacheKey}|text|${buildTextSearch(q, df)}`;
-    return this.runTextPath(textFilter, filters, sort, skip, limit, key, q);
+    return this.runTextPath(textFilter, filters, sort, skip, limit, key, budget, q);
   }
 
   /**
-   * Runs one `$text` query -- the composite above or the author probe -- and returns null to mean
-   * "this found nothing, use the path behind it". Both callers want the same page/count pairing,
-   * the same time budget and the same timeout handling, so they share this rather than each
-   * growing its own copy. `rankFor` is the query text to rank the best rows by; the probe leaves
-   * it unset, its phrase match needing no help.
+   * Runs one `$text` query -- the composite above or the author probe. Both callers want the same
+   * page/count pairing, the same time budget and the same timeout handling, so they share this
+   * rather than each growing its own copy. `rankFor` is the query text to rank the best rows by;
+   * the probe leaves it unset, its phrase match needing no help.
    */
   private async runTextPath(
     textFilter: FilterQuery<RecordDocument>,
@@ -293,35 +546,32 @@ export class RecordsService implements OnModuleInit {
     skip: number,
     limit: number,
     cacheKey: string,
+    budget: Budget,
     rankFor?: string,
-  ): Promise<Omit<SearchResult, 'page' | 'pageSize'> | null> {
-    const maxTimeMs = this.searchBudgetMs;
+  ): Promise<TextOutcome> {
+    // count() never rejects for a slow query: it degrades. So it is safe to leave it running
+    // beside the fetch and read it afterwards, whichever way the fetch ends.
+    const counting = this.countService.count(textFilter, cacheKey, budget.remaining());
 
+    let items: RecordDocument[];
     try {
-      const [items, countResult] = await Promise.all([
-        this.runTextFetch(textFilter, sort, skip, limit, maxTimeMs, rankFor, cacheKey),
-        this.countService.count(textFilter, cacheKey, maxTimeMs),
-      ]);
-
-      if (shouldFallBackFromText(filters, countResult.total)) {
-        this.logger.debug(
-          `Text search returned ${countResult.total} for "${filters.q}" -- falling back to regex`,
-        );
-        return null;
-      }
-
-      return {
-        items,
-        total: countResult.total,
-        totalRelation: countResult.totalRelation,
-      };
+      items = await this.runTextFetch(textFilter, sort, skip, limit, budget, rankFor, cacheKey);
     } catch (err) {
       if (!isSearchTimeout(err)) throw err;
-      // An indexed search that still ran out of budget is a signal the regex path won't beat, but
-      // returning null keeps the old behaviour rather than inventing a new failure mode.
-      this.logger.warn(`Text search exceeded its ${maxTimeMs}ms budget: ${String(err)}`);
-      return null;
+      this.logger.warn(`Text search exceeded its ${budget.totalMs}ms budget: ${String(err)}`);
+      const count = await counting;
+      if (count.totalRelation === 'eq' && shouldFallBackFromText(filters, count.total)) {
+        return { kind: 'zero' };
+      }
+      return { kind: 'timedOut', count };
     }
+
+    const result = this.reconcile({ items }, await counting, skip, limit, cacheKey);
+    if (result.totalRelation === 'eq' && shouldFallBackFromText(filters, result.total)) {
+      this.logger.debug(`Text search returned 0 for "${filters.q}"`);
+      return { kind: 'zero' };
+    }
+    return { kind: 'found', result };
   }
 
   /**
@@ -343,12 +593,12 @@ export class RecordsService implements OnModuleInit {
     sort: SortOrder,
     skip: number,
     limit: number,
-    maxTimeMs: number,
+    budget: Budget,
     rankFor?: string,
     cacheKey?: string,
   ): Promise<RecordDocument[]> {
     if (sort === 'relevance' && rankFor !== undefined && skip < RERANK_DEPTH) {
-      return this.runRankedFetch(filter, rankFor, skip, limit, maxTimeMs, cacheKey);
+      return this.runRankedFetch(filter, rankFor, skip, limit, budget, cacheKey);
     }
 
     const sortSpec: Record<string, 1 | -1> =
@@ -369,12 +619,12 @@ export class RecordsService implements OnModuleInit {
         { $skip: skip },
         { $limit: limit },
       ])
-      .option({ maxTimeMS: maxTimeMs, allowDiskUse: true })
+      .option({ maxTimeMS: budget.remaining(), allowDiskUse: true })
       .exec();
 
     return this.fetchByIds(
       idRows.map((row) => row._id),
-      maxTimeMs,
+      budget,
     );
   }
 
@@ -393,7 +643,7 @@ export class RecordsService implements OnModuleInit {
     q: string,
     skip: number,
     limit: number,
-    maxTimeMs: number,
+    budget: Budget,
     cacheKey?: string,
   ): Promise<RecordDocument[]> {
     let head = cacheKey !== undefined ? this.rankedHeads.get(cacheKey) : undefined;
@@ -412,7 +662,7 @@ export class RecordsService implements OnModuleInit {
           { $sort: { score: -1, _id: 1 } },
           { $limit: RERANK_DEPTH },
         ])
-        .option({ maxTimeMS: maxTimeMs, allowDiskUse: true })
+        .option({ maxTimeMS: budget.remaining(), allowDiskUse: true })
         .exec();
       if (cacheKey !== undefined) this.rankedHeads.set(cacheKey, head);
     }
@@ -428,12 +678,12 @@ export class RecordsService implements OnModuleInit {
           { $skip: RERANK_DEPTH },
           { $limit: limit - ids.length },
         ])
-        .option({ maxTimeMS: maxTimeMs, allowDiskUse: true })
+        .option({ maxTimeMS: budget.remaining(), allowDiskUse: true })
         .exec();
       ids.push(...tail.map((row) => row._id));
     }
 
-    return this.fetchByIds(ids, maxTimeMs);
+    return this.fetchByIds(ids, budget);
   }
 
   /** The records an identifier resolves to, fetched whole and sliced for the page, or null for
@@ -480,23 +730,77 @@ export class RecordsService implements OnModuleInit {
     sort: SortOrder,
     skip: number,
     limit: number,
-    hasFreeText: boolean,
+    budget: Budget,
     promoted?: Promoted,
+    knownTotal?: number,
   ): Promise<{ items: RecordDocument[]; timedOut?: boolean }> {
-    // A free-text search gets a larger budget than a filter-only one -- measured live against
-    // the MongoDB server: a rare author surname ("Tosatto") is a genuine ~10s query on this
-    // path, well past the 5s filter-only budget. See configuration.ts's searchMaxTimeMs.
-    const maxTimeMs = hasFreeText ? this.searchBudgetMs : this.filterBudgetMs;
-
+    // The budget is the caller's: a free-text search gets a larger one than a filter-only one --
+    // measured live against the MongoDB server: a rare author surname ("Tosatto") is a genuine
+    // ~10s query on this path, well past the 5s filter-only budget. See configuration.ts.
     try {
-      return { items: await this.runFetch(filter, sort, skip, limit, maxTimeMs, promoted) };
+      if (knownTotal !== undefined && knownTotal <= SMALL_RESULT && sort === 'relevance') {
+        return { items: await this.runSmallFetch(filter, skip, limit, budget, promoted) };
+      }
+      return { items: await this.runFetch(filter, sort, skip, limit, budget, promoted) };
     } catch (err) {
       if (!isSearchTimeout(err)) throw err; // a real outage -- let MongoUnavailableFilter handle it
       this.logger.warn(
-        `Search exceeded its ${maxTimeMs}ms budget and gave up rather than erroring the whole request: ${String(err)}`,
+        `Search exceeded its ${budget.totalMs}ms budget and gave up rather than erroring the whole request: ${String(err)}`,
       );
       return { items: [], timedOut: true };
     }
+  }
+
+  /**
+   * A page of a result known to be small, in exactly the order runPromotedFetch gives it.
+   *
+   * runPromotedFetch sorts by `_id` at the database, and a sorted find with few matches walks the
+   * whole collection on the `_id` index to find them, negatives included, twice (the tier, then
+   * the rest). With the total already known and small, every matching id can simply be read: an
+   * UNSORTED find lets the planner use class_year_id and touch the positives only (the same
+   * observation findByIdentifier records), the two reads run side by side, and the ordering --
+   * promoted tier first, then the rest by `_id` -- is done here over at most SMALL_RESULT ids.
+   */
+  private async runSmallFetch(
+    filter: ReturnType<typeof buildMongoFilter>,
+    skip: number,
+    limit: number,
+    budget: Budget,
+    promoted?: Promoted,
+  ): Promise<RecordDocument[]> {
+    const byId = (a: { _id: string }, b: { _id: string }): number =>
+      a._id < b._id ? -1 : a._id > b._id ? 1 : 0;
+
+    const [all, tier] = await Promise.all([
+      this.model
+        .find(filter, { _id: 1 })
+        .limit(SMALL_RESULT)
+        .lean<{ _id: string }[]>()
+        .maxTimeMS(budget.remaining())
+        .exec(),
+      promoted?.filter
+        ? this.model
+            .find(promoted.filter, {
+              _id: 1,
+              'publication_metadata.title': 1,
+            })
+            .limit(SMALL_RESULT)
+            .lean<PromotedRow[]>()
+            .maxTimeMS(budget.remaining())
+            .exec()
+        : Promise.resolve([] as PromotedRow[]),
+    ]);
+
+    const promotedIds = promoted
+      ? rankPromoted([...tier].sort(byId).slice(0, PROMOTE_CAP), promoted.q)
+      : [];
+    const inTier = new Set(promotedIds);
+    const rest = [...all]
+      .sort(byId)
+      .map((row) => row._id)
+      .filter((id) => !inTier.has(id));
+
+    return this.fetchByIds([...promotedIds, ...rest].slice(skip, skip + limit), budget);
   }
 
   private async runFetch(
@@ -504,7 +808,7 @@ export class RecordsService implements OnModuleInit {
     sort: SortOrder,
     skip: number,
     limit: number,
-    maxTimeMs: number,
+    budget: Budget,
     promoted?: Promoted,
   ): Promise<RecordDocument[]> {
     // 'relevance' on this path sorts by _id -- a plain find().sort() is cheap and safe at any depth
@@ -512,7 +816,7 @@ export class RecordsService implements OnModuleInit {
     // year-sorted skip 9,000+ failing outright).
     if (sort === 'relevance') {
       if (promoted?.filter) {
-        return this.runPromotedFetch(filter, promoted, skip, limit, maxTimeMs);
+        return this.runPromotedFetch(filter, promoted, skip, limit, budget);
       }
       return this.model
         .find(filter, PUBLIC_RECORD_PROJECTION)
@@ -520,7 +824,7 @@ export class RecordsService implements OnModuleInit {
         .skip(skip)
         .limit(limit)
         .lean<RecordDocument[]>()
-        .maxTimeMS(maxTimeMs)
+        .maxTimeMS(budget.remaining())
         .exec();
     }
 
@@ -548,13 +852,13 @@ export class RecordsService implements OnModuleInit {
         { $skip: skip },
         { $limit: limit },
       ])
-      .option({ maxTimeMS: maxTimeMs, allowDiskUse: true })
+      .option({ maxTimeMS: budget.remaining(), allowDiskUse: true })
       .exec();
 
     if (idRows.length === 0) return [];
     return this.fetchByIds(
       idRows.map((row) => row._id),
-      maxTimeMs,
+      budget,
     );
   }
 
@@ -569,14 +873,15 @@ export class RecordsService implements OnModuleInit {
    * sequence, so nothing repeats and nothing is skipped at a page boundary.
    *
    * Costs one extra query. The id+title projection keeps it cheap (see PROMOTE_CAP), and the
-   * ranking itself is in-process over at most 100 rows.
+   * ranking itself is in-process over at most 100 rows. The two queries run in sequence and share
+   * the request's budget: each gets what the one before left.
    */
   private async runPromotedFetch(
     filter: ReturnType<typeof buildMongoFilter>,
     promoted: Promoted,
     skip: number,
     limit: number,
-    maxTimeMs: number,
+    budget: Budget,
   ): Promise<RecordDocument[]> {
     // Projecting the title here is what lets rankPromoted work without a second round trip.
     const rows = await this.model
@@ -587,7 +892,7 @@ export class RecordsService implements OnModuleInit {
       .sort({ _id: 1 })
       .limit(PROMOTE_CAP)
       .lean<PromotedRow[]>()
-      .maxTimeMS(maxTimeMs)
+      .maxTimeMS(budget.remaining())
       .exec();
 
     const promotedIds = rankPromoted(rows, promoted.q);
@@ -602,11 +907,11 @@ export class RecordsService implements OnModuleInit {
         .skip(skip - promotedIds.length)
         .limit(limit)
         .lean<RecordDocument[]>()
-        .maxTimeMS(maxTimeMs)
+        .maxTimeMS(budget.remaining())
         .exec();
     }
 
-    const head = await this.fetchByIds(promotedIds.slice(skip, skip + limit), maxTimeMs);
+    const head = await this.fetchByIds(promotedIds.slice(skip, skip + limit), budget);
     if (head.length >= limit) return head;
 
     // The promoted tier ran out mid-page. Everything before this point in the sequence is promoted,
@@ -616,7 +921,7 @@ export class RecordsService implements OnModuleInit {
       .sort({ _id: 1 })
       .limit(limit - head.length)
       .lean<RecordDocument[]>()
-      .maxTimeMS(maxTimeMs)
+      .maxTimeMS(budget.remaining())
       .exec();
 
     return [...head, ...tail];
@@ -624,12 +929,12 @@ export class RecordsService implements OnModuleInit {
 
   /** Fetches full documents for an ordered id list and restores that order -- `$in` does not
    *  preserve it. An `_id` lookup is always cheap. */
-  private async fetchByIds(ids: string[], maxTimeMs: number): Promise<RecordDocument[]> {
+  private async fetchByIds(ids: string[], budget: Budget): Promise<RecordDocument[]> {
     if (ids.length === 0) return [];
     const docs = await this.model
       .find({ _id: { $in: ids } }, PUBLIC_RECORD_PROJECTION)
       .lean<RecordDocument[]>()
-      .maxTimeMS(maxTimeMs)
+      .maxTimeMS(budget.remaining())
       .exec();
     const byId = new Map(docs.map((doc) => [doc._id, doc]));
     return ids.map((id) => byId.get(id)).filter((doc): doc is RecordDocument => doc !== undefined);

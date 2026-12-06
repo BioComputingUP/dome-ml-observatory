@@ -217,6 +217,11 @@ describe('search-params', () => {
       expect(activeFilterCount({ classification: ['negative'] })).toBe(1);
     });
 
+    it('counts a cleared classification: it widens the search and nothing else showed it', () => {
+      expect(activeFilterCount(paramsToQuery({ class: '' }).filters)).toBe(1);
+      expect(activeFilterCount({})).toBe(0);
+    });
+
     it('counts each applied filter group once', () => {
       expect(
         activeFilterCount({
@@ -233,9 +238,6 @@ describe('search-params', () => {
       expect(activeFilterCount({ openAccess: false })).toBe(1);
     });
 
-    it('does not count a cleared classification -- clearing narrows nothing', () => {
-      expect(activeFilterCount({ classification: [] })).toBe(0);
-    });
   });
 
   describe('isDefaultClassification', () => {

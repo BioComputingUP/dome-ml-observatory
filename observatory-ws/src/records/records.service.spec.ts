@@ -54,7 +54,12 @@ function fakeConfig() {
 function fakeCountService(
   result: { total: number; totalRelation: 'eq' | 'gte' } = { total: 1, totalRelation: 'eq' },
 ) {
-  return { count: jest.fn().mockResolvedValue(result) } as unknown as CountService;
+  return {
+    count: jest.fn().mockResolvedValue(result),
+    countExact: jest.fn().mockResolvedValue(result.total),
+    remember: jest.fn(),
+    peek: jest.fn().mockReturnValue(undefined),
+  } as unknown as CountService;
 }
 
 /** Word frequencies as TermFrequencyService would answer them; only the index paths consult it. */
@@ -96,10 +101,12 @@ describe('RecordsService.search / fetchPage', () => {
 
     await service.search({ q: 'random forest sepsis' });
 
-    const lastQuery = model.find.mock.results[model.find.mock.results.length - 1].value as {
-      maxTimeMS: jest.Mock;
-    };
-    expect(lastQuery.maxTimeMS).toHaveBeenCalledWith(20_000);
+    // What is left of the 20s when the query is issued: the budget is the request's, not the
+    // query's, so it is a little under the full figure and never the filter-only 5s.
+    const firstQuery = model.find.mock.results[0].value as { maxTimeMS: jest.Mock };
+    const given = (firstQuery.maxTimeMS.mock.calls as number[][])[0][0];
+    expect(given).toBeGreaterThan(19_000);
+    expect(given).toBeLessThanOrEqual(20_000);
   });
 
   it('uses the ordinary maxTimeMs budget when q is absent', async () => {
@@ -114,10 +121,10 @@ describe('RecordsService.search / fetchPage', () => {
 
     await service.search({});
 
-    const lastQuery = model.find.mock.results[model.find.mock.results.length - 1].value as {
-      maxTimeMS: jest.Mock;
-    };
-    expect(lastQuery.maxTimeMS).toHaveBeenCalledWith(5_000);
+    const firstQuery = model.find.mock.results[0].value as { maxTimeMS: jest.Mock };
+    const given = (firstQuery.maxTimeMS.mock.calls as number[][])[0][0];
+    expect(given).toBeGreaterThan(4_000);
+    expect(given).toBeLessThanOrEqual(5_000);
   });
 
   it('degrades to an empty page with timedOut:true on a server-side maxTimeMS expiry, without throwing', async () => {
@@ -237,10 +244,12 @@ describe('RecordsService.search / author probe', () => {
         .fn()
         .mockResolvedValueOnce({ total: 0, totalRelation: 'eq' })
         .mockResolvedValue({ total: 46_141, totalRelation: 'eq' }),
+      remember: jest.fn(),
+      peek: jest.fn().mockReturnValue(undefined),
     } as unknown as CountService;
     const service = await withTextIndex(model, count);
 
-    const result = await service.search({ q: 'T cell' });
+    const result = await service.search({ q: 'T cell', pageSize: '2' });
 
     // The probe's zero is discarded, not returned: the answer is the composite's.
     expect(result.total).toBe(46_141);
@@ -285,7 +294,7 @@ describe('RecordsService.search / routing', () => {
       fakeCountService({ total: 64, totalRelation: 'eq' }),
     );
 
-    const result = await service.search({ q: 'dome' });
+    const result = await service.search({ q: 'dome', pageSize: '2' });
 
     expect(result.total).toBe(64);
     expect(result.search).toEqual({ matched: 'word', expansions: [] });
@@ -306,7 +315,7 @@ describe('RecordsService.search / routing', () => {
       fakeCountService({ total: 1028, totalRelation: 'eq' }),
     );
 
-    const result = await service.search({ q: 'dome*' });
+    const result = await service.search({ q: 'dome*', pageSize: '2' });
 
     expect(model.aggregate).not.toHaveBeenCalled();
     expect(result.total).toBe(1028);
@@ -325,6 +334,9 @@ describe('RecordsService.search / routing', () => {
         .fn()
         .mockResolvedValueOnce({ total: 0, totalRelation: 'eq' })
         .mockResolvedValue({ total: 3_000, totalRelation: 'eq' }),
+      countExact: jest.fn().mockResolvedValue(3_000),
+      remember: jest.fn(),
+      peek: jest.fn().mockReturnValue(undefined),
     } as unknown as CountService;
     const service = await withTextIndex(model, count);
 
@@ -378,6 +390,270 @@ describe('RecordsService.search / routing', () => {
 
     expect(result.search?.matched).toBe('prefix');
     expect(model.find.mock.calls.length).toBeGreaterThan(1);
+  });
+});
+
+/**
+ * The 2026-12-06 repair. Three faults met in one screen: "No results", "these results have words
+ * that begin with it" and "This search took too long", for a name the corpus holds. Each test here
+ * is one of the ways a search could spend its whole budget, or more, to say something untrue.
+ */
+describe('RecordsService.search / zero results and the time budget', () => {
+  const timeLimit = () =>
+    new mongo.MongoServerError({
+      message: 'operation exceeded time limit',
+      code: 50,
+      codeName: 'MaxTimeMSExpired',
+    });
+  const withTextIndex = async (model: ReturnType<typeof fakeModel>, count: CountService) => {
+    const service = new RecordsService(model as never, count, fakeConfig(), fakeTermFrequency());
+    await service.onModuleInit();
+    return service;
+  };
+  const counts = (count: jest.Mock, countExact: jest.Mock) =>
+    ({
+      count,
+      countExact,
+      remember: jest.fn(),
+      peek: jest.fn().mockReturnValue(undefined),
+    }) as unknown as CountService;
+  const zero = { total: 0, totalRelation: 'eq' as const };
+
+  it('answers zero at once when a filter empties a search whose words the index knows', async () => {
+    const findExec = jest.fn<Promise<unknown>, []>().mockResolvedValue([]);
+    const model = fakeModel({ findExec, indexes: [{ name: 'positives_text' }] });
+    // The filtered search finds nothing; the same words without the filter find 64.
+    const count = counts(jest.fn().mockResolvedValue(zero), jest.fn().mockResolvedValue(64));
+    const service = await withTextIndex(model, count);
+
+    const result = await service.search({ q: 'dome', fam: 'physics-informed machine learning' });
+
+    expect(result).toMatchObject({ items: [], total: 0, totalRelation: 'eq' });
+    expect(result.timedOut).toBeUndefined();
+    expect(result.search?.matched).toBe('word');
+    // No scan: every find() here would have been one.
+    expect(model.find).not.toHaveBeenCalled();
+  });
+
+  it('proves an empty word-beginning scan with one count, and fetches no page', async () => {
+    const findExec = jest.fn<Promise<unknown>, []>().mockResolvedValue([]);
+    const model = fakeModel({ findExec, indexes: [{ name: 'positives_text' }] });
+    const count = counts(jest.fn().mockResolvedValue(zero), jest.fn().mockResolvedValue(0));
+    const service = await withTextIndex(model, count);
+
+    const result = await service.search({ q: 'zzqxv' });
+
+    expect(result).toMatchObject({ items: [], total: 0, totalRelation: 'eq' });
+    expect(result.timedOut).toBeUndefined();
+    expect((count as unknown as { countExact: jest.Mock }).countExact).toHaveBeenCalledTimes(1);
+    expect(model.find).not.toHaveBeenCalled();
+  });
+
+  it('says it ran out of time, not "no results", when that count cannot finish', async () => {
+    const findExec = jest.fn<Promise<unknown>, []>().mockResolvedValue([]);
+    const model = fakeModel({ findExec, indexes: [{ name: 'positives_text' }] });
+    const count = counts(jest.fn().mockResolvedValue(zero), jest.fn().mockResolvedValue(undefined));
+    const service = await withTextIndex(model, count);
+
+    const result = await service.search({ q: 'zzqxv' });
+
+    expect(result.timedOut).toBe(true);
+    expect(result.totalRelation).toBe('gte'); // "at least none": the total is not known
+    expect(model.find).not.toHaveBeenCalled();
+  });
+
+  it('reads a small word-beginning result in one unsorted pass, promoted tier first', async () => {
+    const findExec = jest
+      .fn<Promise<unknown>, []>()
+      .mockResolvedValueOnce([{ _id: 'c' }, { _id: 'a' }, { _id: 'b' }]) // every match
+      .mockResolvedValueOnce([{ _id: 'b', publication_metadata: { title: 'Bioinformatics' } }])
+      .mockResolvedValue([{ _id: 'a' }, { _id: 'b' }, { _id: 'c' }]); // the documents
+    const model = fakeModel({ findExec, indexes: [{ name: 'positives_text' }] });
+    const count = counts(jest.fn().mockResolvedValue(zero), jest.fn().mockResolvedValue(3));
+    const service = await withTextIndex(model, count);
+
+    const result = await service.search({ q: 'bioinform' });
+
+    expect(result.total).toBe(3);
+    expect(result.search?.matched).toBe('prefix');
+    expect(result.items.map((doc) => doc._id)).toEqual(['b', 'a', 'c']);
+    // Neither read sorts at the database: a sort by _id is what walked the whole collection.
+    for (const query of model.find.mock.results.slice(0, 2)) {
+      expect((query.value as { sort: jest.Mock }).sort).not.toHaveBeenCalled();
+    }
+  });
+
+  it('does not scan after an indexed search that ran out of time', async () => {
+    const findExec = jest.fn<Promise<unknown>, []>().mockResolvedValue([]);
+    const model = fakeModel({
+      findExec,
+      aggregateExec: jest.fn<Promise<unknown>, []>().mockRejectedValue(timeLimit()),
+      indexes: [{ name: 'positives_text' }],
+    });
+    const count = counts(
+      jest.fn().mockResolvedValue({ total: 500, totalRelation: 'eq' }),
+      jest.fn(),
+    );
+    const service = await withTextIndex(model, count);
+
+    const result = await service.search({ q: 'dome' });
+
+    expect(result.timedOut).toBe(true);
+    expect(result.total).toBe(500);
+    expect(result.search?.matched).toBe('word');
+    expect(model.find).not.toHaveBeenCalled();
+  });
+
+  it('gives each query what is left of the budget, not the whole of it again', async () => {
+    let now = 1_700_000_000_000;
+    const clock = jest.spyOn(Date, 'now').mockImplementation(() => now);
+    try {
+      // The promoted tier takes 15 of the 20 seconds.
+      const findExec = jest.fn<Promise<unknown>, []>().mockImplementation(() => {
+        now += 15_000;
+        return Promise.resolve([]);
+      });
+      const model = fakeModel({ findExec });
+      const service = new RecordsService(
+        model as never,
+        fakeCountService({ total: 10_000, totalRelation: 'gte' }),
+        fakeConfig(),
+        fakeTermFrequency(),
+      );
+
+      await service.search({ q: 'dome*' });
+
+      const given = model.find.mock.results.map(
+        (query) =>
+          ((query.value as { maxTimeMS: jest.Mock }).maxTimeMS.mock.calls as number[][])[0][0],
+      );
+      expect(given).toEqual([20_000, 5_000]);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('finds a name written with middle initials by asking for the author, after the words find nothing', async () => {
+    const findExec = jest.fn<Promise<unknown>, []>().mockResolvedValue(SOME_DOCS);
+    const model = fakeModel({
+      findExec,
+      aggregateExec: jest
+        .fn<Promise<unknown>, []>()
+        .mockResolvedValueOnce([]) // the words as typed
+        .mockResolvedValue([{ _id: 'a' }, { _id: 'b' }]), // the author
+      indexes: [{ name: 'positives_text' }],
+    });
+    const count = counts(
+      jest.fn().mockResolvedValueOnce(zero).mockResolvedValue({ total: 2, totalRelation: 'eq' }),
+      jest.fn(),
+    );
+    const service = await withTextIndex(model, count);
+
+    const result = await service.search({ q: 'silvio c.e. tosatto' });
+
+    expect(result.total).toBe(2);
+    expect(result.search?.matched).toBe('author');
+    expect(result.timedOut).toBeUndefined();
+    expect(JSON.stringify(model.aggregate.mock.calls[1][0])).toContain('tosatto S');
+  });
+
+  it('reads a rare filter value in one pass once the count says it is rare', async () => {
+    // The _id-ordered page walk never returns in this test; the count does, with 1.
+    const never = new Promise<unknown>(() => undefined);
+    const findExec = jest
+      .fn<Promise<unknown>, []>()
+      .mockReturnValueOnce(never) // the ordinary page fetch
+      .mockResolvedValueOnce([{ _id: 'a' }]) // every matching id
+      .mockResolvedValue([{ _id: 'a' }]); // the document
+    const model = fakeModel({ findExec });
+    const service = new RecordsService(
+      model as never,
+      fakeCountService({ total: 1, totalRelation: 'eq' }),
+      fakeConfig(),
+      fakeTermFrequency(),
+    );
+
+    const result = await service.search({ dl: 'morphosource' });
+
+    expect(result).toMatchObject({ total: 1, totalRelation: 'eq' });
+    expect(result.items).toHaveLength(1);
+    expect(result.timedOut).toBeUndefined();
+  });
+
+  it('skips the page walk altogether when a small total is already known', async () => {
+    const findExec = jest
+      .fn<Promise<unknown>, []>()
+      .mockResolvedValueOnce([{ _id: 'b' }, { _id: 'a' }])
+      .mockResolvedValue(SOME_DOCS);
+    const model = fakeModel({ findExec });
+    const count = fakeCountService({ total: 2, totalRelation: 'eq' });
+    (count as unknown as { peek: jest.Mock }).peek.mockReturnValue(2);
+    const service = new RecordsService(model as never, count, fakeConfig(), fakeTermFrequency());
+
+    const result = await service.search({ fam: 'agentic system', page: '1' });
+
+    expect(result.items.map((doc) => doc._id)).toEqual(['a', 'b']);
+    expect((model.find.mock.results[0].value as { sort: jest.Mock }).sort).not.toHaveBeenCalled();
+    expect((count as unknown as { count: jest.Mock }).count).not.toHaveBeenCalled();
+  });
+
+  it('answers a known zero without touching the database', async () => {
+    const model = fakeModel({ findExec: jest.fn<Promise<unknown>, []>().mockResolvedValue([]) });
+    const count = fakeCountService();
+    (count as unknown as { peek: jest.Mock }).peek.mockReturnValue(0);
+    const service = new RecordsService(model as never, count, fakeConfig(), fakeTermFrequency());
+
+    const result = await service.search({ kw: 'Physical AI' });
+
+    expect(result).toMatchObject({ items: [], total: 0, totalRelation: 'eq' });
+    expect(model.find).not.toHaveBeenCalled();
+  });
+
+  it('takes a short first page as the total, whatever the count fell back to', async () => {
+    const findExec = jest.fn<Promise<unknown>, []>().mockResolvedValue(SOME_DOCS);
+    const model = fakeModel({ findExec });
+    const count = fakeCountService({ total: 10_000, totalRelation: 'gte' });
+    const service = new RecordsService(model as never, count, fakeConfig(), fakeTermFrequency());
+
+    const result = await service.search({ fam: 'physics-informed machine learning' });
+
+    expect(result).toMatchObject({ total: 2, totalRelation: 'eq' });
+    expect((count as unknown as { remember: jest.Mock }).remember).toHaveBeenCalledWith(
+      expect.any(String),
+      2,
+    );
+  });
+
+  it('reports a proven zero as zero even when the page fetch ran out of time', async () => {
+    const findExec = jest.fn<Promise<unknown>, []>().mockRejectedValue(timeLimit());
+    const model = fakeModel({ findExec });
+    const service = new RecordsService(
+      model as never,
+      fakeCountService({ total: 0, totalRelation: 'eq' }),
+      fakeConfig(),
+      fakeTermFrequency(),
+    );
+
+    const result = await service.search({ kw: 'no such keyword' });
+
+    expect(result).toMatchObject({ items: [], total: 0, totalRelation: 'eq' });
+    expect(result.timedOut).toBeUndefined();
+  });
+
+  it('reports a filter-only search that ran out of time as exactly that', async () => {
+    const findExec = jest.fn<Promise<unknown>, []>().mockRejectedValue(timeLimit());
+    const model = fakeModel({ findExec });
+    const service = new RecordsService(
+      model as never,
+      fakeCountService({ total: 10_000, totalRelation: 'gte' }),
+      fakeConfig(),
+      fakeTermFrequency(),
+    );
+
+    const result = await service.search({ fam: 'deep learning', page: '40' });
+
+    expect(result.timedOut).toBe(true);
+    expect(result.items).toEqual([]);
   });
 });
 

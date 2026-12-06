@@ -311,11 +311,12 @@ export class RecordPage {
    * way back into the corpus. Built here rather than inline because Angular templates don't
    * support computed object keys.
    *
-   * `class: ''` explicitly clears the positive-only default: an enriched tag search should show
-   * everything carrying that tag, not silently re-narrow to positives.
+   * No `class=`: only positives are enriched, so the default already lists everything carrying the
+   * tag. The link used to clear the classification "to show everything", which changed no result
+   * and took every search typed afterwards off the text index, with nothing on the page to say so.
    */
   tagQueryParams(param: string, value: string): Record<string, string> {
-    return { enriched: 'true', class: '', [param]: value };
+    return { enriched: 'true', [param]: value };
   }
 
   showCitation(format: 'bibtex' | 'ris'): void {

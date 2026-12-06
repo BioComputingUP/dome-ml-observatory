@@ -340,6 +340,17 @@
     }
   }
 
+  .state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+
+  &.error .cta-button {
+    margin-top: var(--space-3);
+  }
+
   &.error {
     background-color: var(--status-undeterminable-bg);
     border-color: var(--status-undeterminable);

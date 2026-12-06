@@ -2,7 +2,7 @@ import { Component, ElementRef, computed, effect, inject, signal, viewChild } fr
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Subject, debounceTime, distinctUntilChanged, filter, switchMap, catchError, of, map, tap } from 'rxjs';
+import { Subject, debounceTime, distinctUntilChanged, filter, merge, switchMap, catchError, of, map, tap } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RecordsService, SearchFilters, SearchInfo, SearchQuery, SearchResult, SortOrder } from '../core/records.service';
 import { searchHighlightTerms } from '../core/search-terms';
@@ -13,6 +13,7 @@ import {
   activeFilterCount,
   DEFAULT_CLASSIFICATION,
   MAX_RESULT_WINDOW,
+  isDefaultClassification,
 } from '../core/search-params';
 import { modelTypeLabel, pubTypeLabel, sentenceCase } from '../core/facet-labels';
 import { resourceLabel } from '../core/data-links';
@@ -79,10 +80,19 @@ export class Search {
    *  search is served from the index in about a second. */
   readonly searchingByPrefix = computed(() => this.loading() && this.freeText().includes('*'));
 
+  /** Fires to run the current search again. The URL is the state and it has not changed, so the
+   *  router would ignore the navigation and distinctUntilChanged the emission: before this, "try
+   *  again" after a timeout or an error did nothing at all. */
+  private readonly retry$ = new Subject<void>();
+
   private readonly results = toSignal(
-    this.route.queryParams.pipe(
-      map((params) => paramsToQuery(params)),
-      distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
+    merge(
+      this.route.queryParams.pipe(
+        map((params) => paramsToQuery(params)),
+        distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
+      ),
+      this.retry$.pipe(map(() => this.query())),
+    ).pipe(
       switchMap((query) => {
         this.loading.set(true);
         this.error.set(null);
@@ -104,10 +114,24 @@ export class Search {
   readonly items = computed(() => this.results().items);
   readonly total = computed(() => this.results().total);
   readonly totalRelation = computed(() => this.results().totalRelation);
-  /** True when the page fetch itself gave up on its time budget -- a 200 with an honest "that
-   *  search was too slow" result, not the outage state (error()/searchErrorMessage below, which
-   *  only ever fires on an actual HTTP error such as a 503). See records.service.ts (ws). */
+  /** True when the search ran out of its time budget before the answer was known -- a 200 with an
+   *  honest "that search was too slow" result, not the outage state (error()/searchErrorMessage
+   *  below, which only ever fires on an actual HTTP error such as a 503). A filter-only search
+   *  can time out too. See records.service.ts (ws). */
   readonly timedOut = computed(() => this.results().timedOut === true);
+
+  /**
+   * The ONE thing the results area is showing. The count line, the match note and the panels all
+   * read this, where each used to test its own field of the response: a timed-out search then
+   * showed "No results", "these results have words that begin with it" and "This search took too
+   * long" together (2026-12-06). Order is precedence.
+   */
+  readonly view = computed<'loading' | 'error' | 'timedOut' | 'empty' | 'results'>(() => {
+    if (this.loading()) return 'loading';
+    if (this.error()) return 'error';
+    if (this.timedOut()) return 'timedOut';
+    return this.total() === 0 ? 'empty' : 'results';
+  });
 
   /** How the free text was matched, from the API; null with no free text. */
   readonly searchInfo = computed<SearchInfo | null>(() => this.results().search ?? null);
@@ -125,7 +149,8 @@ export class Search {
   readonly matchNote = computed<{ text: string; suggest?: string } | null>(() => {
     const info = this.searchInfo();
     const q = this.freeText();
-    if (!info || !q || this.loading() || this.error()) return null;
+    // Only beside results: the note describes how THEY were matched.
+    if (!info || !q || this.view() !== 'results') return null;
 
     const spellings = info.expansions
       .map((e) => `${e.term} also searched as ${listWords(e.alternatives)}`)
@@ -201,11 +226,10 @@ export class Search {
     const f = this.filters();
     const chips: ActiveChip[] = [];
 
-    // No classification chip: the search page no longer offers a classification filter at all
-    // (see facet-panel.ts) -- the search space is always the positives, silently and permanently,
-    // not a removable "AI/ML methods papers only" choice a user could clear. The API param and
-    // its parsing rules (search-params.ts) are untouched for anyone hitting /api/records directly
-    // or landing on an old bookmarked ?class= URL -- only this UI stops surfacing it.
+    // No chip for the positive default: the search page offers no classification filter (see
+    // facet-panel.ts), and the search space is the positives. The API param and its parsing rules
+    // (search-params.ts) are untouched for anyone hitting /api/records directly or landing on an
+    // old bookmarked ?class= URL, which gets the chip further down.
     if (f.openAccess !== undefined) {
       chips.push({ label: f.openAccess ? 'Open access' : 'Not open access', clear: { openAccess: undefined } });
     }
@@ -217,6 +241,15 @@ export class Search {
     }
     if (f.enrichedOnly) {
       chips.push({ label: 'With model details', clear: { enrichedOnly: undefined } });
+    }
+    // The page offers no classification filter, but an old link can still carry one (`class=`),
+    // and it changes everything: the search leaves the index and scans the whole corpus. It used
+    // to ride along invisibly through every later search; now it shows, and can be removed.
+    if (!isDefaultClassification(f.classification)) {
+      chips.push({
+        label: f.classification?.length ? `Screened as: ${f.classification.join(', ')}` : 'All screened records',
+        clear: { classification: DEFAULT_CLASSIFICATION },
+      });
     }
 
     const listFacets: { key: keyof SearchFilters; label: string }[] = [
@@ -284,7 +317,19 @@ export class Search {
    *  current value right away -- an accelerator for anyone who'd rather not wait it out, not a
    *  replacement for live search (typing alone still searches on its own). */
   searchNow(value: string): void {
-    this.navigateTyped(value.trim());
+    const text = value.trim();
+    // Same text as the URL already holds: the navigation would be a no-op. After a failure that
+    // press means "again", so it is one.
+    if (text === this.freeText() && (this.error() || this.timedOut())) {
+      this.retry();
+      return;
+    }
+    this.navigateTyped(text);
+  }
+
+  /** Runs the search in the URL again. */
+  retry(): void {
+    this.retry$.next();
   }
 
   private navigateTyped(value: string): void {
@@ -376,6 +421,13 @@ function searchErrorMessage(err: unknown): string {
     return 'Could not load results. Please try again.';
   }
   if (err.status === 503) {
+    // Two different 503s: the API refusing work because it is busy (load-shed.ts, which says so),
+    // and the database being unreachable. Calling the first an outage sent people away from a
+    // service that would have answered five seconds later.
+    const msg: unknown = err.error?.message;
+    if (typeof msg === 'string' && /busy/i.test(msg)) {
+      return 'The service is busy right now. Try again in a few seconds.';
+    }
     return 'The database is not responding. Try again in a moment.';
   }
   if (err.status === 400) {

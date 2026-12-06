@@ -49,7 +49,8 @@ export class PaginatedRecordsDto {
     enum: ['eq', 'gte'],
     description:
       "'eq' is an exact count. 'gte' means the exact count timed out on the MongoDB server's un-indexed " +
-      'collection and `total` is a cheap lower bound instead -- render it as e.g. "10,000+".',
+      'collection and `total` is a cheap lower bound instead -- render it as e.g. "10,000+". ' +
+      'Beside `timedOut` it can be a lower bound of 0: the total is not known.',
   })
   totalRelation!: 'eq' | 'gte';
 
@@ -62,9 +63,10 @@ export class PaginatedRecordsDto {
   @ApiProperty({
     required: false,
     description:
-      'True when fetching this page hit its time budget and gave up (items is empty in that ' +
-      'case) -- distinct from a real outage, which is a 503 instead. Only reachable for a ' +
-      'free-text (q=) search. See RecordsService.fetchPage.',
+      'True when the search ran out of its time budget before the answer was known (items is ' +
+      'empty in that case) -- distinct from a real outage, which is a 503 instead. Never set ' +
+      'beside an exact total of 0, which is an answer. Reachable for a filter-only search as ' +
+      'well as a free-text one; the same request usually succeeds when repeated or narrowed.',
   })
   timedOut?: boolean;
 

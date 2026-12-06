@@ -29,7 +29,7 @@
             <div><dt><code>neuro*</code></dt><dd>Words beginning with neuro (a few seconds slower)</dd></div>
             <div><dt><code>"random forest"</code></dt><dd>Words kept together as a phrase</dd></div>
             <div><dt><code>svm</code></dt><dd>Also its other spellings: support vector machine</dd></div>
-            <div><dt><code>Farrell G</code></dt><dd>An author, written any way: G Farrell, Gavin Farrell</dd></div>
+            <div><dt><code>Farrell G</code></dt><dd>An author, written any way: G Farrell, Gavin Farrell, Gavin P. Farrell</dd></div>
             <div><dt>DOI or PMID</dt><dd>Goes straight to that record</dd></div>
           </dl>
           <p class="search-tips-more">
@@ -84,17 +84,21 @@
 
         <div class="results-bar">
           <p class="result-count">
-            @if (loading()) {
-              Searching…
-              @if (searchingByPrefix()) {
-                <span class="search-hint">Matching word beginnings can take a few seconds.</span>
+            @switch (view()) {
+              @case ('loading') {
+                Searching…
+                @if (searchingByPrefix()) {
+                  <span class="search-hint">Matching word beginnings can take a few seconds.</span>
+                }
               }
-            } @else if (total() === 0) {
-              No results
-            } @else {
+              @case ('error') { Search unavailable }
+              @case ('timedOut') { Search did not finish }
+              @case ('empty') { No results }
+              @default {
               {{ rangeStart() | number }}–{{ rangeEnd() | number }} of {{ totalLabel() }}
               @if (yearSorted()) {
                 with a publication year
+              }
               }
             }
           </p>
@@ -131,24 +135,34 @@
           </p>
         }
 
-        @if (error()) {
+        @if (view() === 'error') {
           <div class="state error" role="alert">
             <p>{{ error() }}</p>
+            <button type="button" class="cta-button" (click)="retry()">Try again</button>
           </div>
-        } @else if (loading()) {
+        } @else if (view() === 'loading') {
           <div class="state">
             @for (i of [1, 2, 3, 4, 5]; track i) {
               <div class="skeleton-card" aria-hidden="true"></div>
             }
             <p class="visually-hidden">Loading results</p>
           </div>
-        } @else if (timedOut()) {
+        } @else if (view() === 'timedOut') {
           <div class="state timeout" role="alert">
             <h2>This search took too long</h2>
-            <p>Add another word or a filter to narrow it down.</p>
-            <button type="button" class="cta-button" (click)="clearFilters()">Clear the filters, keep the search</button>
+            @if (freeText()) {
+              <p>Try it again, or add another word to narrow it down.</p>
+            } @else {
+              <p>Try it again, or add a search word or another filter to narrow it down.</p>
+            }
+            <div class="state-actions">
+              <button type="button" class="cta-button" (click)="retry()">Try again</button>
+              @if (freeText() && activeCount()) {
+                <button type="button" class="cta-button" (click)="clearFilters()">Clear the filters, keep the search</button>
+              }
+            </div>
           </div>
-        } @else if (total() === 0) {
+        } @else if (view() === 'empty') {
           <div class="state empty">
             @if (freeText()) {
               <h2>Nothing matched “{{ freeText() }}”</h2>

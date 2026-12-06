@@ -283,7 +283,27 @@ host are not.
     positives-only exactly like every other `$text` query here**, for the partial-index reason
     above. Author clauses whose match the terms already imply are dropped rather than added
     (`impliedByTerms`) — carrying one cost `farrell g` its exact count on the cleared-classification
-    path, degrading 334 into "10,000+".
+    path, degrading 334 into "10,000+". A fourth spelling, the name as printed on a paper
+    (`Silvio C.E. Tosatto`: given name, middle initials, surname), is read by `mixedNameReading`
+    and asked only AFTER the words as typed find nothing (`buildNameRescueFilter`). It is
+    deliberately not a main reading: `vitamin D deficiency` has the same shape, and a reading there
+    changes which word selects candidates and so the order of an ordinary topical search.
+  - **One time budget per request, and a zero is an answer** (2026-12-06). Every query a search
+    issues is given what is LEFT of the request's budget (`Budget`), not the whole of it again:
+    the probe, the index path and the scan's two queries used to add up to 25-32s against a
+    nominal 20s. An indexed search that times out reports `timedOut` and is not re-run as a scan.
+    A zero from the index goes to the word-beginning scan only when the free text ALONE has no
+    indexed hits; a zero caused by the filters is returned at once (`textAloneMatches`). The scan
+    after a zero counts first (`scanAfterZero`), so the empty case costs one pass and is cached.
+    `timedOut` is never returned beside an exact `total: 0`, and a first page that comes back
+    short is the total (`reconcile`), whatever `CountService` fell back to.
+  - **A small result is read unsorted and ordered in process** (`runSmallFetch`, at most 5,000
+    ids). A `find().sort({_id: 1})` with few matches walks the whole collection on the `_id` index
+    to find them: a facet value held by one record ran the full 5s and timed out, and a
+    2,020-record model family took 4.5s on page 40. No `content_filters.*` field is indexed;
+    this is what keeps the facet filters inside the 5s budget without one. If a filter is slow
+    again, measure before adding an index, and add it in the sister repository's
+    `ensure_indexes.py`, never here.
   - **Detect indexes with `Model.listIndexes()`**, not `collection.listIndexes().toArray()` —
     the latter isn't a cursor on Mongoose 8's bundled driver and throws. The service falls back to
     the regex path silently when the text index is absent, so a dropped-and-reloaded collection

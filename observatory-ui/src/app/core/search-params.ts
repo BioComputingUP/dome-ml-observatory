@@ -282,10 +282,12 @@ export function isDefaultClassification(classification: Classification[] | undef
 }
 
 /** Count of filters a user has actively applied -- drives the "Filters (3)" mobile button. The
- *  positive default doesn't count as user-applied until they change it. */
+ *  positive default doesn't count as user-applied until they change it. A CLEARED classification
+ *  (`class=`, an empty list) does count: it widens the search to every screened record and takes
+ *  it off the index, and uncounted it was a filter nobody could see or remove. */
 export function activeFilterCount(filters: SearchFilters): number {
   let count = 0;
-  if (filters.classification?.length && !isDefaultClassification(filters.classification)) count++;
+  if (filters.classification !== undefined && !isDefaultClassification(filters.classification)) count++;
   if (filters.openAccess !== undefined) count++;
   if (filters.fulltextAvailable !== undefined) count++;
   if (filters.yearMin != null || filters.yearMax != null) count++;

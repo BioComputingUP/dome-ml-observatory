@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { FilterQuery, Model } from 'mongoose';
+import { FilterQuery, Model, mongo } from 'mongoose';
 import { ConfigService } from '@nestjs/config';
 import { TtlCache } from '../common/ttl-cache';
 import { RecordDocument } from './schemas/record.schema';
@@ -9,6 +9,14 @@ import { AppConfig } from '../config/configuration';
 export interface CountResult {
   total: number;
   totalRelation: 'eq' | 'gte';
+}
+
+/** MongoServerError code 50: maxTimeMS ran out on a live server. Never true for an outage. */
+export function isTimeLimitExpiry(err: unknown): boolean {
+  return (
+    err instanceof mongo.MongoServerError &&
+    (err.code === 50 || err.codeName === 'MaxTimeMSExpired')
+  );
 }
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // the corpus changes only at a load, which ends with a restart
@@ -101,6 +109,41 @@ export class CountService {
         return { total: BOUNDED_COUNT_LIMIT, totalRelation: 'gte' };
       }
     }
+  }
+
+  /**
+   * An exact count or nothing: undefined when it did not finish inside `maxTimeMs`. For a caller
+   * that has to DECIDE on the number -- is this search empty? -- where count()'s "10,000+" stand-in
+   * would be read as a real answer. Shares count()'s cache, so a zero proved once is free for the
+   * day. Only a server-side time-limit expiry is swallowed; an outage still throws.
+   */
+  async countExact(
+    filter: FilterQuery<RecordDocument>,
+    cacheKey: string,
+    maxTimeMs: number,
+  ): Promise<number | undefined> {
+    const cached = this.cache.get(cacheKey);
+    if (cached !== undefined) return cached;
+    try {
+      const total = await this.model.countDocuments(filter).maxTimeMS(maxTimeMs).exec();
+      this.cache.set(cacheKey, total);
+      return total;
+    } catch (err) {
+      if (!isTimeLimitExpiry(err)) throw err;
+      this.logger.warn(`Exact count exceeded its ${maxTimeMs}ms budget: ${String(err)}`);
+      return undefined;
+    }
+  }
+
+  /** The exact total for this search if it is already known, without asking the database. */
+  peek(cacheKey: string): number | undefined {
+    return this.cache.get(cacheKey);
+  }
+
+  /** Records a total proved another way (a first page that came back short), so the next request
+   *  for the same search does not count again. */
+  remember(cacheKey: string, total: number): void {
+    this.cache.set(cacheKey, total);
   }
 
   /** Warms the two counts every page load actually needs (empty filter is already free via

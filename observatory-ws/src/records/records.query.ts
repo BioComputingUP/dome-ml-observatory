@@ -440,6 +440,32 @@ export function authorInterpretations(q: string): AuthorInterpretation[] {
 }
 
 /**
+ * "Silvio C.E. Tosatto", "Gavin P Farrell": a given name, middle initials, then the surname -- a
+ * name as printed on a paper. Undefined for anything authorInterpretations already reads.
+ *
+ * Deliberately NOT one of authorInterpretations' readings. "vitamin D deficiency" and "hepatitis B
+ * virus" have this exact shape, and a reading there joins the main query and changes which word
+ * selects its candidates, so their order would move (measured 2026-12-06 against production).
+ * This one is only ever tried after the query as typed found nothing (buildNameRescueFilter): a
+ * topical query with results never reaches it, and a name always does, because "silvio" and "c.e"
+ * are in no document. Only the first initial is used, as for `given`: "Tosatto S" finds
+ * "Tosatto SCE" and the shorter stored forms alike.
+ */
+export function mixedNameReading(q: string): AuthorName | undefined {
+  const tokens = authorTokens(q);
+  if (!tokens || tokens.length < 3 || authorInterpretations(q).length) return undefined;
+  const first = tokens[0];
+  const last = tokens[tokens.length - 1];
+  const middle = tokens.slice(1, -1);
+  const reads =
+    isNameLike(first) &&
+    isNameLike(last) &&
+    middle.some(isUnambiguousInitials) &&
+    middle.every((token) => isNameLike(token) || isUnambiguousInitials(token));
+  return reads ? { surname: last, initials: initialsOf(first) } : undefined;
+}
+
+/**
  * The "surname then initials" reading of a query, the one shape whose leading token is certainly a
  * surname -- so the only one that may become a `$text` phrase in the main query (see
  * buildTextSearch).
@@ -1045,14 +1071,51 @@ export function buildAuthorProbeFilter(filters: ParsedFilters): FilterQuery<Reco
 }
 
 /**
+ * The second question asked of a query that found nothing as typed: read as a given name, middle
+ * initials and a surname (mixedNameReading), is anyone called that? Null when the query is not
+ * that shape. Built like the initials-first probe and for the same reasons -- an author clause
+ * alone, selected by the stored-form phrase, positives only -- so a wrong guess is one indexed
+ * round trip and an exact zero.
+ */
+export function buildNameRescueFilter(filters: ParsedFilters): FilterQuery<RecordDocument> | null {
+  if (!filters.q) return null;
+  if (filters.classification.length !== 1 || filters.classification[0] !== 'positive') return null;
+  const name = mixedNameReading(filters.q);
+  if (!name) return null;
+
+  return {
+    $and: [
+      ...classificationClauses(filters),
+      authorClause(name),
+      ...structuredClauses(filters),
+      { $text: { $search: `"${name.surname} ${name.initials}"` } },
+    ],
+  };
+}
+
+/**
  * Whether to discard the `$text` result and re-run the query the old way.
  *
  * Only zero: the index matches whole words and their inflections, so a zero means no word of the
  * query is in it as typed -- a combining form like "bioinform" or "onco" -- and the word-beginning
  * scan is worth the one wasted round trip. The response says which happened (SearchInfo.matched).
+ *
+ * A zero is only that signal when the free text ALONE finds nothing. With filters applied it may
+ * just mean the filters and the text share no record, which is a final answer and not a reason to
+ * scan: RecordsService asks the index for the text without its filters first (textOnlyFilters).
  */
 export function shouldFallBackFromText(_filters: ParsedFilters, total: number): boolean {
   return total === 0;
+}
+
+/** Whether anything but the free text and the classification narrows this search. */
+export function hasStructuredFilters(filters: ParsedFilters): boolean {
+  return structuredClauses(filters).length > 0;
+}
+
+/** The same search with only its free text and classification kept. */
+export function textOnlyFilters(filters: ParsedFilters): ParsedFilters {
+  return { q: filters.q, classification: filters.classification };
 }
 
 const DOI_RE = /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?(10\.\d{4,9}\/\S+?)[.,;]*$/i;

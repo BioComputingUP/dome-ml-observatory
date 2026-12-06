@@ -28,6 +28,10 @@ import {
   identifierQuery,
   textSearchWords,
   shouldFallBackFromText,
+  hasStructuredFilters,
+  textOnlyFilters,
+  mixedNameReading,
+  buildNameRescueFilter,
 } from './records.query';
 
 /** A filters object with every field left at its "untouched" default -- individual tests spread
@@ -640,6 +644,16 @@ describe('authorInterpretations', () => {
     // Three tokens do not get the surname-first reading: "Silvio Carlo" is not a surname anyone
     // holds, and every extra interpretation is another regex over the authors field.
     expect(shapes('Gavin van Berg')).toEqual(['given:Berg G', 'given:van Berg G']);
+  });
+
+  it('leaves a given name with middle initials to the rescue, so topical queries keep their order', () => {
+    // "vitamin D deficiency" has the same shape as "Silvio C Tosatto". A reading here would join
+    // the main query and change which word selects its candidates.
+    expect(shapes('silvio c.e. tosatto')).toEqual([]);
+    expect(shapes('vitamin d deficiency')).toEqual([]);
+    expect(
+      buildTextSearch('vitamin d deficiency', (w) => ({ vitamin: 700, deficiency: 9000 })[w]),
+    ).toBe('vitamin');
   });
 
   it('unwraps a fully quoted name but leaves a mixed phrase query alone', () => {
@@ -1277,5 +1291,66 @@ describe('identifierQuery', () => {
     for (const q of ['random forest', '2024', 'dome', '10.5 mg', 'Farrell G']) {
       expect(identifierQuery(f(q))).toBeNull();
     }
+  });
+});
+
+describe('hasStructuredFilters / textOnlyFilters', () => {
+  it('tells a search narrowed by a filter from one that is free text alone', () => {
+    expect(hasStructuredFilters(parseSearchParams({ q: 'dome' }).filters)).toBe(false);
+    expect(
+      hasStructuredFilters(parseSearchParams({ q: 'dome', fam: 'deep learning' }).filters),
+    ).toBe(true);
+    // A year sort filters too (hasYear), so its zero is not proof the words are unknown.
+    expect(hasStructuredFilters(parseSearchParams({ q: 'dome', sort: 'year_desc' }).filters)).toBe(
+      true,
+    );
+  });
+
+  it('keeps the text and the classification, and nothing else', () => {
+    const { filters } = parseSearchParams({ q: 'dome', fam: 'deep learning', sort: 'year_desc' });
+    expect(textOnlyFilters(filters)).toEqual({ q: 'dome', classification: ['positive'] });
+  });
+});
+
+describe('mixedNameReading / buildNameRescueFilter', () => {
+  const reading = (q: string) => {
+    const name = mixedNameReading(q);
+    return name ? `${name.surname} ${name.initials}` : undefined;
+  };
+
+  it('reads a given name, middle initials and a surname, however the initials are written', () => {
+    // The name as printed on a paper. Before 2026-12-06 this had no reading at all, and its terms
+    // ("silvio", "c.e") are in no document: zero, after a full scan and a "took too long".
+    expect(reading('silvio c.e. tosatto')).toBe('tosatto S');
+    expect(reading('Silvio C.E. Tosatto')).toBe('Tosatto S');
+    expect(reading('Silvio C. Tosatto')).toBe('Tosatto S');
+    expect(reading('silvio c e tosatto')).toBe('tosatto S');
+    expect(reading('Gavin P. Farrell')).toBe('Farrell G');
+    expect(reading('Silvio Carlo E. Tosatto')).toBe('Tosatto S');
+  });
+
+  it('stands aside for every name the main readings already cover, and for non-names', () => {
+    expect(reading('Silvio Tosatto')).toBeUndefined();
+    expect(reading('Silvio Carlo Tosatto')).toBeUndefined();
+    expect(reading('S.C.E. Tosatto')).toBeUndefined();
+    expect(reading('Tosatto SCE')).toBeUndefined();
+    expect(reading('covid 19 vaccine')).toBeUndefined();
+    expect(reading('"silvio c tosatto" disorder')).toBeUndefined();
+  });
+
+  it('asks the index for the author alone, by the stored form, inside the filters', () => {
+    const { filters } = parseSearchParams({ q: 'silvio c.e. tosatto', fam: 'deep learning' });
+    const probe = JSON.stringify(buildNameRescueFilter(filters));
+    expect(probe).toContain('"$search":"\\"tosatto S\\""');
+    expect(probe).toContain('publication_metadata.authors');
+    expect(probe).toContain('content_filters.model_family');
+    expect(probe).not.toContain('publication_metadata.abstract');
+  });
+
+  it('is never built with the classification cleared: a $text query there is a 500', () => {
+    expect(
+      buildNameRescueFilter(parseSearchParams({ q: 'silvio c.e. tosatto', class: '' }).filters),
+    ).toBeNull();
+    expect(buildNameRescueFilter(parseSearchParams({ q: 'random forest' }).filters)).toBeNull();
   });
 });
