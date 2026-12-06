@@ -20,6 +20,10 @@ export function isTimeLimitExpiry(err: unknown): boolean {
 }
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // the corpus changes only at a load, which ends with a restart
+/** Each entry is a filter key (a few hundred bytes at most) and a number, so the cap holds the cache
+ *  to a few MB however varied the searches. Without it the keys, which a client chooses, piled up
+ *  for the whole day. */
+export const COUNT_CACHE_ENTRIES = 20_000;
 const BOUNDED_COUNT_LIMIT = 10_000;
 
 /**
@@ -45,7 +49,7 @@ const BOUNDED_COUNT_LIMIT = 10_000;
 @Injectable()
 export class CountService {
   private readonly logger = new Logger(CountService.name);
-  private readonly cache = new TtlCache<number>(CACHE_TTL_MS);
+  private readonly cache = new TtlCache<number>(CACHE_TTL_MS, COUNT_CACHE_ENTRIES);
 
   constructor(
     @InjectModel('Content') private readonly model: Model<RecordDocument>,

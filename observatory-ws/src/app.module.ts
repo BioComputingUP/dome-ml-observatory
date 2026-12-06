@@ -81,6 +81,12 @@ import { MatomoInterceptor } from './analytics/matomo.interceptor';
         // this skips replica-set discovery entirely rather than timing out looking for one.
         directConnection: true,
         maxPoolSize: 10,
+        // This service only reads. Mongoose's defaults would create a missing collection and build
+        // a schema's indexes at boot, which is a write to a database it shares with the pipeline
+        // (and a wrong MONGODB_COLLECTION would silently create an empty one). Collections and
+        // indexes are made by the sister repository's loaders, never here.
+        autoCreate: false,
+        autoIndex: false,
         // Without this, @nestjs/mongoose awaits the FIRST connection attempt (with its own
         // retry loop, default 10 attempts) as a hard Nest module dependency -- confirmed the hard
         // way: with the MongoDB server unreachable, that blocked app.listen() from ever being called for 80+

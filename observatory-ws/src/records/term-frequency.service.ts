@@ -7,6 +7,9 @@ import { RecordDocument } from './schemas/record.schema';
 import { AppConfig } from '../config/configuration';
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // the corpus changes only at a load, which ends with a restart
+/** One entry per word a search has used. Words come from clients, so the cache is capped: 50,000
+ *  short strings and numbers is a few MB, and far more distinct words than real searches use. */
+export const TERM_FREQUENCY_CACHE_ENTRIES = 50_000;
 
 /**
  * How many positives the text index knows a word in -- what decides which word of a query is
@@ -27,7 +30,7 @@ const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // the corpus changes only at a load, 
 @Injectable()
 export class TermFrequencyService {
   private readonly logger = new Logger(TermFrequencyService.name);
-  private readonly cache = new TtlCache<number>(CACHE_TTL_MS);
+  private readonly cache = new TtlCache<number>(CACHE_TTL_MS, TERM_FREQUENCY_CACHE_ENTRIES);
 
   constructor(
     @InjectModel('Content') private readonly model: Model<RecordDocument>,

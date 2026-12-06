@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config';
-import { TermFrequencyService } from './term-frequency.service';
+import { TermFrequencyService, TERM_FREQUENCY_CACHE_ENTRIES } from './term-frequency.service';
 import { AppConfig } from '../config/configuration';
 
 function fakeModel(exec: jest.Mock<Promise<number>, []>) {
@@ -65,5 +65,24 @@ describe('TermFrequencyService', () => {
 
     const query = model.countDocuments.mock.results[0].value as { maxTimeMS: jest.Mock };
     expect(query.maxTimeMS).toHaveBeenCalledWith(20_000);
+  });
+});
+
+describe('TermFrequencyService cache bound', () => {
+  it('keeps at most TERM_FREQUENCY_CACHE_ENTRIES words, dropping the oldest', async () => {
+    const exec = jest.fn<Promise<number>, []>().mockResolvedValue(3);
+    const model = fakeModel(exec);
+    const service = new TermFrequencyService(model as never, fakeConfig);
+
+    const words = Array.from({ length: TERM_FREQUENCY_CACHE_ENTRIES + 1 }, (_, i) => `w${i}`);
+    for (let i = 0; i < words.length; i += 1000) await service.lookup(words.slice(i, i + 1000));
+    const calls = model.countDocuments.mock.calls.length;
+    expect(calls).toBe(words.length);
+
+    await service.lookup([words[words.length - 1]]);
+    expect(model.countDocuments).toHaveBeenCalledTimes(calls); // newest: still cached
+
+    await service.lookup([words[0]]);
+    expect(model.countDocuments).toHaveBeenCalledTimes(calls + 1); // oldest: evicted, counted again
   });
 });

@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { mongo } from 'mongoose';
-import { CountService } from './count.service';
+import { CountService, COUNT_CACHE_ENTRIES } from './count.service';
 import { AppConfig } from '../config/configuration';
 
 /** Builds a fake Mongoose Model exposing just the fluent chains CountService calls. `exec` is a
@@ -207,5 +207,25 @@ describe('CountService.countExact', () => {
     service.remember('k', 3);
     expect(await service.count({ x: 1 }, 'k')).toEqual({ total: 3, totalRelation: 'eq' });
     expect(exec).not.toHaveBeenCalled();
+  });
+});
+
+describe('CountService cache bound', () => {
+  it('keeps at most COUNT_CACHE_ENTRIES counts, dropping the oldest', async () => {
+    const exec = jest.fn<Promise<number>, []>().mockResolvedValue(7);
+    const model = fakeModel({ exec });
+    const service = new CountService(model as never, fakeConfig);
+
+    // One more distinct search than the cache holds: the first one is the one that goes.
+    for (let i = 0; i <= COUNT_CACHE_ENTRIES; i++) {
+      await service.count({ x: i }, `key-${i}`);
+    }
+    const calls = model.countDocuments.mock.calls.length;
+
+    await service.count({ x: COUNT_CACHE_ENTRIES }, `key-${COUNT_CACHE_ENTRIES}`);
+    expect(model.countDocuments).toHaveBeenCalledTimes(calls); // newest: still cached
+
+    await service.count({ x: 0 }, 'key-0');
+    expect(model.countDocuments).toHaveBeenCalledTimes(calls + 1); // oldest: evicted, counted again
   });
 });
