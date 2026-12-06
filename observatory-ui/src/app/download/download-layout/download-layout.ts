@@ -10,7 +10,7 @@ import { SideNav, SideNavItem } from '../../shared/side-nav/side-nav';
 export class DownloadLayout {
   readonly navItems: SideNavItem[] = [
     { label: 'Overview', icon: 'icon-sitemap', route: '/download' },
-    { label: 'Bulk Download', icon: 'icon-download', route: '/download/bulk' },
+    { label: 'Bulk download', icon: 'icon-download', route: '/download/bulk' },
     { label: 'API', icon: 'icon-cogs', route: '/download/api' },
   ];
 }

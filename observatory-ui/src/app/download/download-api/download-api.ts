@@ -1,5 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { afterNextRender, Component, computed, inject } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 import { RecordsService } from '../../core/records.service';
@@ -20,7 +20,6 @@ interface Endpoint {
 }
 
 interface Limit {
-  icon: string;
   title: string;
   value: string;
   detail: string;
@@ -40,6 +39,16 @@ export class DownloadApi {
   // origin here previously made both links dead in local development.
   readonly swaggerUrl = '/api/docs';
   readonly openApiSpecUrl = '/api/docs-json';
+
+  constructor() {
+    // A link to /download/api#mcp (the home page has one) lands on the MCP section. The router
+    // does not scroll to fragments, so this does, once the section exists. Same as about-support.
+    const route = inject(ActivatedRoute);
+    afterNextRender(() => {
+      const fragment = route.snapshot.fragment;
+      if (fragment) document.getElementById(fragment)?.scrollIntoView({ block: 'start' });
+    });
+  }
 
   private readonly stats = toSignal(
     inject(RecordsService).getFacetStats().pipe(catchError(() => of(null))),
@@ -73,7 +82,7 @@ export class DownloadApi {
         path: '/api/records',
         summary: 'Paginated search over the corpus. The parameters are the same as the Search page’s, so the query string of a search results URL works here unchanged.',
         params: [
-          { name: 'q', type: 'string', note: 'Free text over title, abstract and authors: whole words and their forms, AND-ed; "quotes" for a phrase; a trailing * for word beginnings; a method name or acronym also under its other spellings; a DOI, PMID or PMCID looked up directly.' },
+          { name: 'q', type: 'string', note: 'Free text over title, abstract and authors. Every word must match. Use "quotes" for a phrase and a trailing * to match the start of a word. A DOI, PMID or PMCID finds that paper.' },
           { name: 'class', type: 'positive,negative,undeterminable', note: 'Comma-separated. Absent defaults to positive.' },
           { name: 'oa', type: 'boolean', note: 'Open access only.' },
           { name: 'ft', type: 'boolean', note: 'Full text available.' },
@@ -86,11 +95,11 @@ export class DownloadApi {
           { name: 'd1, d2, d3', type: 'string(s)', note: 'Domain at levels 1 to 3 (EDAM topics). See the published vocabularies.' },
           { name: 'para', type: 'string(s)', note: 'Learning paradigm.' },
           { name: 'fam', type: 'string(s)', note: 'Model family.' },
-          { name: 'use', type: 'string(s)', note: 'Model use: whether the paper trains its own model or reuses one. Records given model details before schema v1.7.0 do not have it.' },
+          { name: 'use', type: 'string(s)', note: 'Model use: whether the paper trains its own model or reuses one.' },
           { name: 'mt', type: 'string(s)', note: 'Model type.' },
-          { name: 'dl', type: 'string(s)', note: 'Linked data resource slugs (pdb, geo, zenodo, …); a record matches when any of its resources is listed.' },
+          { name: 'dl', type: 'string(s)', note: 'Linked data resources, such as pdb, geo or zenodo. A record matches if it links to any of them.' },
           { name: 'enriched', type: 'boolean', note: 'Only records with model details.' },
-          { name: 'sort', type: 'relevance | year_desc | year_asc | citations_desc | citations_asc', note: 'Defaults to relevance. The year sorts list only records with a publication year.' },
+          { name: 'sort', type: 'relevance | year_desc | year_asc | citations_desc | citations_asc', note: 'Defaults to relevance. Sorting by year leaves out records with no year.' },
           { name: 'page, pageSize', type: 'integer', note: 'Page number and page size. The page size is at most 100.' },
         ],
         example:
@@ -184,49 +193,42 @@ export class DownloadApi {
 
   readonly limits = computed<Limit[]>(() => [
     {
-      icon: 'icon-signal',
       title: 'Rate limit',
       value: '1,200 requests a minute per IP',
       detail:
         'Counted per client IP over a rolling minute, across every endpoint except export, OAI-PMH and MCP, which have their own. Requests over the limit get HTTP 429. Health checks are not counted.',
     },
     {
-      icon: 'icon-download',
       title: 'Export budget',
       value: '60 requests a minute per IP',
       detail:
         '/api/export has its own limit, because one request returns up to 1,000 records. That allows 60,000 records a minute, but your bandwidth will usually run out first. A record averages about 4.5 KB, so the whole corpus is roughly 4 GB and takes hours to download. Filter it if you do not need all of it.',
     },
     {
-      icon: 'icon-sitemap',
       title: 'OAI-PMH budget',
       value: '120 requests a minute per IP',
       detail:
         `/api/oai has its own limit, because a harvest is a long run of requests one after another. A ListRecords page holds 200 records, so harvesting every AI/ML methods paper takes ${this.harvestTime()} at the full rate.`,
     },
     {
-      icon: 'icon-ban',
       title: 'Result window (search only)',
       value: '10,000 records',
       detail:
         'On /api/records, asking for a page beyond the first 10,000 results returns HTTP 400. The database cannot sort further than that at this size. To go further, use /api/export, which has no window.',
     },
     {
-      icon: 'icon-hourglass-half',
       title: 'Query budget',
       value: '5, 20 or 30 seconds',
       detail:
         'A query with filters only may run for 5 seconds, a free-text query (q=) for 20 seconds, and one export chunk for 30 seconds.',
     },
     {
-      icon: 'icon-chat',
       title: 'MCP budget',
       value: '120 requests a minute per IP',
       detail:
         '/api/mcp has its own limit. Each tool call is one request, and a search returns at most 25 papers.',
     },
     {
-      icon: 'icon-exclamation-triangle',
       title: 'Database outage',
       value: 'HTTP 503',
       detail:

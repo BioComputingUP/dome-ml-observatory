@@ -239,3 +239,7 @@ h2 {
     border-radius: var(--radius-sm);
   }
 }
+
+.code-block-row + p {
+  margin-top: var(--space-3);
+}

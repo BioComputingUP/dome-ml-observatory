@@ -32,7 +32,35 @@
   </div>
 </div>
 
-<div class="band">
+<div class="band" id="mcp">
+  <div class="band-inner">
+    <h2>AI assistants (MCP)</h2>
+    <p>
+      AI assistants and agents that support the Model Context Protocol can search the corpus
+      directly. Add this address to your assistant as a remote MCP server. No key is needed.
+    </p>
+    <div class="code-block-row">
+      <pre class="code-block">https://observatory.dome-ml.org/api/mcp</pre>
+    </div>
+    <p>
+      It uses the Streamable HTTP transport without sessions, and every tool is read-only. The
+      tools are:
+    </p>
+    <table class="params">
+      <tbody>
+        <tr><td><code>search_papers</code></td><td>Search with the same filters as the Search page, up to 25 papers at a time.</td></tr>
+        <tr><td><code>get_paper</code></td><td>Everything held about one paper, by the record ID a search returns.</td></tr>
+        <tr><td><code>corpus_stats</code></td><td>Corpus totals and the number of papers for each filter value.</td></tr>
+        <tr><td><code>facet_values</code></td><td>Journal names, MeSH headings and other filter values that match a word.</td></tr>
+        <tr><td><code>list_journals</code></td><td>Journals ranked by AI/ML methods papers or by their share of all papers.</td></tr>
+        <tr><td><code>journal_detail</code></td><td>One journal: its AI/ML methods papers by year, its rank, and the models its papers report.</td></tr>
+        <tr><td><code>data_resource</code></td><td>One data resource, such as PDB or GEO: how many papers link to it, by year, and the models they use.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="band band-tint">
   <div class="band-inner">
     <h2>Endpoints</h2>
     @for (endpoint of endpoints(); track endpoint.path) {
@@ -73,35 +101,7 @@
   </div>
 </div>
 
-<div class="band" id="mcp">
-  <div class="band-inner">
-    <h2>AI assistants (MCP)</h2>
-    <p>
-      AI assistants and agents that support the Model Context Protocol can search the corpus
-      directly. Add this address to your assistant as a remote MCP server. No key is needed.
-    </p>
-    <div class="code-block-row">
-      <pre class="code-block">https://observatory.dome-ml.org/api/mcp</pre>
-    </div>
-    <p>
-      It uses the Streamable HTTP transport without sessions, and every tool is read-only. The
-      tools are:
-    </p>
-    <table class="params">
-      <tbody>
-        <tr><td><code>search_papers</code></td><td>Search with the same filters as the Search page, up to 25 papers at a time.</td></tr>
-        <tr><td><code>get_paper</code></td><td>Everything held about one paper, by the record ID a search returns.</td></tr>
-        <tr><td><code>corpus_stats</code></td><td>Corpus totals and the number of papers for each filter value.</td></tr>
-        <tr><td><code>facet_values</code></td><td>Journal names, MeSH headings and other filter values that match a word.</td></tr>
-        <tr><td><code>list_journals</code></td><td>Journals ranked by AI/ML methods papers or by their share of all papers.</td></tr>
-        <tr><td><code>journal_detail</code></td><td>One journal: its AI/ML methods papers by year, its rank, and the models its papers report.</td></tr>
-        <tr><td><code>data_resource</code></td><td>One data resource, such as PDB or GEO: how many papers link to it, by year, and the models they use.</td></tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-
-<div class="band band-tint">
+<div class="band">
   <div class="band-inner">
     <h2>Limits</h2>
     <p class="limits-intro">

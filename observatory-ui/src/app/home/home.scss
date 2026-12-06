@@ -173,3 +173,8 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
+
+// Same width as the footer's content, so the left-aligned hero lines up with the columns below it.
+.container-wide {
+  max-width: 1200px;
+}
