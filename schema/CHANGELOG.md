@@ -44,6 +44,15 @@ null on existing records, then `load_fields.py --mode journal_ids` fills them fr
 metadata pass. New batches carry them from ingestion. Consumers that ignore unknown fields need
 nothing. The example record shows the group null: it was published before the backfill.
 
+**Correction (2026-12-06, after the first count):** a JournalTotals document's `by_year` values sum to
+*at most* `total`, not exactly to it, as `journal-totals.schema.json` says. Europe PMC holds records
+with no publication year: one journal has 364 of its 542, new PMC deposits. They count in `total` and
+in no year, just as the corpus leaves a record with no `pubYear` out of every year. The checks before
+loading are about completeness instead: every record of Europe PMC's count is accounted for. The
+release's description text will say so from the next release; the shape is unchanged.
+First count: 8,136 journals at FIRST_PDATE ≤ 2026-09-10, FIRST_IDATE ≤ 2026-09-15, 7,896 with an ISSN
+to count by.
+
 ## v1.9.2 — 2026-11-25
 
 **Changed (vocabulary, `vocab/data-resources.json` only):** adds `modelarchive` (ModelArchive,
