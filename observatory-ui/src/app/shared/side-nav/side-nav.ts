@@ -53,12 +53,13 @@ export class SideNav {
 
   /** Section links scroll in place: the app's router does not do anchor scrolling. */
   scrollToSection(fragment: string): void {
-    document.getElementById(fragment)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Optional call: jsdom, which the specs run in, has no scrollIntoView.
+    document.getElementById(fragment)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   }
 
   private scrollActivePillIntoView(): void {
     this.pillbar()
       ?.nativeElement.querySelector<HTMLElement>('.side-nav-pill-link.active')
-      ?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      ?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
   }
 }
