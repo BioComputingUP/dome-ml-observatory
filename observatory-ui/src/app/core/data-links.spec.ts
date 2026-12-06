@@ -107,10 +107,12 @@ describe('dataLinkAssets', () => {
   it('uses a self-hosted logo where one exists and an icon-font glyph otherwise', () => {
     const byResource = Object.fromEntries(dataLinkAssets(record(LINKS)).map((a) => [a.resource, a]));
     expect(byResource['zenodo'].logo).toBe('assets/img/zenodo-logo.svg');
-    expect(byResource['pdb'].logo).toBeUndefined();
-    expect(byResource['pdb'].icon).toBe('icon-crosslink');
+    expect(byResource['pdb'].logo).toBe('assets/img/resources/pdb.png');
+    expect(byResource['biostudies'].logo).toBe('assets/img/resources/biostudies.png');
+    // The icon stays as the fallback should the logo be dropped.
     expect(byResource['biostudies'].icon).toBe('icon-archive');
   });
+
 
   it('points to the Europe PMC article page when the stored detail holds nothing for a resource', () => {
     const capped: DataLinks = { ...LINKS, truncated: true, links: LINKS.links.filter((l) => l.resource !== 'zenodo') };

@@ -285,7 +285,9 @@
 .source-logo {
   flex-shrink: 0;
   width: auto;
-  max-width: 96px;
+  // Wide wordmarks (BioStudies, PRIDE, Cellosaurus run 6-8:1) get up to half the card, so they
+  // stay legible; square marks stay 32px.
+  max-width: min(150px, 50%);
   height: 32px;
   object-fit: contain;
   object-position: left center;
