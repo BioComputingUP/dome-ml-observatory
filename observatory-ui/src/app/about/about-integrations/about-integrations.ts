@@ -75,6 +75,7 @@ const INTEGRATIONS: Integration[] = [
     what: "EMBL-EBI's search engine across its data resources, which records the literature that each archive, registry and database entry names.",
     how: 'For every AI/ML methods paper, EBI Search is asked which deposits, bio.tools entries and DOME Registry entries name it. Each one is added to the record’s data links. Databases that only cite the paper as evidence are left out.',
     benefit: 'Finds data and software from a paper even when the paper does not mention them.',
+    logo: 'assets/img/embl-ebi-logo.svg',
   },
   {
     name: 'bio.tools',
@@ -83,6 +84,7 @@ const INTEGRATIONS: Integration[] = [
     what: 'The ELIXIR registry of bioinformatics software and services, each described with EDAM terms.',
     how: 'bio.tools entries that name a paper are found through EBI Search. The record page links to them, and the Linked data filter on Search includes bio.tools.',
     benefit: 'Go from a methods paper to the tool that implements it, with its documentation and downloads.',
+    logo: 'assets/img/biotools-logo.svg',
   },
   {
     name: 'OAI-PMH',
@@ -100,14 +102,25 @@ const INTEGRATIONS: Integration[] = [
     what: 'The metadata vocabulary that library and repository systems share, with fields such as title, creator, date and rights.',
     how: 'Each AI/ML methods paper is available as a Dublin Core record over OAI-PMH. The catalogue at /api/catalog uses DCMI Terms too.',
     benefit: 'Library catalogues and discovery services can read the records directly.',
+    logo: 'assets/img/dublin-core-logo.svg',
   },
   {
-    name: 'schema.org and Bioschemas',
+    name: 'schema.org',
     status: 'live',
     protocol: 'JSON-LD',
-    what: 'The structured-data vocabulary search engines read, with the life-science profiles of the ELIXIR Bioschemas community.',
-    how: 'Each record page includes its record as JSON-LD, with the classification, EDAM and MeSH identifiers, provenance and linked data. It is also at /api/records/{id}/jsonld.',
-    benefit: 'Search engines and FAIR tools can tell what each record is about.',
+    what: 'The structured-data vocabulary that search engines read.',
+    how: 'Each record page includes its record as schema.org JSON-LD, with the classification, provenance and linked data. It is also at /api/records/{id}/jsonld.',
+    benefit: 'Search engines can tell what each record is about.',
+    logo: 'assets/img/schemaorg-logo.png',
+  },
+  {
+    name: 'Bioschemas',
+    status: 'live',
+    protocol: 'JSON-LD',
+    what: 'The ELIXIR community’s life-science extensions to schema.org.',
+    how: 'Record pages describe their EDAM and MeSH terms as ontology identifiers, following the Bioschemas profiles.',
+    benefit: 'Life-science registries and FAIR tools can read the records’ subject terms.',
+    logo: 'assets/img/bioschemas-logo.svg',
   },
   {
     name: 'W3C DCAT',
@@ -116,6 +129,7 @@ const INTEGRATIONS: Integration[] = [
     what: 'The W3C Data Catalog Vocabulary, which research and public-sector data catalogues use to describe datasets.',
     how: 'The corpus, each release and the API are described in a DCAT catalogue at /api/catalog, which is also included in the home and bulk download pages.',
     benefit: 'Data catalogues and dataset search engines can list the corpus with its size, licence and provenance.',
+    logo: 'assets/img/w3c-logo.svg',
   },
   {
     name: 'FAIR Signposting',
@@ -124,6 +138,7 @@ const INTEGRATIONS: Integration[] = [
     what: 'Typed HTTP links that lead software from a landing page to its identifier, metadata and licence.',
     how: 'Record pages send cite-as, describedby, license and collection links, and serve JSON-LD to clients that ask for it.',
     benefit: 'FAIR assessment tools and harvesters can find a record’s metadata without reading the page.',
+    logo: 'assets/img/signposting-logo.png',
   },
   {
     name: 'Zenodo',
@@ -154,12 +169,31 @@ const INTEGRATIONS: Integration[] = [
   },
   // ---- Planned ----
   {
-    name: 'Hugging Face and Kaggle',
+    name: 'Hugging Face',
     status: 'planned',
     protocol: 'Web link',
-    what: 'Platforms where models and datasets are shared.',
-    how: 'The schema has fields for links to a paper’s Hugging Face and Kaggle pages. They are not filled yet.',
-    benefit: 'Go from a paper to its trained model or dataset.',
+    what: 'The platform where most open machine learning models and datasets are shared.',
+    how: 'The schema has a field for links to a paper’s Hugging Face models and datasets. It is not filled yet.',
+    benefit: 'Go from a paper to its trained model.',
+    logo: 'assets/img/hf-logo.svg',
+  },
+  {
+    name: 'Kaggle',
+    status: 'planned',
+    protocol: 'Web link',
+    what: 'A platform for datasets, notebooks and machine learning competitions.',
+    how: 'The schema has a field for links to a paper’s Kaggle datasets and notebooks. It is not filled yet.',
+    benefit: 'Go from a paper to the data and code others can run.',
+    logo: 'assets/img/Kaggle_logo.png',
+  },
+  {
+    name: 'OpenML',
+    status: 'planned',
+    protocol: 'REST API',
+    what: 'An open platform for sharing machine learning datasets, tasks, runs and benchmarks.',
+    how: 'Link papers to the OpenML datasets and runs that use them.',
+    benefit: 'Go from a paper to benchmark results you can compare and reproduce.',
+    logo: 'assets/img/openml-logo.png',
   },
 ];
 

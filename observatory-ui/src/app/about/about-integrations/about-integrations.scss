@@ -37,24 +37,10 @@ h2 {
 // -- named .integration-card rather than the bare .card also defined there, since that one
 // carries a hover-lift affordance meant for genuinely clickable cards, and these are static
 // informational articles with no link of their own.
-//
-// Status used to be visible only in a small "Planned" pill lost among two other near-identical
-// grey tag pills -- a coloured left rule makes it the first thing the eye reads, live cards
-// distinct from planned ones at a glance rather than only on close reading.
+
 .integration-card {
-  border-left: 4px solid transparent;
   display: flex;
   flex-direction: column;
-
-  &.status-live {
-    border-left-color: var(--status-positive);
-  }
-
-  &.status-planned {
-    border-left-color: var(--status-undeterminable);
-    border-style: dashed;
-    border-left-style: solid;
-  }
 
   // Logo on its own row, name and status pill on the next. Side by side, a 116px logo left only
   // ~140px for both in a 270px card, so "Europe PMC" wrapped to two lines and "FAIRsharing" broke

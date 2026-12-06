@@ -51,19 +51,8 @@ h2 {
 // looking for a mailing list that does not exist. As a 4px rule plus a dashed border it is the
 // first thing the eye resolves, before any of the words.
 .support-card {
-  border-left: 4px solid transparent;
   display: flex;
   flex-direction: column;
-
-  &.status-live {
-    border-left-color: var(--status-positive);
-  }
-
-  &.status-planned {
-    border-left-color: var(--status-undeterminable);
-    border-style: dashed;
-    border-left-style: solid;
-  }
 
   // The card's own icon + title row. .card-header (global) supplies the flex row and the
   // orange-tinted .icon-badge that every other static badge on the About pages gets.
