@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-25T18:30:07.264Z",
+  "generated": "2026-12-06T12:24:10.607Z",
   "schema_version": "v1.9.2",
   "source": "full-corpus",
   "records_counted": 876324,
@@ -10,19 +10,19 @@
     "undeterminable": 6974,
     "openAccess": 589529,
     "fulltextAvailable": 669109,
-    "enriched": 103605,
+    "enriched": 363946,
     "abstractEuropePmc": 822975
   },
   "corpus_provenance": "Computed live from dome_observatory.Content on the MongoDB server via GET /api/stats.",
   "last_classification": {
     "timestamp": "2026-09-15T23:21:27.743026+00:00",
-    "enriched_timestamp": "2026-11-20T20:29:23.057707+00:00"
+    "enriched_timestamp": "2026-12-06T01:04:55.902686+00:00"
   },
   "search_space": {
     "total": 367348,
     "fulltextAvailable": 243678,
     "openAccess": 212302,
-    "enriched": 103605,
+    "enriched": 363946,
     "yearRange": {
       "min": 1963,
       "max": 2027
@@ -295,11 +295,11 @@
         "count": 25
       },
       {
-        "value": "meeting-report",
+        "value": "Scoping Review",
         "count": 22
       },
       {
-        "value": "Scoping Review",
+        "value": "meeting-report",
         "count": 22
       },
       {
@@ -323,11 +323,11 @@
         "count": 14
       },
       {
-        "value": "news",
+        "value": "Clinical Trial, Phase IV",
         "count": 13
       },
       {
-        "value": "Clinical Trial, Phase IV",
+        "value": "news",
         "count": 13
       },
       {
@@ -347,7 +347,7 @@
         "count": 6
       },
       {
-        "value": "Introductory Journal Article",
+        "value": "Network Meta-Analysis",
         "count": 5
       },
       {
@@ -355,12 +355,20 @@
         "count": 5
       },
       {
-        "value": "Network Meta-Analysis",
+        "value": "Introductory Journal Article",
         "count": 5
       },
       {
         "value": "Practice Guideline",
         "count": 4
+      },
+      {
+        "value": "reply",
+        "count": 3
+      },
+      {
+        "value": "Adaptive Clinical Trial",
+        "count": 3
       },
       {
         "value": "Clinical Trial, Veterinary",
@@ -371,19 +379,11 @@
         "count": 3
       },
       {
-        "value": "Adaptive Clinical Trial",
-        "count": 3
-      },
-      {
-        "value": "reply",
-        "count": 3
-      },
-      {
-        "value": "Technical Report",
+        "value": "Guideline",
         "count": 2
       },
       {
-        "value": "Conference Proceedings",
+        "value": "Technical Report",
         "count": 2
       },
       {
@@ -391,35 +391,11 @@
         "count": 2
       },
       {
-        "value": "Guideline",
+        "value": "Conference Proceedings",
         "count": 2
       },
       {
-        "value": "addendum",
-        "count": 1
-      },
-      {
-        "value": "Book",
-        "count": 1
-      },
-      {
         "value": "calendar",
-        "count": 1
-      },
-      {
-        "value": "Lecture",
-        "count": 1
-      },
-      {
-        "value": "Festschrift",
-        "count": 1
-      },
-      {
-        "value": "Introduction",
-        "count": 1
-      },
-      {
-        "value": "Evidence Synthesis",
         "count": 1
       },
       {
@@ -427,168 +403,192 @@
         "count": 1
       },
       {
+        "value": "Evidence Synthesis",
+        "count": 1
+      },
+      {
+        "value": "addendum",
+        "count": 1
+      },
+      {
         "value": "Interview",
+        "count": 1
+      },
+      {
+        "value": "Introduction",
+        "count": 1
+      },
+      {
+        "value": "Festschrift",
+        "count": 1
+      },
+      {
+        "value": "Lecture",
+        "count": 1
+      },
+      {
+        "value": "Book",
         "count": 1
       }
     ],
     "domainTier1": [
       {
         "value": "Medicine",
-        "count": 34624
-      },
-      {
-        "value": "Computational biology",
-        "count": 18946
+        "count": 161277
       },
       {
         "value": "Computer science",
-        "count": 17407
+        "count": 52050
       },
       {
         "value": "Biology",
-        "count": 8959
+        "count": 31428
       },
       {
-        "value": "Biomedical science",
-        "count": 6875
+        "value": "Computational biology",
+        "count": 30638
       },
       {
         "value": "Chemistry",
-        "count": 5390
+        "count": 25515
+      },
+      {
+        "value": "Biomedical science",
+        "count": 25466
       },
       {
         "value": "Omics",
-        "count": 3570
+        "count": 10636
       },
       {
         "value": "Physics",
-        "count": 2901
+        "count": 10305
       },
       {
         "value": "Informatics",
-        "count": 2883
-      },
-      {
-        "value": "Literature and language",
-        "count": 397
+        "count": 8295
       },
       {
         "value": "Mathematics",
-        "count": 372
+        "count": 1874
       },
       {
-        "value": "Experimental design and studies",
-        "count": 132
+        "value": "Literature and language",
+        "count": 1476
       },
       {
         "value": "Laboratory techniques",
-        "count": 131
+        "count": 791
+      },
+      {
+        "value": "Experimental design and studies",
+        "count": 675
       }
     ],
     "learningParadigm": [
       {
         "value": "supervised",
-        "count": 83640
+        "count": 299440
       },
       {
         "value": "unsupervised",
-        "count": 18199
+        "count": 57107
       },
       {
         "value": "self-supervised",
-        "count": 3900
+        "count": 8359
       },
       {
         "value": "semi-supervised",
-        "count": 2628
+        "count": 5550
       },
       {
         "value": "reinforcement",
-        "count": 1877
+        "count": 4903
       }
     ],
     "modelFamily": [
       {
         "value": "classical machine learning",
-        "count": 46092
+        "count": 175470
       },
       {
         "value": "deep learning",
-        "count": 41112
+        "count": 120978
       },
       {
         "value": "ensemble learning",
-        "count": 18667
+        "count": 79146
       },
       {
         "value": "classic neural network",
-        "count": 9258
-      },
-      {
-        "value": "representation learning",
-        "count": 5616
+        "count": 35138
       },
       {
         "value": "dimensionality reduction",
-        "count": 4487
+        "count": 15457
       },
       {
         "value": "generative AI",
-        "count": 4067
+        "count": 11532
+      },
+      {
+        "value": "representation learning",
+        "count": 11232
       },
       {
         "value": "transfer learning",
-        "count": 3867
+        "count": 10753
       },
       {
         "value": "large language model",
-        "count": 2816
-      },
-      {
-        "value": "multimodal learning",
-        "count": 2057
+        "count": 8765
       },
       {
         "value": "natural language processing",
-        "count": 1843
+        "count": 6292
       },
       {
-        "value": "federated learning",
-        "count": 810
-      },
-      {
-        "value": "physics-informed machine learning",
-        "count": 646
+        "value": "multimodal learning",
+        "count": 5426
       },
       {
         "value": "active learning",
-        "count": 640
+        "count": 2191
+      },
+      {
+        "value": "physics-informed machine learning",
+        "count": 2020
+      },
+      {
+        "value": "federated learning",
+        "count": 1814
       },
       {
         "value": "AI agent",
-        "count": 200
+        "count": 633
       },
       {
         "value": "agentic system",
-        "count": 150
+        "count": 449
       }
     ],
     "modelUse": [
       {
         "value": "trained in this study",
-        "count": 93156
+        "count": 333979
       },
       {
         "value": "pretrained, applied as-is",
-        "count": 7758
+        "count": 31220
       },
       {
         "value": "fine-tuned or adapted",
-        "count": 3517
+        "count": 11521
       },
       {
         "value": "prompted (zero/few-shot)",
-        "count": 1269
+        "count": 4956
       }
     ],
     "dataResources": [
@@ -809,11 +809,11 @@
         "count": 24
       },
       {
-        "value": "hgnc",
+        "value": "biosample",
         "count": 23
       },
       {
-        "value": "biosample",
+        "value": "hgnc",
         "count": 23
       },
       {
@@ -821,19 +821,19 @@
         "count": 22
       },
       {
-        "value": "modelarchive",
-        "count": 19
-      },
-      {
         "value": "4tu",
         "count": 19
       },
       {
-        "value": "hpscreg",
-        "count": 18
+        "value": "modelarchive",
+        "count": 19
       },
       {
         "value": "alphafold",
+        "count": 18
+      },
+      {
+        "value": "hpscreg",
         "count": 18
       },
       {
@@ -841,12 +841,16 @@
         "count": 17
       },
       {
+        "value": "intact",
+        "count": 14
+      },
+      {
         "value": "doi",
         "count": 14
       },
       {
-        "value": "intact",
-        "count": 14
+        "value": "jpost",
+        "count": 13
       },
       {
         "value": "huggingface",
@@ -854,10 +858,6 @@
       },
       {
         "value": "apollo",
-        "count": 13
-      },
-      {
-        "value": "jpost",
         "count": 13
       },
       {
@@ -869,11 +869,11 @@
         "count": 11
       },
       {
-        "value": "node",
+        "value": "edinburgh_datashare",
         "count": 8
       },
       {
-        "value": "edinburgh_datashare",
+        "value": "node",
         "count": 8
       },
       {
@@ -889,11 +889,11 @@
         "count": 4
       },
       {
-        "value": "mgnify",
+        "value": "cath",
         "count": 3
       },
       {
-        "value": "cath",
+        "value": "mgnify",
         "count": 3
       },
       {

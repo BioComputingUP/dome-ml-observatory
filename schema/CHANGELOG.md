@@ -6,6 +6,15 @@ see `README.md` for what counts as major/minor/patch here.
 
 ## Unreleased
 
+**Enrichment load and ingestion cleaning c2, 2026-12-06 (no schema change).** The e3 cohort
+`batch3_all_remaining` was merged into moros: 263,873 documents, so all 363,946 enriched documents are
+now e3. The 3,532 earlier e1 enrichments are kept in `enrichment_history`. The loader in
+dome-ml-observatory-triage now cleans closed-vocabulary values with rule set **c2**: c1 plus a reviewed
+alias map (`curation_criteria/cleaning/c2_aliases.json`) of EDAM exact synonyms and spelling variants
+for existing labels, e.g. `Endocrinology` -> `Endocrinology and metabolism`, `Ophthalmology` ->
+`Opthalmology`. `llm_enrichment.vocab_violations` may therefore carry `cleaned:c2:<field>:alias:<raw>-><label>`
+alongside the c1 forms. No published vocabulary, shape or `schema_version` changed: moros stays at 1.9.2.
+
 **Repository rename, 2026-09-07.** The upstream write-side repository was renamed
 `dome-observatory-triage` → `dome-ml-observatory-triage`, so its name matches this one and the pair
 reads as one system. Nothing about the schema changed. Every reference in this repository was
