@@ -14,6 +14,7 @@ alias map (`curation_criteria/cleaning/c2_aliases.json`) of EDAM exact synonyms 
 for existing labels, e.g. `Endocrinology` -> `Endocrinology and metabolism`, `Ophthalmology` ->
 `Opthalmology`. `llm_enrichment.vocab_violations` may therefore carry `cleaned:c2:<field>:alias:<raw>-><label>`
 alongside the c1 forms. No published vocabulary, shape or `schema_version` changed: moros stays at 1.9.2.
+(True when written; v1.10.0, below, followed later the same day.)
 
 **Repository rename, 2026-09-07.** The upstream write-side repository was renamed
 `dome-observatory-triage` → `dome-ml-observatory-triage`, so its name matches this one and the pair
@@ -52,6 +53,10 @@ loading are about completeness instead: every record of Europe PMC's count is ac
 release's description text will say so from the next release; the shape is unchanged.
 First count: 8,136 journals at FIRST_PDATE ≤ 2026-09-10, FIRST_IDATE ≤ 2026-09-15, 7,896 with an ISSN
 to count by.
+
+**Ran on 2026-12-06:** all 876,324 documents are at 1.10.0. `journal_ids` was looked up on 876,286
+of them and 817,898 carry a `key`; `JournalTotals` holds 8,136 journals, 7,896 of them counted
+(`verify_corpus.py`, no failed invariant).
 
 ## v1.9.2 — 2026-11-25
 
