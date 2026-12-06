@@ -1,6 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 import { RecordsService } from '../../core/records.service';
@@ -8,7 +7,7 @@ import { FALLBACK_SCHEMA_VERSION, schemaReleaseUrl, schemaVocabUrl } from '../..
 
 @Component({
   selector: 'app-about-licensing',
-  imports: [RouterLink, DecimalPipe],
+  imports: [DecimalPipe],
   templateUrl: './about-licensing.html',
   styleUrl: './about-licensing.scss',
 })
