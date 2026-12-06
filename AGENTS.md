@@ -82,8 +82,8 @@ record the pending half as an issue on this repository, which tracks open work f
   excluded from every Docker build context. Anything genuinely secret that CI needs later (a
   Zenodo token, say) belongs in GitHub repository Actions secrets, never in a tracked file.
 - **`observatory-ws` is configured by environment variables only**, validated at boot
-  (`src/config/env.validation.ts` — it names the bad variable and refuses to start). Seven of them,
-  all documented in `.env.example`; two are easy to miss because they look like one setting:
+  (`src/config/env.validation.ts` — it names the bad variable and refuses to start). All of them are
+  documented in `.env.example` and `observatory-ws/README.md`; two are easy to miss because they look like one setting:
   `MONGO_MAX_TIME_MS` (5s, filter-only queries) and `MONGO_SEARCH_MAX_TIME_MS` (20s, applied only
   when `q=` is present). There is no config file and no `environments/*.yaml` — deliberately, so
   the image carries nothing environment-specific.
@@ -420,7 +420,7 @@ host are not.
   about analytics into that page -- the coupling is what stops the notice going stale, which is a
   compliance problem and not just an accuracy one. Cookies are disabled in code
   (`_paq.push(['disableCookies'])`); removing that call would require a consent banner, versioned
-  consent state and a withdrawal path. The root README's Analytics section has the switches.
+  consent state and a withdrawal path. [`docs/analytics.md`](docs/analytics.md) has the switches.
 - **Angular's critical-CSS inlining is disabled on purpose** (`optimization.styles.inlineCritical:
   false` in `angular.json`). It rewrites the stylesheet link to `media="print"
   onload="this.media='all'"`, and that inline handler is blocked by the CSP -- leaving the page

@@ -107,5 +107,5 @@ with sections from the
 
 This Code of Conduct is licensed under a
 [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)
-(CC BY 4.0) license. By contributing to DOME Observatory, you agree to license your contributions
-under CC BY 4.0 and abide by this Code of Conduct.
+(CC BY 4.0) license. By contributing to DOME Observatory, you agree to abide by it. How
+contributions are licensed is set out in [`CONTRIBUTING.md`](CONTRIBUTING.md#contribution-licensing).

@@ -1,7 +1,8 @@
 # observatory-ws
 
-The DOME Observatory backend: a read-only REST API over the corpus collection, built with NestJS 11
-and Mongoose 8. It is the only process in this repository that opens a database connection.
+The DOME Observatory backend: a read-only API over the corpus, built with NestJS 11 and Mongoose 8.
+It serves the same data four ways: REST, OAI-PMH, a Model Context Protocol (MCP) server, and
+per-record JSON-LD. It is the only process in this repository that opens a database connection.
 
 To run it, see [Running it locally](../README.md#running-it-locally) in the root README — Docker
 starts this service and the frontend together. For the npm dev-server workflow, see
@@ -26,11 +27,12 @@ service serves the same reference as Swagger UI at
 | `GET /api/sitemap`, `/api/sitemaps/pages`, `/api/sitemaps/records/:n` | Sitemap index, the site's pages, and positive record pages 50,000 at a time. Public at `/sitemap.xml`, `/sitemaps/pages.xml` and `/sitemaps/records-<n>.xml` through nginx. |
 | `GET`, `POST /api/oai` | OAI-PMH 2.0 over the positives in Dublin Core (`oai_dc`), datestamped by `record_modified`. |
 | `GET /api/stats` | Corpus headline figures and facet counts. Cached 24 h. |
-| `GET /api/facets/:field` | Typeahead for `journal`, `mesh_headings`, `pub_types`, `license`. Served from an in-memory cache — no database round trip. |
+| `GET /api/facets/:field` | Typeahead for `journal`, `preprint_server`, `mesh_headings`, `pub_types`, `license`, `data_resource`. Served from an in-memory cache — no database round trip. |
 | `GET /api/journals` | Journals ranked by AI/ML methods-paper count or share. |
 | `GET /api/journals/detail?journal=` | One journal: totals, year series, rank. |
 | `GET /api/insights/models[?journal=]` | Model families, paradigms, model use and model types by year; journal and domain profiles by family. Enriched papers only. |
 | `GET /api/insights/data[?resource=]` | Data resources linked by AI/ML methods papers, by year and link route, with designations (vocab/data-resources.json); one resource's detail. |
+| `POST /api/mcp` | The Model Context Protocol server, for AI assistants. See [MCP server](#mcp-server). |
 | `GET /api/docs` | Swagger UI. `/api/docs-json` for the raw OpenAPI document. |
 
 ### Limits
@@ -47,6 +49,7 @@ to ration access — pulling the entire corpus through this API is supported.
   <!-- corpus-figures: export size and harvest time, refreshed after each load. -->
 - **`/api/oai` has its own 120/minute budget**, for the same reason: a harvest is a long run of
   sequential requests. At 200 records a page, the positives take about a quarter of an hour.
+- **`/api/mcp` has its own 120/minute budget**, so an assistant's calls never spend the website's.
 - **Result window capped at 10,000 on `/api/records`** — `page × pageSize > 10000` returns 400
   rather than silently truncating. A *browsing* limit specific to that endpoint, forced by
   MongoDB 4.2's sort ceiling, and the reason `/api/export` exists. Export has no window.
@@ -58,6 +61,9 @@ to ration access — pulling the entire corpus through this API is supported.
   vector machine), and a DOI, PMID or PMCID is looked up directly. The response's `search.matched`
   says which of these answered, and `search.expansions` which spellings were added.
 - **503, not 500,** when the database is unreachable. Safe to retry with backoff.
+- **503 with `Retry-After: 5` when the service is busy.** Past 100 requests in progress
+  (`MAX_IN_FLIGHT`) it refuses new ones at once instead of queueing them, so a burst cannot leave it
+  unreachable after the burst ends. Health checks are never refused.
 
 ### Walking the corpus
 
@@ -72,6 +78,17 @@ while :; do
 done
 ```
 
+## MCP server
+
+`POST /api/mcp` speaks the Model Context Protocol over Streamable HTTP, so an AI assistant can query
+the corpus directly. It is stateless and every reply is plain JSON: no session ids, no server-sent
+events, no long-lived connection. A `GET` answers 405.
+
+Seven read-only tools, each a thin wrapper over the service behind the matching REST route:
+`search_papers`, `get_paper`, `corpus_stats`, `facet_values`, `list_journals`, `journal_detail` and
+`data_resource`. `tools/list` returns each one's input schema. The site's
+[API page](https://observatory.dome-ml.org/download/api#mcp) shows how to connect a client.
+
 ## Environment variables
 
 All configuration is environment variables; the frontend needs none. Every value is validated at
@@ -82,7 +99,7 @@ rather than failing on the first request that needs it.
 |---|---|---|---|
 | `MONGODB_URI` | yes | — | Connection string. The server is treated as a standalone (not a replica set), with a 5 s server-selection timeout and a pool of 10. |
 | `MONGODB_DB` | yes | — | Database name. |
-| `MONGODB_COLLECTION` | yes | — | Collection name. One collection; the service reads nothing else. |
+| `MONGODB_COLLECTION` | yes | — | The corpus collection. The only other collection read is `JournalTotals`, whose name is fixed by the schema release. |
 | `PORT` | no | `3000` | Must stay `3000` under the shipped Compose/nginx pair — nginx hardcodes `observatory-ws:3000` as its proxy upstream. |
 | `FRONTEND_URL` | no | `http://localhost:4200` | CORS origin allowlist. Never `*`. |
 | `MONGO_MAX_TIME_MS` | no | `5000` | `maxTimeMS` for filter-only queries, so a slow query fails fast instead of holding a connection on a shared host. |
@@ -91,9 +108,15 @@ rather than failing on the first request that needs it.
 | `RATE_LIMIT_PER_MINUTE` | no | `1200` | Requests per minute per client IP, one budget across all endpoints. |
 | `EXPORT_RATE_LIMIT_PER_MINUTE` | no | `60` | Separate budget for `/api/export`, so a corpus walk cannot starve search traffic. |
 | `OAI_RATE_LIMIT_PER_MINUTE` | no | `120` | Separate budget for `/api/oai`, so a harvester neither starves nor is starved by other traffic. |
+| `MCP_RATE_LIMIT_PER_MINUTE` | no | `120` | Separate budget for `/api/mcp`. |
+| `TRUST_PROXY_HOPS` | no | `1` | Reverse proxies in front of the service: 1 behind the UI's nginx alone, 2 in production. See below. |
+| `MAX_IN_FLIGHT` | no | `100` | Requests in progress before the service answers 503 with `Retry-After` instead of queueing. |
 | `PUBLIC_ORIGIN` | no | `https://observatory.dome-ml.org` | The origin every published URL names: JSON-LD ids, sitemap locations, the OAI-PMH `baseURL`. Set it only for a staging or local stack. |
+| `MATOMO_TOKEN` | no | unset | Turns on API request tracking, and is the only credential this service has. Unset, no tracker is built and no host is contacted. See [`docs/analytics.md`](../docs/analytics.md). |
+| `MATOMO_SITE_ID` | with a token | — | The Matomo site the requests are recorded under. |
+| `MATOMO_URL`, `MATOMO_PUBLIC_ORIGIN` | no | the lab's Matomo; the production site | Where tracking is sent, and the origin recorded for each request. |
 
-Two `.env.example` files exist and are kept identical: the root one feeds the Compose file's
+Two `.env.example` files exist and carry the same variables: the root one feeds the Compose file's
 `env_file`, and [`observatory-ws/.env.example`](.env.example) is what non-Docker local dev reads
 (the npm scripts `chdir` into `observatory-ws/`, so that is where `@nestjs/config` looks). **Update
 both if either changes.**
@@ -106,8 +129,11 @@ shares the nearest proxy's rate-limit bucket; set it higher and a client can spo
 
 ## Database expectations
 
-A single read-only collection, on MongoDB 4.2. The service never writes, never changes schema, and
-never touches any other database on the host.
+Two read-only collections in one database, on MongoDB 4.2: the corpus (`Content`) and, from schema
+v1.10.0, `JournalTotals`, one small document per journal that the Journals page divides by. The
+service never writes, never changes schema, and never touches any other database on the host. It
+also never creates a collection or an index (`autoCreate` and `autoIndex` are off), so a missing
+collection stays missing instead of appearing empty.
 
 Three indexes carry the search, browse and harvest load. The backend checks for the text index at
 boot and falls back to a slower regex path if it is absent, so their absence degrades performance
@@ -191,7 +217,9 @@ proxy for roughly the first 40–50 seconds after start. The stats and journals 
 at most once every 24 h **in the background**: past the TTL the last table keeps answering while
 one rebuild runs (each logs a `... built` line), so no request after boot ever waits on an
 aggregation. The other caches (counts, term frequencies, OAI, sitemaps) hold for 24 h and refill
-on the request.
+on the request. The caches keyed by what a client asks for (counts, term frequencies, ranked
+search heads) each have a maximum number of entries and evict the oldest past it, so memory stays
+bounded whatever is asked.
 
 The container healthcheck is liveness only: a database blip makes individual requests fail rather
 than restart-looping the container. With the database unreachable the process still starts and

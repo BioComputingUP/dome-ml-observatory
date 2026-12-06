@@ -66,7 +66,7 @@ network-restricted. Configuration is environment variables only, validated at bo
 variable is documented in
 [`observatory-ws/README.md`](observatory-ws/README.md#environment-variables).
 
-Two `.env.example` files exist and are kept identical: the root one feeds the Compose file's
+Two `.env.example` files exist and carry the same variables: the root one feeds the Compose file's
 `env_file`, and [`observatory-ws/.env.example`](observatory-ws/.env.example) is what non-Docker
 local dev reads (the npm scripts `chdir` into `observatory-ws/`, so that is where `@nestjs/config`
 looks). **Update both if either changes.**
@@ -115,9 +115,16 @@ AI coding agent.
 
 ### Production deployment
 
-Production runs the two containers from the lab registry; the commands are in the README's
-"Production deployment" section. The docker context for the production host and the registry
-credentials come from the lab sysadmin and are never committed. Two things to know:
+Production runs the two containers from the lab registry, with one command:
+
+```bash
+docker -c $remote_context compose -f docker-compose-prod.yml up -d --pull always
+```
+
+The docker context for the production host and the registry credentials come from the lab sysadmin
+and are never committed. The step-by-step procedure, with the checks before and after and the
+rollback, is the `deploy` skill ([`.claude/skills/deploy/SKILL.md`](.claude/skills/deploy/SKILL.md)).
+Three things to know:
 
 - **`docker-compose-prod.yml` reads `.env` on the machine you run it from**, not on the server.
   Running it from a checkout whose `.env` is a development one sends those values (the database
@@ -128,6 +135,10 @@ credentials come from the lab sysadmin and are never committed. Two things to kn
   `DOCKER_USERNAME` / `DOCKER_PASSWORD` repository secrets. It never deploys: production changes
   only when someone runs the `up -d --pull always` step. To roll back, retag an earlier
   `:<short sha>` as `:latest`, push it, and run that step again.
+- **Both containers are capped.** The production host is shared with other databases and
+  services, so [`docker-compose-prod.yml`](docker-compose-prod.yml) limits each container's memory,
+  CPUs and log size. A fault here costs this service a restart, never the host. Do not remove the
+  limits; raise one only with a measurement that shows it is needed.
 
 ### Deploying without Docker
 
@@ -163,6 +174,19 @@ API:
     * Provide a clear title and description.
     * For bug reports, include steps to reproduce the issue.
     * For complex suggestions, feel free to email **contact@dome-ml.org** to discuss the roadmap.
+
+There is a short form for each kind of report, so you are not guessing what we need:
+
+| Template | Use it for |
+|---|---|
+| A record is wrong or missing | A paper misclassified, wrong metadata, or absent from the corpus. |
+| Search isn't finding what I expect | A search returning nothing, too little, or the wrong things. |
+| Something on the site is broken | A page that errors or renders wrong. |
+| A question or suggestion | Everything else. |
+
+The forms live in [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/). Blank issues stay enabled:
+the forms are there to save people guesswork, not to refuse anything that does not fit one of four
+shapes. To report a security problem, see [`SECURITY.md`](SECURITY.md) instead.
 
 ### Submitting Changes via Pull Requests
 This is the preferred way to modify the frontend, backend, or documentation.

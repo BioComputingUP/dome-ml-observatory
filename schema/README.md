@@ -17,16 +17,20 @@ files. See "Why leaner than dome-schema" below.
 schema/
 ├── README.md            # this file
 ├── CHANGELOG.md          # every field/vocab change across versions, with its migration note
-├── CURRENT               # one line: the current version, e.g. v1.1.0
+├── CURRENT               # one line: the current version, e.g. v1.10.0
 ├── validate.py           # dependency-free validator -- checks a record against a release's schema
+├── generate_facet_stats.py  # writes stats/facet-stats.json from the API (run after a load)
+├── stats/facet-stats.json   # per-facet counts of the corpus at the last load, for reference
 └── releases/
-    └── v1.1.0/           # immutable once published -- never edit a release in place
+    └── v1.10.0/          # immutable once published -- never edit a release in place
         ├── ai-ml-landscape.schema.json   # field-by-field shape, with descriptions inline
         ├── ai-ml-landscape.example.json  # one real record from the corpus (not fabricated)
+        ├── journal-totals.schema.json    # the JournalTotals collection (from v1.10.0)
         └── vocab/
             ├── domain.json               # EDAM topic branch: domain_tier1/2/3 + max_tags
             ├── modelling-branch.json     # learning_paradigm, model_family (+ model_use from v1.7.0) + max_tags; ontology_mappings per term
-            └── model-type-seed.json      # 76 canonical model_type terms + aliases (open vocab); ontology_mappings per term
+            ├── model-type-seed.json      # canonical model_type terms + aliases (open vocab; 99 in v1.10.0); ontology_mappings per term
+            └── data-resources.json       # what each data-link resource is and who runs it (from v1.9.0)
 ```
 
 ## Where this data actually comes from
@@ -41,7 +45,8 @@ That repository's `schema/check_alignment.py` checks the two (and the live datab
 before cutting a release here.
 
 The controlled vocabularies (`vocab/`) are decided and maintained in `dome-ml-observatory-triage/curation_criteria/`
-by the enrichment pipeline. When they change there, use the `schema-version` skill
+by the enrichment pipeline (the two modelling vocabularies are the production prompt's, in its `e3/`
+folder). When they change there, use the `schema-version` skill
 (`.claude/skills/schema-version/SKILL.md`) to pull the update in here properly, rather than
 hand-copying files. How the vocabulary terms' ontology ids were sourced is in that repository's
 [`docs/vocabulary_ontology_mappings.md`](https://github.com/BioComputingUP/dome-ml-observatory-triage/blob/main/docs/vocabulary_ontology_mappings.md).
@@ -80,7 +85,8 @@ writes the changelog entry, publishes the new immutable release folder, moves `C
 skill:
 
 1. Copy the updated schema/vocab source from `dome-ml-observatory-triage` into a **new**
-   `releases/vX.Y.Z/` folder — never edit an existing release.
+   `releases/vX.Y.Z/` folder — never edit an existing release. The skill lists which authored
+   file each published file comes from.
 2. Update the example if the shape changed (`validate.py` will catch a stale example).
 3. Add the `CHANGELOG.md` entry.
 4. Update `CURRENT`.
