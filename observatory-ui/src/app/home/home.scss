@@ -40,11 +40,11 @@
   height: 100%;
   z-index: 0;
   -webkit-mask-image:
-    radial-gradient(ellipse 46% 78% at 50% 42%, transparent 40%, #000 100%),
+    radial-gradient(ellipse 46% 78% at 50% 42%, transparent 30%, #000 90%),
     linear-gradient(to bottom, #000 75%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image:
-    radial-gradient(ellipse 46% 78% at 50% 42%, transparent 40%, #000 100%),
+    radial-gradient(ellipse 46% 78% at 50% 42%, transparent 30%, #000 90%),
     linear-gradient(to bottom, #000 75%, transparent 100%);
   mask-composite: intersect;
 

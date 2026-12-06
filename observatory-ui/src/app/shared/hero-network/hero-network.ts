@@ -24,8 +24,8 @@ const LINK = 150;
 /** The cursor lights up and pulls on nodes inside this radius. */
 const REACH = 190;
 /** One node per this many square pixels, up to MAX_NODES. */
-const AREA_PER_NODE = 5200;
-const MAX_NODES = 150;
+const AREA_PER_NODE = 4000;
+const MAX_NODES = 195;
 
 /** A small deterministic generator, so the field looks the same on every visit. */
 function mulberry32(seed: number): () => number {
@@ -42,7 +42,7 @@ function mulberry32(seed: number): () => number {
  * The decorative network behind the home hero: nodes drift slowly, nearby nodes are linked, and
  * the links around the cursor light up and lean towards it.
  *
- * Cheap on purpose. One 2D canvas, at most 150 nodes, device pixel ratio capped at 2. The loop
+ * Cheap on purpose. One 2D canvas, at most 195 nodes, device pixel ratio capped at 2. The loop
  * stops while the hero is off screen or the tab is hidden. With `prefers-reduced-motion` it draws
  * one still frame and never animates. It is hidden on narrow screens (home.scss), and then never
  * starts. The app is zoneless, so a frame triggers no change detection.
@@ -200,7 +200,7 @@ export class HeroNetwork {
         ctx.strokeStyle =
           glow > 0
             ? `rgba(${ACCENT}, ${(0.15 + 0.55 * glow) * strength})`
-            : `rgba(${PRIMARY}, ${0.2 * strength})`;
+            : `rgba(${PRIMARY}, ${0.26 * strength})`;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
@@ -218,13 +218,13 @@ export class HeroNetwork {
         ctx.stroke();
       }
       if (node.accent) {
-        ctx.fillStyle = `rgba(${ACCENT}, 0.12)`;
+        ctx.fillStyle = `rgba(${ACCENT}, 0.16)`;
         ctx.beginPath();
         ctx.arc(node.x, node.y, node.r + 5, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.fillStyle =
-        node.accent || glow > 0.35 ? `rgba(${ACCENT}, ${0.55 + 0.4 * glow})` : `rgba(${PRIMARY}, 0.28)`;
+        node.accent || glow > 0.35 ? `rgba(${ACCENT}, ${0.7 + 0.3 * glow})` : `rgba(${PRIMARY}, 0.36)`;
       ctx.beginPath();
       ctx.arc(node.x, node.y, node.r + glow * 1.2, 0, Math.PI * 2);
       ctx.fill();
