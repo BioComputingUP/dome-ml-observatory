@@ -2,24 +2,28 @@
   <div class="band-inner">
     <div class="stat-pills" [attr.aria-busy]="data() ? null : 'true'">
       <div class="stat-pill">
+        <i class="icon icon-common icon-database" aria-hidden="true"></i>
         <div>
           <span class="stat-pill-value">{{ (data()?.scope?.linking | number) ?? '—' }}</span>
           <span class="stat-pill-label">Papers linking a data resource</span>
         </div>
       </div>
       <div class="stat-pill">
+        <i class="icon icon-common icon-classification" aria-hidden="true"></i>
         <div>
           <span class="stat-pill-value">{{ linkingPct() !== null ? (linkingPct() | number: '1.0-1') + '%' : '—' }}</span>
           <span class="stat-pill-label">Of all AI/ML methods papers</span>
         </div>
       </div>
       <div class="stat-pill">
+        <i class="icon icon-common icon-sitemap" aria-hidden="true"></i>
         <div>
           <span class="stat-pill-value">{{ (data()?.resources?.length | number) ?? '—' }}</span>
           <span class="stat-pill-label">Data resources linked</span>
         </div>
       </div>
       <div class="stat-pill">
+        <i class="icon icon-common icon-globe" aria-hidden="true"></i>
         <div>
           <span class="stat-pill-value">{{ ebiPct() !== null ? (ebiPct() | number: '1.0-0') + '%' : '—' }}</span>
           <span class="stat-pill-label">Of those papers use an EMBL-EBI resource</span>

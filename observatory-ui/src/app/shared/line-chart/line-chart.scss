@@ -110,6 +110,8 @@
   font-size: var(--font-size-xs);
   font-weight: 700;
   color: var(--status-neutral);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .tooltip-key {
@@ -171,6 +173,8 @@ figcaption {
     text-align: right;
     color: var(--status-neutral);
     font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
 
     &:first-child {
       text-align: left;

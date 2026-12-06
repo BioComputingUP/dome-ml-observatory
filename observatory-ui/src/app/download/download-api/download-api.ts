@@ -20,6 +20,7 @@ interface Endpoint {
 }
 
 interface Limit {
+  icon: string;
   title: string;
   value: string;
   detail: string;
@@ -193,42 +194,49 @@ export class DownloadApi {
 
   readonly limits = computed<Limit[]>(() => [
     {
+      icon: 'icon-signal',
       title: 'Rate limit',
       value: '1,200 requests a minute per IP',
       detail:
         'Counted per client IP over a rolling minute, across every endpoint except export, OAI-PMH and MCP, which have their own. Requests over the limit get HTTP 429. Health checks are not counted.',
     },
     {
+      icon: 'icon-download',
       title: 'Export budget',
       value: '60 requests a minute per IP',
       detail:
         '/api/export has its own limit, because one request returns up to 1,000 records. That allows 60,000 records a minute, but your bandwidth will usually run out first. A record averages about 4.5 KB, so the whole corpus is roughly 4 GB and takes hours to download. Filter it if you do not need all of it.',
     },
     {
+      icon: 'icon-sitemap',
       title: 'OAI-PMH budget',
       value: '120 requests a minute per IP',
       detail:
         `/api/oai has its own limit, because a harvest is a long run of requests one after another. A ListRecords page holds 200 records, so harvesting every AI/ML methods paper takes ${this.harvestTime()} at the full rate.`,
     },
     {
+      icon: 'icon-ban',
       title: 'Result window (search only)',
       value: '10,000 records',
       detail:
         'On /api/records, asking for a page beyond the first 10,000 results returns HTTP 400. The database cannot sort further than that at this size. To go further, use /api/export, which has no window.',
     },
     {
+      icon: 'icon-hourglass-half',
       title: 'Query budget',
       value: '5, 20 or 30 seconds',
       detail:
         'A query with filters only may run for 5 seconds, a free-text query (q=) for 20 seconds, and one export chunk for 30 seconds.',
     },
     {
+      icon: 'icon-comments',
       title: 'MCP budget',
       value: '120 requests a minute per IP',
       detail:
         '/api/mcp has its own limit. Each tool call is one request, and a search returns at most 25 papers.',
     },
     {
+      icon: 'icon-exclamation-triangle',
       title: 'Database outage',
       value: 'HTTP 503',
       detail:

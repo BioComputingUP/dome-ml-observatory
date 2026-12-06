@@ -29,12 +29,14 @@
           </div>
         </div>
         <a [href]="zenodoUrl" target="_blank" rel="noopener" class="cta-pill cta-pill-accent download-cta">
+          <i class="icon icon-common icon-cloud-download-alt" aria-hidden="true"></i>
           Get the archive on Zenodo
         </a>
       </div>
 
       @if (embargoed) {
         <p class="embargo-note">
+          <i class="icon icon-common icon-calendar" aria-hidden="true"></i>
           <span>
             The first release's files open on {{ embargoUntil | date: 'd MMMM y' }}. Its record and
             DOI are public now, and the same records are available today through the
@@ -45,7 +47,7 @@
 
       <dl class="spec">
         <div class="spec-row">
-          <dt>Format</dt>
+          <dt><i class="icon icon-common icon-file-signature" aria-hidden="true"></i>Format</dt>
           <dd>
             JSON Lines, gzipped: one complete record per line, UTF-8, the same records the API's
             export serves. Streamable: <code>gunzip -c</code> into <code>mongoimport</code> loads it
@@ -55,7 +57,7 @@
           </dd>
         </div>
         <div class="spec-row">
-          <dt>Records</dt>
+          <dt><i class="icon icon-common icon-database" aria-hidden="true"></i>Records</dt>
           <dd>
             Every screened paper, including those that are not AI/ML methods papers.
             @if (corpus(); as c) {
@@ -67,29 +69,29 @@
           </dd>
         </div>
         <div class="spec-row">
-          <dt>Schema</dt>
+          <dt><i class="icon icon-common icon-code-branch" aria-hidden="true"></i>Schema</dt>
           <dd>
             Version {{ schemaVersion() }}. Every record conforms to the
             <a [href]="schemaFile()" target="_blank" rel="noopener">published schema</a>, which
             defines every field. A published schema release never changes.
             <span class="schema-links">
               <a [href]="schemaExample()" target="_blank" rel="noopener">
-                Example record
+                <i class="icon icon-common icon-documentation" aria-hidden="true"></i>Example record
               </a>
               <a [href]="schemaVocab()" target="_blank" rel="noopener">
-                Controlled vocabularies
+                <i class="icon icon-common icon-list" aria-hidden="true"></i>Controlled vocabularies
               </a>
               <a [href]="schemaChangelog" target="_blank" rel="noopener">
-                Changelog
+                <i class="icon icon-common icon-history" aria-hidden="true"></i>Changelog
               </a>
               <a [href]="schemaUrl()" target="_blank" rel="noopener">
-                Whole release
+                <i class="icon icon-common icon-folder-open" aria-hidden="true"></i>Whole release
               </a>
             </span>
           </dd>
         </div>
         <div class="spec-row">
-          <dt>Licence</dt>
+          <dt><i class="icon icon-common icon-copyright" aria-hidden="true"></i>Licence</dt>
           <dd>
             CC BY 4.0 for the Observatory's classifications and model details. The bibliographic
             metadata and abstracts come largely from Europe PMC and keep their own terms, and each
@@ -98,7 +100,7 @@
           </dd>
         </div>
         <div class="spec-row">
-          <dt>Update cadence</dt>
+          <dt><i class="icon icon-common icon-sync" aria-hidden="true"></i>Update cadence</dt>
           <dd>
             About every two months, when new papers are added. Each release keeps its own version and DOI.
           </dd>

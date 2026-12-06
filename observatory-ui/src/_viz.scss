@@ -60,6 +60,8 @@
   margin: 0 0 var(--space-1);
   font-weight: 700;
   color: var(--status-neutral);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 // Value first, in text ink; colour lives in the key beside it.
@@ -119,6 +121,8 @@
   thead th {
     color: var(--status-neutral);
     font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
 
     &:first-child {
       text-align: left;

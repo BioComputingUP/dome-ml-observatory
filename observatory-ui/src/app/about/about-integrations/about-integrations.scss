@@ -21,19 +21,46 @@ h2 {
   color: var(--observatory-primary);
 }
 
+.section-note {
+  font-size: var(--font-size-sm);
+  color: var(--status-neutral);
+  margin-bottom: var(--space-4);
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   gap: var(--space-4);
 }
 
-// .info-panel (background, border, radius) comes from styles.scss. Live or planned is said in the
-// card's own text.
+// .info-panel (background/border/radius/shadow) comes from the shared primitives in styles.scss
+// -- named .integration-card rather than the bare .card also defined there, since that one
+// carries a hover-lift affordance meant for genuinely clickable cards, and these are static
+// informational articles with no link of their own.
+//
+// Status used to be visible only in a small "Planned" pill lost among two other near-identical
+// grey tag pills -- a coloured left rule makes it the first thing the eye reads, live cards
+// distinct from planned ones at a glance rather than only on close reading.
 .integration-card {
+  border-left: 4px solid transparent;
   display: flex;
   flex-direction: column;
 
-  // Logo on its own row and the name under it, so long names get the full card width.
+  &.status-live {
+    border-left-color: var(--status-positive);
+  }
+
+  &.status-planned {
+    border-left-color: var(--status-undeterminable);
+    border-style: dashed;
+    border-left-style: solid;
+  }
+
+  // Logo on its own row, name and status pill on the next. Side by side, a 116px logo left only
+  // ~140px for both in a 270px card, so "Europe PMC" wrapped to two lines and "FAIRsharing" broke
+  // mid-word -- while the pill still had to be squeezed in beside them. Stacking gives the name
+  // row the full card width (no wrapping, pill hard right with room to spare) AND lets the logos
+  // grow to a size that can actually be read.
   header {
     display: flex;
     flex-direction: column;
@@ -46,6 +73,8 @@ h2 {
     font-size: var(--font-size-lg);
     font-weight: 700;
     color: var(--observatory-primary);
+    // No bottom margin: it offset the name against the pill now sitting beside it, and the header
+    // already owns the spacing below.
     margin: 0;
     min-width: 0;
   }
@@ -54,10 +83,15 @@ h2 {
     flex: 1;
   }
 
+  // Orange field labels against dark values. Previously the labels were grey and the values took
+  // Bootstrap's default with no colour set, so a card was a uniform grey block with no scan
+  // anchor -- you had to read it start to finish to find anything.
   dt {
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--observatory-primary);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--observatory-accent-dark);
     margin-top: var(--space-3);
 
     &:first-of-type {
@@ -69,7 +103,27 @@ h2 {
     margin: var(--space-1) 0 0;
     font-size: var(--font-size-sm);
     line-height: 1.5;
-    color: var(--status-neutral);
+    color: var(--observatory-primary);
+  }
+}
+
+// The status pill is pinned to the right-hand end of the header row rather than allowed to wrap
+// under the name. It used to be `flex-wrap: wrap` on an auto-width box, so on the cards with the
+// widest logos (FAIRsharing, DOME Registry) the name + pill no longer fitted the remaining space
+// and the pill dropped onto its own line -- while the row still had obvious free space to its
+// right. Taking the remaining width (flex: 1) and pushing the two apart uses that space; a long
+// name now wraps to a second line with the pill still parked top-right, which is the one thing
+// that has to stay true at the narrowest grid column (340px).
+.integration-title {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: nowrap;
+
+  .badge-chip {
+    flex-shrink: 0;
   }
 }
 
@@ -107,10 +161,36 @@ h2 {
   letter-spacing: 0.02em;
 }
 
-.protocol {
-  margin: var(--space-4) 0 0;
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
   padding-top: var(--space-3);
   border-top: 1px solid var(--border-default);
-  font-size: var(--font-size-sm);
-  color: var(--status-neutral);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+}
+
+// Both chips sit on the same blue/neutral ground. Direction was accent-tinted, which put a third
+// orange against the orange dt labels and the orange card rules and read as noise rather than
+// emphasis. The → / ⇄ glyph and the outline carry the distinction instead of hue, so the two still
+// read as different KINDS of fact without either shouting.
+.dir-tag {
+  background-color: var(--surface-card);
+  color: var(--observatory-primary);
+  border: 1px solid var(--border-default);
+}
+
+.protocol-tag {
+  background-color: var(--surface-sunken);
+  color: var(--observatory-primary);
 }

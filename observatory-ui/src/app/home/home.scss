@@ -1,9 +1,22 @@
-// ============ Hero: what this is, and a search box ============
+// ============ Hero ============
+
 .hero {
-  padding: var(--space-7) 0 var(--space-6);
+  position: relative;
+  overflow: hidden;
+  // Top padding cut from --space-8 (4rem) to --space-6 (2rem): main no longer carries Bootstrap's
+  // pt-4 (see app.html), and the navbar now brackets itself with an orange border-bottom
+  // (navbar.scss) -- the headline should sit close under that line, not float in a white gap.
+  // Bottom padding kept at --space-7 to still buffer against the blue metrics band below.
+  padding: var(--space-6) 0 var(--space-7);
+  text-align: center;
+  // A faint radial wash so the hero stops reading as flat white, independent of the constellation.
+  background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(16, 51, 68, 0.04), transparent 70%);
 }
 
 .hero-content {
+  position: relative;
+  z-index: 1;
+
   h1 {
     color: var(--observatory-primary);
     font-weight: 700;
@@ -17,19 +30,44 @@
   }
 }
 
-.lead {
-  max-width: 640px;
-  margin: 0 0 var(--space-5);
-  color: var(--observatory-primary);
-  font-size: var(--font-size-lg);
-  line-height: 1.55;
+// The interactive network (shared/hero-network) -- fades out toward the centre (where the headline/search sit)
+// and toward the bottom (where the metrics band begins), so it never competes with content.
+// Hidden on narrow viewports: there are no hero flanks left to fill once the layout stacks.
+.hero-constellation {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  -webkit-mask-image:
+    radial-gradient(ellipse 46% 78% at 50% 42%, transparent 40%, #000 100%),
+    linear-gradient(to bottom, #000 75%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 46% 78% at 50% 42%, transparent 40%, #000 100%),
+    linear-gradient(to bottom, #000 75%, transparent 100%);
+  mask-composite: intersect;
+
+  @media (max-width: 767px) {
+    display: none;
+  }
 }
+
+.lead {
+  max-width: 620px;
+  margin: 0 auto var(--space-6);
+  color: #444;
+  font-size: var(--font-size-lg);
+  line-height: 1.6;
+}
+
+// ============ Search ============
 
 .hero-search {
   display: flex;
   gap: var(--space-2);
   max-width: 720px;
-  margin: 0 0 var(--space-3);
+  margin: 0 auto var(--space-4);
 
   @media (max-width: 575px) {
     flex-direction: column;
@@ -45,11 +83,16 @@
   background-color: var(--surface-card);
   border: 2px solid var(--border-strong);
   border-radius: var(--radius-pill);
-  transition: border-color 0.15s ease;
+  box-shadow: inset 0 1px 2px rgba(16, 51, 68, 0.06);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 
   &:focus-within {
     border-color: var(--observatory-accent);
-    box-shadow: 0 0 0 3px rgba(246, 103, 41, 0.18);
+    box-shadow:
+      inset 0 1px 2px rgba(16, 51, 68, 0.06),
+      0 0 0 3px rgba(246, 103, 41, 0.18);
   }
 }
 
@@ -71,49 +114,128 @@
   outline: none;
 
   &::placeholder {
-    color: var(--status-neutral);
+    // ~20% lighter than --status-neutral (#55606b) -- a search field reads as empty, not filled,
+    // when its placeholder is clearly lighter than real input text.
+    color: #7b858e;
   }
 
+  // The placeholder was always example text, never an inserted value -- this just makes the field
+  // visually read as blank and ready the moment it's focused, matching the search page's own field.
+  &:focus::placeholder {
+    color: transparent;
+  }
+
+  // Field owns its own focus treatment via .hero-search-field:focus-within above; suppress the
+  // global outline-ring so the pill border/glow is the only focus signal (avoids stacking rings).
   &:focus-visible {
-    outline: none; // the field shows focus through :focus-within above
+    outline: none;
   }
 }
 
 .hero-search-button {
   flex-shrink: 0;
   padding: var(--space-3) var(--space-6);
-  border: 0;
+  border: 2px solid var(--observatory-accent);
   border-radius: var(--radius-pill);
   background-color: var(--observatory-accent);
-  color: #ffffff;
-  font-weight: 700;
+  color: white;
+  font-weight: 600;
   cursor: pointer;
+  transition: all 0.2s ease;
 
-  &:hover,
-  &:focus-visible {
+  &:hover {
     background-color: var(--observatory-accent-dark);
+    border-color: var(--observatory-accent-dark);
   }
 }
 
 .hero-browse {
-  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--observatory-primary);
   font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.15s ease;
+
+  i {
+    font-size: 0.9em;
+  }
+
+  &:hover {
+    border-color: var(--observatory-accent);
+    color: var(--observatory-accent);
+  }
 }
 
-// ============ Corpus size ============
+// ============ Metrics ============
+// All three tiles the same size and vertically centred (grid rows stretch to equal height by
+// default; each tile centres its own content within that height) -- previously the headline tile
+// was visually larger than the rest and centring wasn't guaranteed.
+
 .metrics {
   background-color: var(--observatory-primary);
-  color: #ffffff;
-  padding: var(--space-5) 0;
+  color: white;
+  padding: var(--space-6) 0;
 }
 
 .metric-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-8);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   list-style: none;
   padding: 0;
   margin: 0;
+
+  @media (max-width: 575px) {
+    grid-template-columns: 1fr;
+    row-gap: var(--space-5);
+  }
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 var(--space-4);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+
+  &:first-child {
+    border-left: 0;
+  }
+
+  @media (max-width: 575px) {
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding-top: var(--space-5);
+
+    &:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+  }
+}
+
+.metric-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.1);
+  font-size: 1.15rem;
+
+  .metric.headline & {
+    background-color: rgba(246, 103, 41, 0.22);
+    color: var(--observatory-accent);
+  }
 }
 
 .metric-value {
@@ -131,37 +253,83 @@
 .metric-label {
   display: block;
   font-size: var(--font-size-sm);
+  opacity: 0.92;
   margin-top: var(--space-1);
 }
 
-// ============ Ways to use the data ============
+// ============ Ways in ============
+
 .routes {
-  padding: var(--space-6) 0 var(--space-7);
+  padding: var(--space-7) 0;
 
   h2 {
     font-size: var(--font-size-xl);
     font-weight: 700;
     color: var(--observatory-primary);
     margin-bottom: var(--space-4);
+    text-align: center;
   }
 }
 
 .route-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--space-4);
 }
 
 .route-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+  transition: all 0.2s ease;
+
   h3 {
     font-size: var(--font-size-lg);
     font-weight: 700;
-    margin: 0 0 var(--space-2);
+    color: var(--observatory-primary);
+    margin: 0;
   }
 
   p {
+    flex: 1;
     font-size: var(--font-size-sm);
+    color: #444;
     margin: 0;
+  }
+
+  &:hover {
+    border-color: var(--observatory-accent);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+}
+
+.route-card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.route-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background-color: var(--status-neutral-bg);
+  color: var(--observatory-primary);
+  font-size: 1.3rem;
+
+  .route-card:hover & {
+    background-color: var(--observatory-accent);
+    color: white;
   }
 }
 
@@ -174,7 +342,7 @@
   white-space: nowrap;
 }
 
-// Same width as the footer's content, so the left-aligned hero lines up with the columns below it.
+// Same width as the footer's content.
 .container-wide {
   max-width: 1200px;
 }

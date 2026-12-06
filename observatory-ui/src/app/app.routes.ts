@@ -95,13 +95,13 @@ export const routes: Routes = [
       },
       {
         path: 'integrations',
-        title: 'Integrations and standards',
+        title: 'Integrations & standards',
         loadComponent: () =>
           import('./about/about-integrations/about-integrations').then((m) => m.AboutIntegrations),
       },
       {
         path: 'licensing',
-        title: 'Licensing and citation',
+        title: 'Licensing & citation',
         loadComponent: () => import('./about/about-licensing/about-licensing').then((m) => m.AboutLicensing),
       },
       {
@@ -128,7 +128,7 @@ export const routes: Routes = [
   { path: 'faq', redirectTo: '/about/support', pathMatch: 'full' },
   {
     path: 'news',
-    title: 'News',
+    title: 'News & events',
     loadComponent: () => import('./news/news').then((m) => m.News),
   },
   {

@@ -7,18 +7,21 @@
 
     <div class="stat-pills">
       <div class="stat-pill">
+        <i class="icon icon-common icon-database" aria-hidden="true"></i>
         <div>
           <span class="stat-pill-value">{{ (corpus()?.total | number) ?? '—' }}</span>
           <span class="stat-pill-label">papers screened</span>
         </div>
       </div>
       <div class="stat-pill">
+        <i class="icon icon-common icon-check-circle" aria-hidden="true"></i>
         <div>
           <span class="stat-pill-value">{{ (corpus()?.positive | number) ?? '—' }}</span>
           <span class="stat-pill-label">AI/ML methods papers</span>
         </div>
       </div>
       <div class="stat-pill">
+        <i class="icon icon-common icon-code-branch" aria-hidden="true"></i>
         <div>
           <span class="stat-pill-value">
             <a [href]="schemaUrl()" target="_blank" rel="noopener">v{{ schemaVersion() }}</a>
@@ -36,6 +39,7 @@
     <div class="route-compare">
       <a routerLink="/download/bulk" class="card route route-bulk">
         <div class="card-header">
+          <span class="icon-badge"><i class="icon icon-common icon-download" aria-hidden="true"></i></span>
           <h3>Bulk download</h3>
         </div>
         <p class="route-for">
@@ -45,6 +49,7 @@
       </a>
       <a routerLink="/download/api" class="card route route-api">
         <div class="card-header">
+          <span class="icon-badge"><i class="icon icon-common icon-cogs" aria-hidden="true"></i></span>
           <h3>API</h3>
         </div>
         <p class="route-for">

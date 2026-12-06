@@ -1,6 +1,6 @@
 <div class="band">
   <div class="band-inner">
-    <h1>Integrations and standards</h1>
+    <h1>Integrations &amp; standards</h1>
     <p class="lead">
       The services each record links to, and the standards the Observatory uses so other systems
       can read its data.
@@ -11,6 +11,7 @@
 <div class="band band-tint">
   <div class="band-inner">
     <div class="card-header">
+      <span class="icon-badge"><i class="icon icon-common icon-database" aria-hidden="true"></i></span>
       <h2>Available now</h2>
     </div>
     <div class="cards">
@@ -32,7 +33,9 @@
             <dt>What it gives you</dt>
             <dd>{{ i.benefit }}</dd>
           </dl>
-          <p class="protocol">{{ i.protocol }}</p>
+          <footer class="tags">
+            <span class="tag protocol-tag">{{ i.protocol }}</span>
+          </footer>
         </article>
       }
     </div>
@@ -42,6 +45,7 @@
 <div class="band">
   <div class="band-inner">
     <div class="card-header">
+      <span class="icon-badge"><i class="icon icon-common icon-calendar" aria-hidden="true"></i></span>
       <h2>Planned</h2>
     </div>
     <div class="cards">
@@ -63,7 +67,9 @@
             <dt>What it gives you</dt>
             <dd>{{ i.benefit }}</dd>
           </dl>
-          <p class="protocol">{{ i.protocol }}</p>
+          <footer class="tags">
+            <span class="tag protocol-tag">{{ i.protocol }}</span>
+          </footer>
         </article>
       }
     </div>

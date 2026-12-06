@@ -1,11 +1,11 @@
 <div class="home">
+  <!-- ============ Hero: say what this is, and let them search immediately ============ -->
   <section class="hero">
+    <app-hero-network class="hero-constellation" />
+
     <div class="container-wide hero-content">
       <h1>DOME Observatory</h1>
-      <p class="lead">
-        Find life-sciences papers that develop or apply machine learning. Each one is described by
-        the kind of model it uses and the data it links to.
-      </p>
+      <p class="lead">Find AI/ML methods papers in the life sciences.</p>
 
       <form class="hero-search" role="search" (submit)="$event.preventDefault(); search()">
         <label for="home-q" class="visually-hidden">Search titles, abstracts and authors</label>
@@ -14,7 +14,7 @@
           <input
             id="home-q"
             type="search"
-            placeholder="Search papers"
+            placeholder="Search titles, abstracts and authors"
             [value]="query()"
             (input)="query.set($any($event.target).value)"
           />
@@ -22,22 +22,29 @@
         <button type="submit" class="hero-search-button">Search</button>
       </form>
 
-      <p class="hero-browse"><a routerLink="/search">Or browse all papers</a></p>
+      <a routerLink="/search" class="hero-browse">
+        <i class="icon icon-common icon-browse" aria-hidden="true"></i>
+        Browse all papers
+      </a>
     </div>
   </section>
 
+  <!-- ============ Metrics: screened, then the positives (the headline, centred), then model details ============ -->
   <section class="metrics" aria-label="Corpus size">
     <div class="container-wide">
       <ul class="metric-row">
         <li class="metric">
+          <span class="metric-icon"><i class="icon icon-common icon-filter" aria-hidden="true"></i></span>
           <span class="metric-value">{{ (corpus()?.total | number) ?? '—' }}</span>
           <span class="metric-label">papers screened</span>
         </li>
         <li class="metric headline">
+          <span class="metric-icon"><i class="icon icon-common icon-classification" aria-hidden="true"></i></span>
           <span class="metric-value">{{ (corpus()?.positive | number) ?? '—' }}</span>
           <span class="metric-label">AI/ML methods papers</span>
         </li>
         <li class="metric">
+          <span class="metric-icon"><i class="icon icon-common icon-tags" aria-hidden="true"></i></span>
           <span class="metric-value">{{ (searchSpace()?.enriched | number) ?? '—' }}</span>
           <span class="metric-label">with model details</span>
         </li>
@@ -45,25 +52,38 @@
     </div>
   </section>
 
+  <!-- ============ Ways in ============ -->
   <section class="routes">
     <div class="container-wide">
       <h2>Use the data</h2>
       <div class="route-cards">
-        <a routerLink="/search" class="card route-card">
-          <h3>Search</h3>
-          <p>Search by text, or filter by research domain, model family, learning paradigm and open access.</p>
+        <a routerLink="/search" class="route-card">
+          <div class="route-card-header">
+            <span class="route-card-icon"><i class="icon icon-common icon-search" aria-hidden="true"></i></span>
+            <h3>Search &amp; browse</h3>
+          </div>
+          <p>Search by text, or filter by domain, model family and open access.</p>
         </a>
-        <a routerLink="/download/api" class="card route-card">
-          <h3>API</h3>
-          <p>Query the papers from your own code. Results come back as JSON.</p>
+        <a routerLink="/download/api" class="route-card">
+          <div class="route-card-header">
+            <span class="route-card-icon"><i class="icon icon-common icon-cogs" aria-hidden="true"></i></span>
+            <h3>API</h3>
+          </div>
+          <p>Query the papers from your own code and get JSON back.</p>
         </a>
-        <a routerLink="/download/api" fragment="mcp" class="card route-card">
-          <h3>AI assistants</h3>
-          <p>Connect an assistant that supports the Model Context Protocol (MCP) and ask it about the papers.</p>
+        <a routerLink="/download/api" fragment="mcp" class="route-card">
+          <div class="route-card-header">
+            <span class="route-card-icon"><i class="icon icon-common icon-comments" aria-hidden="true"></i></span>
+            <h3>AI assistants</h3>
+          </div>
+          <p>Connect an assistant over MCP and ask it about the papers.</p>
         </a>
-        <a routerLink="/download/bulk" class="card route-card">
-          <h3>Bulk download</h3>
-          <p>Every paper in one file, archived on Zenodo with a DOI you can cite.</p>
+        <a routerLink="/download/bulk" class="route-card">
+          <div class="route-card-header">
+            <span class="route-card-icon"><i class="icon icon-common icon-download" aria-hidden="true"></i></span>
+            <h3>Bulk download</h3>
+          </div>
+          <p>Every paper in one file on Zenodo, with a DOI to cite.</p>
         </a>
       </div>
     </div>

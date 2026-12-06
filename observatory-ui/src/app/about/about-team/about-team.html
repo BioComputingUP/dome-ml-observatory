@@ -8,6 +8,7 @@
 <div class="band band-tint">
   <div class="band-inner">
     <div class="card-header">
+      <span class="icon-badge"><i class="icon icon-common icon-user" aria-hidden="true"></i></span>
       <h2>Core team</h2>
     </div>
     <div class="member-grid">
@@ -19,7 +20,8 @@
           <p class="member-affiliation">{{ m.affiliation }}</p>
           <div class="member-links">
             @if (m.orcid) {
-              <a [href]="'https://orcid.org/' + m.orcid" target="_blank" rel="noopener" title="ORCID"> ORCID
+              <a [href]="'https://orcid.org/' + m.orcid" target="_blank" rel="noopener" title="ORCID">
+                <i class="icon icon-common icon-external-link-alt" aria-hidden="true"></i> ORCID
               </a>
             }
             @if (m.github) {
@@ -45,6 +47,7 @@
   <div class="band-inner">
     <a routerLink="/about/governance" class="card governance-pointer">
       <div class="card-header">
+        <span class="icon-badge"><i class="icon icon-common icon-classification" aria-hidden="true"></i></span>
         <h2>Governance</h2>
       </div>
       <p>How DOME Observatory is run, and its scientific advisory board.</p>

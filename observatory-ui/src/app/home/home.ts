@@ -5,10 +5,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 import { RecordsService } from '../core/records.service';
 import { embedCorpusCatalog } from '../core/structured-data';
+import { HeroNetwork } from '../shared/hero-network/hero-network';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, HeroNetwork],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })

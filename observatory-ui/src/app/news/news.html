@@ -1,7 +1,7 @@
 <div class="news-events-container">
   <div class="container-wide">
     <div class="text-center pt-4 pb-2">
-      <h1 class="page-title">News and events</h1>
+      <h1 class="page-title">News &amp; events</h1>
       <p class="lead mb-4">
         Developments, announcements and upcoming events from DOME Observatory.
       </p>
@@ -18,7 +18,7 @@
             [attr.aria-selected]="isActive('news-section')"
             (click)="showContent($event, 'news-section')"
           >
-            News
+            <i class="icon icon-common icon-newspaper nav-icon"></i>News
           </button>
         </li>
         <li class="content-nav-item" role="presentation">
@@ -30,7 +30,7 @@
             [attr.aria-selected]="isActive('events-section')"
             (click)="showContent($event, 'events-section')"
           >
-            Events
+            <i class="icon icon-common icon-calendar nav-icon"></i>Events
           </button>
         </li>
       </ul>
@@ -62,7 +62,8 @@
                 @if (item.link) {
                   <a [href]="item.link" target="_blank" rel="noopener" class="card-link">
                     {{ item.linkText }}
-                    </a>
+                    <i class="icon icon-common {{ item.linkIcon }} card-link-icon"></i>
+                  </a>
                 }
                 <div class="card-tags">
                   @for (tag of item.tags; track tag) {
@@ -106,7 +107,8 @@
                 @if (item.link) {
                   <a [href]="item.link" target="_blank" rel="noopener" class="card-link">
                     {{ item.linkText }}
-                    </a>
+                    <i class="icon icon-common {{ item.linkIcon }} card-link-icon"></i>
+                  </a>
                 }
                 <div class="card-tags">
                   @for (tag of item.tags; track tag) {

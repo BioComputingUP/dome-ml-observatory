@@ -9,6 +9,7 @@
     <div class="stat-pills">
       @if (lastClassifiedAt(); as lastClassified) {
         <div class="stat-pill">
+          <i class="icon icon-common icon-calendar-check" aria-hidden="true"></i>
           <div>
             <span class="stat-pill-value">{{ lastClassified | date: 'd MMM y' }}</span>
             <span class="stat-pill-label">last classified</span>
@@ -17,6 +18,7 @@
       }
       @if (lastEnrichedAt(); as lastEnriched) {
         <div class="stat-pill">
+          <i class="icon icon-common icon-tags" aria-hidden="true"></i>
           <div>
             <span class="stat-pill-value">{{ lastEnriched | date: 'd MMM y' }}</span>
             <span class="stat-pill-label">last model details added</span>
@@ -24,6 +26,7 @@
         </div>
       } @else {
         <div class="stat-pill stat-pill-pending">
+          <i class="icon icon-common icon-hourglass-half" aria-hidden="true"></i>
           <div>
             <span class="stat-pill-value">Not yet</span>
             <span class="stat-pill-label">model details added</span>
@@ -36,7 +39,7 @@
 
 <div class="band band-tint">
   <div class="band-inner">
-    <h2>Classification rounds</h2>
+    <h2><i class="icon icon-common icon-flag-checkered" aria-hidden="true"></i>Classification rounds</h2>
     <p class="round-intro">
       Newest first. Every round uses the same
       <a [href]="criteriaUrl" target="_blank" rel="noopener">published criteria</a>. Each prompt
@@ -62,30 +65,30 @@
         <div class="round-body">
           <dl class="round-facts">
             <div>
-              <dt>Source</dt>
+              <dt><i class="icon icon-common icon-link" aria-hidden="true"></i>Source</dt>
               <dd><a href="https://europepmc.org/" target="_blank" rel="noopener">Europe PMC</a></dd>
             </div>
             <div>
-              <dt>Search space</dt>
+              <dt><i class="icon icon-common icon-search" aria-hidden="true"></i>Search space</dt>
               <dd>{{ round.searchSpace }}</dd>
             </div>
             <div>
-              <dt>Papers</dt>
+              <dt><i class="icon icon-common icon-filter" aria-hidden="true"></i>Papers</dt>
               <dd>{{ round.window }}</dd>
             </div>
             <div>
-              <dt>Processed</dt>
+              <dt><i class="icon icon-common icon-database" aria-hidden="true"></i>Processed</dt>
               <dd>{{ round.processed }}</dd>
             </div>
             <div>
-              <dt>Model</dt>
+              <dt><i class="icon icon-common icon-microchip" aria-hidden="true"></i>Model</dt>
               <dd>
                 {{ round.model }}, prompt
                 <a [href]="promptUrl('classification', round.promptVersion)" target="_blank" rel="noopener">{{ round.promptVersion }}</a>
               </dd>
             </div>
             <div>
-              <dt>Run</dt>
+              <dt><i class="icon icon-common icon-calendar" aria-hidden="true"></i>Run</dt>
               <dd>
                 {{ round.started | date: 'd MMM y' }}@if (round.finished !== round.started) {
                   – {{ round.finished | date: 'd MMM y' }}
@@ -126,7 +129,7 @@
 
 <div class="band">
   <div class="band-inner">
-    <h2>Model details</h2>
+    <h2><i class="icon icon-common icon-tags" aria-hidden="true"></i>Model details</h2>
 
     @if (enrichmentRounds.length > 0) {
       <p class="round-intro">
@@ -176,25 +179,25 @@
           <div class="round-body">
             <dl class="round-facts">
               <div>
-                <dt>Records</dt>
+                <dt><i class="icon icon-common icon-filter" aria-hidden="true"></i>Records</dt>
                 <dd>{{ round.cohort }}</dd>
               </div>
               <div>
-                <dt>Model</dt>
+                <dt><i class="icon icon-common icon-microchip" aria-hidden="true"></i>Model</dt>
                 <dd>{{ round.model }}</dd>
               </div>
               <div>
-                <dt>Prompt</dt>
+                <dt><i class="icon icon-common icon-code-branch" aria-hidden="true"></i>Prompt</dt>
                 <dd>
                   <a [href]="promptUrl('enrichment', round.promptVersion)" target="_blank" rel="noopener">{{ round.promptVersion }}</a>
                 </dd>
               </div>
               <div>
-                <dt>Count</dt>
+                <dt><i class="icon icon-common icon-database" aria-hidden="true"></i>Count</dt>
                 <dd>{{ round.records | number }} records</dd>
               </div>
               <div>
-                <dt>Run</dt>
+                <dt><i class="icon icon-common icon-calendar" aria-hidden="true"></i>Run</dt>
                 <dd>
                   {{ round.started | date: 'd MMM y' }}@if (round.finished !== round.started) {
                     – {{ round.finished | date: 'd MMM y' }}
@@ -208,6 +211,7 @@
     } @else {
       <div class="round-card info-panel">
         <div class="round-header">
+          <span class="icon-badge round-badge-icon"><i class="icon icon-common icon-tags" aria-hidden="true"></i></span>
           <h3>Not run yet</h3>
         </div>
 
@@ -219,19 +223,19 @@
 
         <dl class="round-facts round-facts-pending">
           <div>
-            <dt>Model</dt>
+            <dt><i class="icon icon-common icon-microchip" aria-hidden="true"></i>Model</dt>
             <dd>—</dd>
           </div>
           <div>
-            <dt>Prompt version</dt>
+            <dt><i class="icon icon-common icon-code-branch" aria-hidden="true"></i>Prompt version</dt>
             <dd>—</dd>
           </div>
           <div>
-            <dt>Batch size</dt>
+            <dt><i class="icon icon-common icon-database" aria-hidden="true"></i>Batch size</dt>
             <dd>—</dd>
           </div>
           <div>
-            <dt>Run date</dt>
+            <dt><i class="icon icon-common icon-calendar" aria-hidden="true"></i>Run date</dt>
             <dd>—</dd>
           </div>
         </dl>
@@ -259,7 +263,7 @@
 @if (corrections.length > 0) {
   <div class="band band-tint">
     <div class="band-inner">
-      <h2>Corrections</h2>
+      <h2><i class="icon icon-common icon-redo" aria-hidden="true"></i>Corrections</h2>
       <p class="round-intro">
         Changes made after a round, and why. The rounds above give what each round processed. The
         corpus now holds those totals minus the records removed here.
@@ -278,15 +282,15 @@
           <div class="round-body">
             <dl class="round-facts">
               <div>
-                <dt>Date</dt>
+                <dt><i class="icon icon-common icon-calendar" aria-hidden="true"></i>Date</dt>
                 <dd>{{ correction.date | date: 'd MMM y' }}</dd>
               </div>
               <div>
-                <dt>Records {{ correction.kind }}</dt>
+                <dt><i class="icon icon-common icon-database" aria-hidden="true"></i>Records {{ correction.kind }}</dt>
                 <dd>{{ correction.documents | number }}</dd>
               </div>
               <div>
-                <dt>Why</dt>
+                <dt><i class="icon icon-common icon-flag-checkered" aria-hidden="true"></i>Why</dt>
                 <dd>{{ correction.why }}</dd>
               </div>
             </dl>
@@ -299,14 +303,23 @@
 
 <div class="band">
   <div class="band-inner">
-    <h2>Future rounds</h2>
+    <h2><i class="icon icon-common icon-rocket" aria-hidden="true"></i>Future rounds</h2>
     <p class="future-intro">
       Each new round will be added above. Planned:
     </p>
     <ul class="future-list">
-      <li>New papers from Europe PMC, about every two months.</li>
-      <li>Model details for the AI/ML methods papers each of those rounds adds.</li>
-      <li>Another look at the undeterminable records, perhaps using the full text.</li>
+      <li>
+        <i class="icon icon-common icon-cloud-download-alt" aria-hidden="true"></i>
+        New papers from Europe PMC, about every two months.
+      </li>
+      <li>
+        <i class="icon icon-common icon-tags" aria-hidden="true"></i>
+        Model details for the AI/ML methods papers each of those rounds adds.
+      </li>
+      <li>
+        <i class="icon icon-common icon-redo" aria-hidden="true"></i>
+        Another look at the undeterminable records, perhaps using the full text.
+      </li>
     </ul>
   </div>
 </div>

@@ -14,7 +14,7 @@ export class AboutLayout {
     { label: 'Team', icon: 'icon-user', route: '/about/team' },
     { label: 'Governance', icon: 'icon-classification', route: '/about/governance' },
     { label: 'Integrations', icon: 'icon-sitemap', route: '/about/integrations' },
-    { label: 'Licensing and citation', icon: 'icon-copy', route: '/about/licensing' },
+    { label: 'Licensing & citation', icon: 'icon-copy', route: '/about/licensing' },
     { label: 'Privacy policy', icon: 'icon-lock', route: '/about/privacy' },
     { label: 'Support', icon: 'icon-support', route: '/about/support' },
   ];

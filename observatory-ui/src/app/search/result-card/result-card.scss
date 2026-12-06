@@ -1,9 +1,22 @@
 .result-card {
   background-color: var(--surface-card);
   border: 1px solid var(--border-default);
+  // A coloured left rule is a stronger "this is one distinct item" signal than a border alone --
+  // the previous border colour (--status-neutral-bg, #eef0f2) was nearly the same as the page's
+  // white background and cards ran together with no visible separation.
+  border-left: 3px solid var(--observatory-accent);
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
   padding: var(--space-5);
   margin-bottom: var(--space-4);
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--observatory-accent-dark);
+  }
 }
 
 .card-title {
