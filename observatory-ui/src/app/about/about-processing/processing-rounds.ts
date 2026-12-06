@@ -127,7 +127,8 @@ export const ENRICHMENT_ROUNDS: readonly EnrichmentRound[] = [
     model: 'DeepSeek V4.1 Flash',
     promptVersion: 'e1',
     records: 200,
-  },  {
+  },
+  {
     number: 3,
     title: 'Bioinformatics and high-impact journals',
     started: '2026-11-16',
@@ -140,6 +141,20 @@ export const ENRICHMENT_ROUNDS: readonly EnrichmentRound[] = [
     model: 'GLM-5.3 Flash, served by EMBL-EBI',
     promptVersion: 'e3',
     records: 100_073,
+  },
+  {
+    number: 4,
+    title: 'All remaining positive records',
+    started: '2026-11-23',
+    finished: '2026-12-06',
+    cohort:
+      'Every positive record with a title and an abstract in the corpus release of 25 September 2026 ' +
+      'not yet enriched (260,342 records), and the 3,532 records enriched in rounds 1 and 2 with ' +
+      'prompt e1, enriched again with prompt e3. Answers cut off at the length limit were requested ' +
+      'again with a higher limit. One record received no answer and was not added.',
+    model: 'GLM-5.3 Flash, served by EMBL-EBI',
+    promptVersion: 'e3',
+    records: 263_873,
   },
 ];
 
@@ -181,7 +196,8 @@ export const CORRECTIONS: readonly Correction[] = [
       'hand-annotated benchmark records merged on 3 September had never been checked, and papers ' +
       'under a PubMed Central embargo when first fetched have since been released. 11,433 records ' +
       'now show full text, AlphaFold 2 among them. No record was removed.',
-  },  {
+  },
+  {
     number: 3,
     kind: 'corrected',
     title: 'Enrichment tags outside the vocabularies removed',
@@ -193,6 +209,17 @@ export const CORRECTIONS: readonly Correction[] = [
       'checked against the published vocabularies as it is loaded: such a tag moves to the field it ' +
       'belongs to when that field has room, and is removed otherwise. The same rule was applied to ' +
       'the 140 records already enriched. Each change is recorded on the record. No record was removed.',
+  },
+  {
+    number: 4,
+    kind: 'corrected',
+    title: 'Enrichment from rounds 1 and 2 replaced',
+    date: '2026-12-06',
+    documents: 3_532,
+    why:
+      'The records enriched in rounds 1 and 2 with prompt e1 were enriched again in round 4 with ' +
+      'prompt e3, so every enriched record now carries the same prompt version. Their e1 tags are ' +
+      'kept in the database, though not published. No record was removed.',
   },
 ];
 
