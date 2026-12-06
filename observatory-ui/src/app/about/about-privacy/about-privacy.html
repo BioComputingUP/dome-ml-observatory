@@ -4,16 +4,15 @@
     <p class="updated">Last updated: {{ lastUpdated }}</p>
 
     <p class="lead">
-      This notice explains what personal data is collected when you use DOME Observatory, for what
-      purpose, and how it is handled, in compliance with applicable data protection law including
-      the GDPR.
+      What personal data DOME Observatory collects when you use it, why, and how it is handled
+      under the GDPR and other data protection law.
     </p>
   </div>
 </div>
 
 <div class="band band-tint">
   <div class="band-inner">
-    <h2>Data Controller</h2>
+    <h2>Data controller</h2>
     <address>
       Professor Silvio Tosatto<br />
       University of Padua, Department of Biomedical Sciences<br />
@@ -27,7 +26,7 @@
 
 <div class="band">
   <div class="band-inner">
-    <h2>Data Protection Officer</h2>
+    <h2>Data protection officer</h2>
     <address>
       Director of the Department of Biomedical Sciences, University of Padua<br />
       Viale G. Colombo 3, 35131 Padua, Italy<br />
@@ -41,28 +40,27 @@
   <div class="band-inner">
     <h2>What is collected today</h2>
     <p>
-      DOME Observatory has no user accounts and requires no sign-in. The personal data we process
-      about <em>you</em> as a visitor is standard <strong>web server access logs</strong>: IP
-      address, timestamp, requested URL and browser user-agent string. The web server writes them
-      for every request, as almost every website does.
+      DOME Observatory has no user accounts and no sign-in. The only personal data we process
+      about you as a visitor is in the <strong>web server access logs</strong>, which record the
+      IP address, time, requested URL and browser user-agent of every request, as on almost every
+      website.
     </p>
     <p>
-      Fonts, icons and all other assets are served from this site rather than from an external
-      CDN, so loading a page contacts no advertising network, no font host and no content
-      delivery network.
+      Fonts, icons and all other files are served from this site, so loading a page contacts no
+      advertising network, font host or content delivery network.
       @if (analyticsActive) {
-        The single exception is our own analytics, described below, which runs on a server
-        operated by the University of Padua.
+        The one exception is our own analytics, described below, which runs on a University of
+        Padua server.
       } @else {
         No third-party service is contacted at all when you load a page.
       }
     </p>
     <p>
-      Separately, the <strong>corpus itself</strong> contains personal data about the authors of
-      published papers: names, and occasionally a corresponding-author email address that appears
-      within a published abstract. This information is reproduced as published by the source
-      journal and obtained via <a href="https://europepmc.org/" target="_blank" rel="noopener">Europe
-      PMC</a>; it is processed for scientific research purposes. See
+      The <strong>corpus</strong> also contains personal data about the authors of published
+      papers: their names, and sometimes an email address printed in an abstract. It is
+      reproduced as published, obtained through
+      <a href="https://europepmc.org/" target="_blank" rel="noopener">Europe PMC</a>, and processed
+      for scientific research. See
       <a routerLink="/about/licensing">Licensing</a> for how the metadata may be reused, and contact
       us at <a href="mailto:contact@dome-ml.org">contact&#64;dome-ml.org</a> to request correction
       or removal of a record.
@@ -72,35 +70,25 @@
 
 <div class="band band-tint">
   <div class="band-inner">
-    <h2>
-      
-      Usage analytics
-      @if (!analyticsActive) {
-        <span class="badge-chip tone-undeterminable">Not yet active</span>
-      }
-    </h2>
+    <h2>Usage analytics</h2>
     <p>
       To understand how the site is used, we
       @if (analyticsActive) { use } @else { intend to use }
       <strong><a href="https://matomo.org/" target="_blank" rel="noopener">Matomo</a></strong>, and
-      nothing else. It is <strong>self-hosted by the University of Padua</strong> on the
-      university's own server. The data is never sent to an analytics company and never leaves the
-      EU/EEA.
+      nothing else. It runs on the <strong>University of Padua's own server</strong>. The data is
+      never sent to an analytics company and never leaves the EU/EEA.
     </p>
     <p>
-      <strong>It sets no cookies.</strong> Cookies are switched off in the tracker's configuration,
-      so nothing is stored in your browser and nothing follows you between sites. With nothing to
-      consent to, there is no cookie banner. We do not try to identify individual visitors.
+      <strong>It sets no cookies.</strong> Nothing is stored in your browser and nothing follows you
+      between sites, so there is no cookie banner. We do not try to identify individual visitors.
     </p>
-    <p>What is recorded for a page view: the page URL, the referring page if you followed a link,
-      an IP address, your browser's user-agent string, and the time. Requests to the
+    <p>
+      For each page view it records the page URL, the page you came from if you followed a link,
+      the IP address, your browser's user-agent and the time. Requests to the
       <a routerLink="/download/api">public API</a> are not tracked.
     </p>
     @if (!analyticsActive) {
-      <p>
-        This is not running yet. The page will change when it is: the text above is generated from
-        the same setting that switches the analytics on, so the two always match.
-      </p>
+      <p>Not yet active. This section will change when it is switched on.</p>
     }
   </div>
 </div>
@@ -109,12 +97,10 @@
   <div class="band-inner">
     <h2>Lawful basis</h2>
     <p>
-      Server log processing is necessary for our legitimate interest in operating, securing and
-      troubleshooting the service.
-      <a href="https://matomo.org/" target="_blank" rel="noopener">Matomo</a> relies on the same
-      basis, our legitimate interest in understanding aggregate usage. Because it is cookieless
-      and stores nothing on your device, it needs no consent under the ePrivacy Directive, which is
-      why it is the only analytics we use.
+      Server logs are processed under our legitimate interest in running, securing and fixing the
+      service. <a href="https://matomo.org/" target="_blank" rel="noopener">Matomo</a> is used under
+      our legitimate interest in understanding overall use. Because it sets no cookies and stores
+      nothing on your device, it needs no consent under the ePrivacy Directive.
     </p>
   </div>
 </div>
@@ -123,11 +109,9 @@
   <div class="band-inner">
     <h2>International data transfers</h2>
     <p>
-      <strong>No data is transferred outside the EU/EEA</strong>, with no exceptions and no
-      onward transfer to any third country. Fonts and icons are served from this origin rather
-      than from an external CDN, and analytics run on a University of Padua server rather than a
-      third-party service, so using this site sends your data to no other company and to no other
-      jurisdiction.
+      <strong>No data is transferred outside the EU/EEA</strong>, and none is passed on to any other
+      country. Fonts and icons come from this site and analytics run on a University of Padua
+      server, so using the site sends your data to no other company.
     </p>
   </div>
 </div>
@@ -135,7 +119,7 @@
 <div class="band">
   <div class="band-inner">
     <h2>Who has access</h2>
-    <p>Server logs are accessible only to authorised technical staff operating the service.</p>
+    <p>Only the authorised technical staff who run the service can see the server logs.</p>
   </div>
 </div>
 
@@ -143,11 +127,9 @@
   <div class="band-inner">
     <h2>Retention</h2>
     <p>
-      Server access logs are retained only as long as needed for security and operational
-      troubleshooting, and are not kept indefinitely. Analytics data is kept long-term, so that
-      usage of the service can be documented over time (for example for ELIXIR resource
-      reporting). It is cookieless, only ever reported in aggregate, and not used to identify
-      individual visitors.
+      Server logs are kept only as long as needed for security and fixing problems. Analytics data
+      is kept for the long term, so that use of the service can be reported over time, for
+      example to ELIXIR. It is only ever reported in aggregate and is not used to identify anyone.
     </p>
   </div>
 </div>
@@ -156,10 +138,10 @@
   <div class="band-inner">
     <h2>Your rights</h2>
     <p>
-      Under GDPR you have the right to access, rectify, erase, or restrict processing of your
-      personal data, and to data portability and objection, subject to applicable exemptions.
-      Contact the Data Controller above to exercise these rights, or the DPO if you have concerns
-      about how your request was handled. You also have the right to lodge a complaint with the
+      Under the GDPR you have the right to access, correct or erase your personal data, to restrict
+      or object to its processing, and to data portability, subject to the exemptions that apply.
+      Contact the data controller above to use these rights, or the data protection officer if you
+      are unhappy with how your request was handled. You also have the right to lodge a complaint with the
       Italian data protection authority (Garante per la protezione dei dati personali).
     </p>
   </div>

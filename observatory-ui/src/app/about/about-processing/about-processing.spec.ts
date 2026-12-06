@@ -76,7 +76,7 @@ describe('AboutProcessing', () => {
     expect(classification.slice(1).every((o) => !o)).toBe(true);
 
     const enrichment = [...root.querySelectorAll('.band')].find(
-      (b) => b.querySelector('h2')?.textContent?.includes('Enrichment'),
+      (b) => b.querySelector('h2')?.textContent?.includes('Model details'),
     );
     const enrichmentOpen = [...(enrichment?.querySelectorAll<HTMLDetailsElement>('details.round-card') ?? [])].map(
       (d) => d.open,
@@ -97,13 +97,12 @@ describe('AboutProcessing', () => {
   });
 
   it('logs each enrichment round, and says so only while none has run', () => {
-    // Scoped to the enrichment section: the "Last enriched" pill above it also reads "Not yet run"
-    // whenever the API has no enrichment date, which is a different statement.
+    // Scoped to the model-details section, so the pills above it cannot satisfy the check.
     const band = [...root.querySelectorAll('.band')].find(
-      (b) => b.querySelector('h2')?.textContent?.includes('Enrichment'),
+      (b) => b.querySelector('h2')?.textContent?.includes('Model details'),
     );
     const text = band?.textContent ?? '';
-    expect(text.includes('Not yet run')).toBe(ENRICHMENT_ROUNDS.length === 0);
+    expect(text.includes('Not run yet')).toBe(ENRICHMENT_ROUNDS.length === 0);
     ENRICHMENT_ROUNDS.forEach((round) => {
       expect(text).toContain(round.title);
       expect(text).toContain(round.records.toLocaleString('en-US'));

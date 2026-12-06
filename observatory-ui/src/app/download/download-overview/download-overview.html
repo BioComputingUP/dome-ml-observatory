@@ -1,17 +1,15 @@
 <div class="band">
   <div class="band-inner">
-    <h1>Downloading the data</h1>
+    <h1>Download</h1>
     <p class="lead">
-      Every record in DOME Observatory can be downloaded, either as one archive covering the whole
-      corpus or through a read-only API for targeted queries. This page explains the difference so
-      you can pick the right one before you start.
+      You can download every record, either as one archive of the whole corpus or through the API.
     </p>
 
     <div class="stat-pills">
       <div class="stat-pill">
         <div>
           <span class="stat-pill-value">{{ (corpus()?.total | number) ?? '—' }}</span>
-          <span class="stat-pill-label">Publications screened</span>
+          <span class="stat-pill-label">papers screened</span>
         </div>
       </div>
       <div class="stat-pill">
@@ -25,7 +23,7 @@
           <span class="stat-pill-value">
             <a [href]="schemaUrl()" target="_blank" rel="noopener">v{{ schemaVersion() }}</a>
           </span>
-          <span class="stat-pill-label">Current schema</span>
+          <span class="stat-pill-label">current schema</span>
         </div>
       </div>
     </div>
@@ -34,29 +32,26 @@
 
 <div class="band band-tint">
   <div class="band-inner">
-    <h2>Two ways to access the corpus</h2>
+    <h2>Choose a route</h2>
     <div class="route-compare">
       <a routerLink="/download/bulk" class="card route route-bulk">
         <div class="card-header">
           <h3>Bulk download</h3>
         </div>
-        <p class="route-for">For: whole-corpus analysis, local indexing, reproducible snapshots.</p>
-        <ul class="route-facts">
-          <li>One JSONL archive, versioned and DOI-citable</li>
-          <li>One file, one request, no paging</li>
-          <li>Best for: bulk analysis, reproducible pipelines</li>
-        </ul>
+        <p class="route-for">
+          The whole corpus as one gzipped JSON Lines file on Zenodo. Each release has its own DOI,
+          so an analysis can cite the exact snapshot it used.
+        </p>
       </a>
       <a routerLink="/download/api" class="card route route-api">
         <div class="card-header">
           <h3>API</h3>
         </div>
-        <p class="route-for">For: targeted queries, live lookups in a tool, and scripted retrieval of any slice up to the whole corpus.</p>
-        <ul class="route-facts">
-          <li>Live JSON over HTTPS, current data</li>
-          <li>1,200 requests/min; <code>/api/export</code> walks any slice, up to the whole corpus</li>
-          <li>Best for: lookups, integrations, filtered extracts</li>
-        </ul>
+        <p class="route-for">
+          Current data as JSON, for searches and lookups from your own code. Use
+          <code>/api/export</code> to take out a filtered slice, or everything. AI assistants can
+          connect through the MCP endpoint.
+        </p>
       </a>
     </div>
   </div>

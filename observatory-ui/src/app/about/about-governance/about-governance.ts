@@ -26,19 +26,19 @@ export class AboutGovernance {
   readonly advisory: AdvisoryMember[] = [
     {
       name: 'Sirarat Sarntivijai',
-      focus: 'Advises on industry adoption & interoperability',
+      focus: 'Industry adoption and interoperability',
       affiliation: 'Boehringer Ingelheim',
       photo: 'assets/img/sira.webp',
     },
     {
       name: 'Daniel Garijo',
-      focus: 'Advises on academia, AI & ontologies',
+      focus: 'Academia, AI and ontologies',
       affiliation: 'Universidad Politécnica de Madrid',
       photo: 'assets/img/daniel.webp',
     },
     {
       name: 'Chris Hunter',
-      focus: 'Advises on scholarly publishing & open science',
+      focus: 'Scholarly publishing and open science',
       // Updated from 'GigaScience & GigaDB': the international GigaDB and editorial teams were
       // cut in September 2025. Affiliation only, no title -- no public source confirms one.
       affiliation: 'University of Exeter',

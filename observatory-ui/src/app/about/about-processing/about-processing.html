@@ -2,10 +2,8 @@
   <div class="band-inner">
     <h1>Processing history</h1>
     <p class="lead">
-      DOME Observatory's corpus is built in processing rounds rather than from a live feed. Each
-      round is logged here when it completes, with its source, search space, what was processed
-      and the classification result, so every number on the site can be traced to the round that
-      produced it.
+      The corpus is built in rounds. Each round is listed here with what it fetched, what it
+      processed and what it found.
     </p>
 
     <div class="stat-pills">
@@ -13,7 +11,7 @@
         <div class="stat-pill">
           <div>
             <span class="stat-pill-value">{{ lastClassified | date: 'd MMM y' }}</span>
-            <span class="stat-pill-label">Last classified</span>
+            <span class="stat-pill-label">last classified</span>
           </div>
         </div>
       }
@@ -21,14 +19,14 @@
         <div class="stat-pill">
           <div>
             <span class="stat-pill-value">{{ lastEnriched | date: 'd MMM y' }}</span>
-            <span class="stat-pill-label">Last enriched</span>
+            <span class="stat-pill-label">last model details added</span>
           </div>
         </div>
       } @else {
         <div class="stat-pill stat-pill-pending">
           <div>
-            <span class="stat-pill-value">Not yet run</span>
-            <span class="stat-pill-label">Enrichment pass</span>
+            <span class="stat-pill-value">Not yet</span>
+            <span class="stat-pill-label">model details added</span>
           </div>
         </div>
       }
@@ -40,10 +38,9 @@
   <div class="band-inner">
     <h2>Classification rounds</h2>
     <p class="round-intro">
-      Newest first. Open a round for its search space, model and full outcome. Every round screens
-      against the published
-      <a [href]="criteriaUrl" target="_blank" rel="noopener">curation criteria</a>, and each round's
-      prompt version links to the prompt it ran.
+      Newest first. Every round uses the same
+      <a [href]="criteriaUrl" target="_blank" rel="noopener">published criteria</a>. Each prompt
+      version links to the prompt that round used.
     </p>
 
     @for (round of classificationRounds; track round.number; let first = $first) {
@@ -60,7 +57,6 @@
               {{ round.outcome.positive | number }} positive
             </span>
           </span>
-          <span class="badge-chip tone-positive">Complete</span>
         </summary>
 
         <div class="round-body">
@@ -74,7 +70,7 @@
               <dd>{{ round.searchSpace }}</dd>
             </div>
             <div>
-              <dt>Publications</dt>
+              <dt>Papers</dt>
               <dd>{{ round.window }}</dd>
             </div>
             <div>
@@ -84,12 +80,12 @@
             <div>
               <dt>Model</dt>
               <dd>
-                {{ round.model }}, prompt version
-                <a [href]="promptUrl('classification', round.promptVersion)" target="_blank" rel="noopener">{{ round.promptVersion }}</a>.
+                {{ round.model }}, prompt
+                <a [href]="promptUrl('classification', round.promptVersion)" target="_blank" rel="noopener">{{ round.promptVersion }}</a>
               </dd>
             </div>
             <div>
-              <dt>Run date</dt>
+              <dt>Run</dt>
               <dd>
                 {{ round.started | date: 'd MMM y' }}@if (round.finished !== round.started) {
                   – {{ round.finished | date: 'd MMM y' }}
@@ -113,7 +109,7 @@
             </div>
             <div class="outcome-tile tone-primary">
               <span class="outcome-value">{{ roundTotal(round.outcome) | number }}</span>
-              <span class="outcome-label">Total screened</span>
+              <span class="outcome-label">Screened</span>
             </div>
           </div>
         </div>
@@ -121,41 +117,37 @@
     }
 
     <p class="round-note">
-      Every publication is classified as <em>positive</em> (a genuine AI/ML methods paper),
-      <em>negative</em>, or <em>undeterminable</em>, with a written rationale kept alongside the
-      verdict on each record. <a routerLink="/about">How the corpus is built</a> describes the
-      full method. Undeterminable records are held for a later pass rather than discarded; that
-      pass may need a different approach than these rounds used, such as pulling full text where
-      it's available, rather than the abstract alone.
+      Positive means an AI/ML methods paper. Each record keeps the model's written reason, and
+      <a routerLink="/about">About</a> describes the method. Undeterminable records are kept. A
+      later round may look at them again, perhaps reading the full text where there is one.
     </p>
   </div>
 </div>
 
 <div class="band">
   <div class="band-inner">
-    <h2>Enrichment</h2>
+    <h2>Model details</h2>
 
     @if (enrichmentRounds.length > 0) {
       <p class="round-intro">
-        A separate pass tags positively-classified records with EDAM domain, learning paradigm,
-        model family, model use and model type. The fields and their permitted terms are defined in
-        <a [href]="schemaUrl()" target="_blank" rel="noopener">the current schema release</a>. It
-        reads each record's title and abstract, runs in rounds, one cohort of records at a time, and
-        each round is logged below, newest first.
+        For each AI/ML methods paper, a language model reads the title and abstract and records the
+        domain (from EDAM), learning paradigm, model family, model use and model type. The allowed
+        terms are listed in <a [href]="schemaUrl()" target="_blank" rel="noopener">the current
+        schema release</a>. This step runs in rounds, listed below, newest first.
       </p>
       <p class="round-intro">
-        Each enrichment is checked against the vocabularies as it is loaded. A term that belongs to
-        another field moves to that field when it has room. A recognised synonym or spelling of a
-        vocabulary term, such as <em>Endocrinology</em> for <em>Endocrinology and metabolism</em>, is
-        replaced by that term. Anything else is removed. Each change is recorded on the record.
+        Every answer is checked against the vocabularies before it is loaded. A term given for the
+        wrong field moves to the right one if there is room. A known synonym or spelling, such as
+        <em>Endocrinology</em> for <em>Endocrinology and metabolism</em>, becomes the listed term.
+        Anything else is dropped, and each change is noted on the record.
       </p>
 
       <div class="coverage coverage-lead">
         <div class="coverage-header">
-          <span class="coverage-label">Enrichment coverage</span>
+          <span class="coverage-label">With model details</span>
           <span class="coverage-value">
             @if (corpus(); as c) {
-              {{ c.enriched | number }} of {{ c.positive | number }} positive records ({{ enrichedPercent() }}%)
+              {{ c.enriched | number }} of {{ c.positive | number }} AI/ML methods papers ({{ enrichedPercent() }}%)
             } @else {
               —
             }
@@ -179,13 +171,12 @@
                 · {{ round.records | number }} records
               </span>
             </span>
-            <span class="badge-chip tone-positive">Complete</span>
           </summary>
 
           <div class="round-body">
             <dl class="round-facts">
               <div>
-                <dt>Cohort</dt>
+                <dt>Records</dt>
                 <dd>{{ round.cohort }}</dd>
               </div>
               <div>
@@ -193,17 +184,17 @@
                 <dd>{{ round.model }}</dd>
               </div>
               <div>
-                <dt>Prompt version</dt>
+                <dt>Prompt</dt>
                 <dd>
                   <a [href]="promptUrl('enrichment', round.promptVersion)" target="_blank" rel="noopener">{{ round.promptVersion }}</a>
                 </dd>
               </div>
               <div>
-                <dt>Batch size</dt>
+                <dt>Count</dt>
                 <dd>{{ round.records | number }} records</dd>
               </div>
               <div>
-                <dt>Run date</dt>
+                <dt>Run</dt>
                 <dd>
                   {{ round.started | date: 'd MMM y' }}@if (round.finished !== round.started) {
                     – {{ round.finished | date: 'd MMM y' }}
@@ -217,17 +208,13 @@
     } @else {
       <div class="round-card info-panel">
         <div class="round-header">
-          <h3>Domain &amp; method tagging</h3>
-          <span class="badge-chip tone-undeterminable">Not yet run</span>
+          <h3>Not run yet</h3>
         </div>
 
         <p class="round-intro">
-          A separate pass tags each positively-classified record with EDAM domain, learning
-          paradigm, model family, model use and model type. The fields and their permitted terms are
-          defined in <a [href]="schemaUrl()" target="_blank" rel="noopener">the current schema
-          release</a>, reserved on every record and empty until this runs. This section gains its
-          own dated fields (model, prompt version and batch size) once the first enrichment batch
-          completes.
+          For each AI/ML methods paper, a language model will record the domain (from EDAM),
+          learning paradigm, model family, model use and model type. The allowed terms are listed
+          in <a [href]="schemaUrl()" target="_blank" rel="noopener">the current schema release</a>.
         </p>
 
         <dl class="round-facts round-facts-pending">
@@ -251,10 +238,10 @@
 
         <div class="coverage">
           <div class="coverage-header">
-            <span class="coverage-label">Enrichment coverage</span>
+            <span class="coverage-label">With model details</span>
             <span class="coverage-value">
             @if (corpus(); as c) {
-              {{ c.enriched | number }} of {{ c.positive | number }} positive records ({{ enrichedPercent() }}%)
+              {{ c.enriched | number }} of {{ c.positive | number }} AI/ML methods papers ({{ enrichedPercent() }}%)
             } @else {
               —
             }
@@ -274,9 +261,8 @@
     <div class="band-inner">
       <h2>Corrections</h2>
       <p class="round-intro">
-        Changes made after a round, and why: documents removed from the corpus, and values corrected
-        in place. Each round above records what that round processed; what the corpus holds now is
-        those totals less the removals.
+        Changes made after a round, and why. The rounds above give what each round processed. The
+        corpus now holds those totals minus the records removed here.
       </p>
 
       @for (correction of corrections; track correction.number) {
@@ -287,7 +273,6 @@
               <h3>{{ correction.title }}</h3>
               <span class="round-meta">{{ correction.date | date: 'd MMM y' }}</span>
             </span>
-            <span class="badge-chip tone-neutral">{{ correction.documents | number }} {{ correction.kind }}</span>
           </summary>
 
           <div class="round-body">
@@ -297,7 +282,7 @@
                 <dd>{{ correction.date | date: 'd MMM y' }}</dd>
               </div>
               <div>
-                <dt>Documents {{ correction.kind }}</dt>
+                <dt>Records {{ correction.kind }}</dt>
                 <dd>{{ correction.documents | number }}</dd>
               </div>
               <div>
@@ -316,21 +301,12 @@
   <div class="band-inner">
     <h2>Future rounds</h2>
     <p class="future-intro">
-      Later processing rounds will each get their own dated entry above, recording the same facts:
-      source, search space, volume processed, and result. This page is updated by hand alongside
-      each round; it is not automatically generated.
+      Each new round will be added above. Planned:
     </p>
     <ul class="future-list">
-      <li>
-        Additional Europe PMC pulls, expanding the screened corpus.
-      </li>
-      <li>
-        A second pass over the undeterminable set, potentially using full text where available.
-      </li>
-      <li>
-        Enrichment of the positive records each new pull adds, and of the 151 records whose answer
-        was cut off at the length limit in enrichment round 3.
-      </li>
+      <li>New papers from Europe PMC, about every two months.</li>
+      <li>Model details for the AI/ML methods papers each of those rounds adds.</li>
+      <li>Another look at the undeterminable records, perhaps using the full text.</li>
     </ul>
   </div>
 </div>

@@ -2,8 +2,7 @@
   <div class="band-inner">
     <h1>Bulk download</h1>
     <p class="lead">
-      The whole dataset in one file. For the full corpus this is the best route: it is quicker than
-      paging through the API, and it puts no load on the service.
+      The whole corpus in one file. If you want everything, this is quicker than paging through the API.
     </p>
   </div>
 </div>
@@ -58,7 +57,7 @@
         <div class="spec-row">
           <dt>Records</dt>
           <dd>
-            Every screened publication, not only the AI/ML methods papers.
+            Every screened paper, including those that are not AI/ML methods papers.
             @if (corpus(); as c) {
               The corpus holds {{ c.total | number }} today, {{ c.positive | number }} of them
               classified AI/ML methods papers.
@@ -72,8 +71,7 @@
           <dd>
             Version {{ schemaVersion() }}. Every record conforms to the
             <a [href]="schemaFile()" target="_blank" rel="noopener">published schema</a>, which
-            defines every field. Each release is immutable, so a link
-            to it keeps meaning the same thing.
+            defines every field. A published schema release never changes.
             <span class="schema-links">
               <a [href]="schemaExample()" target="_blank" rel="noopener">
                 Example record
@@ -93,17 +91,16 @@
         <div class="spec-row">
           <dt>Licence</dt>
           <dd>
-            CC BY 4.0 on Observatory's own classification and enrichment layer. The bibliographic
+            CC BY 4.0 for the Observatory's classifications and model details. The bibliographic
             metadata and abstracts come largely from Europe PMC and keep their own terms, and each
             paper's licence governs that paper. See
-            <a routerLink="/about/licensing">Licensing &amp; citation</a>.
+            <a routerLink="/about/licensing">Licensing and citation</a>.
           </dd>
         </div>
         <div class="spec-row">
           <dt>Update cadence</dt>
           <dd>
-            Every two months, as new triaged content is added. Each release is versioned, so an
-            analysis can pin the exact snapshot it used.
+            About every two months, when new papers are added. Each release keeps its own version and DOI.
           </dd>
         </div>
       </dl>
@@ -116,19 +113,14 @@
     <h2>Citing the corpus</h2>
     <p class="citation-intro">
       Please cite the DOME Observatory preprint, which describes the corpus and the methodology
-      behind it, and cite Europe PMC alongside it (see
-      <a routerLink="/about/licensing">Licensing &amp; citation</a>). The preprint will be posted on
-      arXiv but is still in preparation, so check back here for the full citation before submitting
-      your work. The corpus grows with each update, so also note which release you used, to keep
-      the analysis reproducible.
+      behind it, and cite Europe PMC alongside it (see <a routerLink="/about/licensing">Licensing and citation</a>). The preprint is in preparation and will be posted on arXiv; the full citation will appear here. Also note which release you used, since the corpus grows with each update.
     </p>
 
     <div class="citation-block">
       <div class="citation-heading">
-        <span class="badge-chip tone-positive">Preferred citation</span>
-        <span class="citation-title">The arXiv preprint</span>
+        <span class="citation-title">Preferred citation: the arXiv preprint</span>
       </div>
-      <pre class="code-block">In preparation. The full citation will appear here once the preprint is posted on arXiv. Please check back before submitting.</pre>
+      <pre class="code-block">In preparation.</pre>
     </div>
   </div>
 </div>

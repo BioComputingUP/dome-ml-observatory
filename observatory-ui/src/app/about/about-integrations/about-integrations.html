@@ -1,30 +1,17 @@
 <div class="band">
   <div class="band-inner">
-    <h1>Integrations &amp; standards</h1>
+    <h1>Integrations and standards</h1>
     <p class="lead">
-      DOME Observatory links each paper to the resources that hold its full text, code, data and
-      structured annotations. Below is what is live today and what is planned, each marked by
-      direction and protocol.
+      The services each record links to, and the standards the Observatory uses so other systems
+      can read its data.
     </p>
-
-    <div class="legend info-panel">
-      <span class="legend-title">Direction</span>
-      <span class="legend-item">
-        <span class="tag dir-tag"> Links out</span>
-        <span class="legend-text">A one-way link from a record to another resource.</span>
-      </span>
-      <span class="legend-item">
-        <span class="tag dir-tag"><span aria-hidden="true">⇄</span> Bidirectional</span>
-        <span class="legend-text">Data flows both ways once built.</span>
-      </span>
-    </div>
   </div>
 </div>
 
 <div class="band band-tint">
   <div class="band-inner">
     <div class="card-header">
-      <h2>Live integrations</h2>
+      <h2>Available now</h2>
     </div>
     <div class="cards">
       @for (i of live(); track i.name) {
@@ -35,26 +22,17 @@
             } @else {
               <span class="integration-lettermark" aria-hidden="true">{{ initials(i.name) }}</span>
             }
-            <div class="integration-title">
-              <h3>{{ i.name }}</h3>
-              <span class="badge-chip tone-positive">Live</span>
-            </div>
+            <h3>{{ i.name }}</h3>
           </header>
           <dl>
             <dt>What it is</dt>
             <dd>{{ i.what }}</dd>
-            <dt>How Observatory integrates</dt>
+            <dt>How the Observatory uses it</dt>
             <dd>{{ i.how }}</dd>
-            <dt>Benefit</dt>
+            <dt>What it gives you</dt>
             <dd>{{ i.benefit }}</dd>
           </dl>
-          <footer class="tags">
-            <span class="tag dir-tag" [attr.title]="i.direction === 'both' ? 'Bidirectional' : 'Links out'">
-              <span aria-hidden="true">{{ i.direction === 'both' ? '⇄' : '→' }}</span>
-              {{ i.direction === 'both' ? 'Bidirectional' : 'Links out' }}
-            </span>
-            <span class="tag protocol-tag">{{ i.protocol }}</span>
-          </footer>
+          <p class="protocol">{{ i.protocol }}</p>
         </article>
       }
     </div>
@@ -64,11 +42,8 @@
 <div class="band">
   <div class="band-inner">
     <div class="card-header">
-      <h2>Planned integrations</h2>
+      <h2>Planned</h2>
     </div>
-    <p class="section-note">
-      Reserved in the schema or on the roadmap, and not live yet.
-    </p>
     <div class="cards">
       @for (i of planned(); track i.name) {
         <article class="integration-card info-panel status-planned">
@@ -78,26 +53,17 @@
             } @else {
               <span class="integration-lettermark" aria-hidden="true">{{ initials(i.name) }}</span>
             }
-            <div class="integration-title">
-              <h3>{{ i.name }}</h3>
-              <span class="badge-chip tone-undeterminable">Planned</span>
-            </div>
+            <h3>{{ i.name }}</h3>
           </header>
           <dl>
             <dt>What it is</dt>
             <dd>{{ i.what }}</dd>
-            <dt>How Observatory would integrate</dt>
+            <dt>How the Observatory would use it</dt>
             <dd>{{ i.how }}</dd>
-            <dt>Benefit</dt>
+            <dt>What it gives you</dt>
             <dd>{{ i.benefit }}</dd>
           </dl>
-          <footer class="tags">
-            <span class="tag dir-tag" [attr.title]="i.direction === 'both' ? 'Bidirectional' : 'Links out'">
-              <span aria-hidden="true">{{ i.direction === 'both' ? '⇄' : '→' }}</span>
-              {{ i.direction === 'both' ? 'Bidirectional' : 'Links out' }}
-            </span>
-            <span class="tag protocol-tag">{{ i.protocol }}</span>
-          </footer>
+          <p class="protocol">{{ i.protocol }}</p>
         </article>
       }
     </div>

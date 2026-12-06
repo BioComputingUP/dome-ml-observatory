@@ -9,21 +9,22 @@
       </p>
 
       <p>
-        Records are drawn from
-        <a href="https://europepmc.org/" target="_blank" rel="noopener">Europe PMC</a>, classified
-        by LLM screening against
-        <a [href]="criteriaUrl" target="_blank" rel="noopener">published criteria</a>, and tagged
-        with controlled vocabularies. The classification method itself was validated against a
-        hand-annotated expert benchmark before being run across the corpus.
+        The papers come from
+        <a href="https://europepmc.org/" target="_blank" rel="noopener">Europe PMC</a>. A language
+        model reads each one and decides, against
+        <a [href]="criteriaUrl" target="_blank" rel="noopener">published criteria</a>, whether it
+        is an AI/ML methods paper. For those that are, it then records the domain and the kind of
+        model, using controlled vocabularies. The method was checked against papers annotated by
+        hand before it was run on the whole corpus.
       </p>
 
       <p>
-        DOME Observatory is part of the
-        <a href="https://dome-ml.org/" target="_blank" rel="noopener">DOME-ML</a> family, alongside
-        the <a href="https://registry.dome-ml.org/" target="_blank" rel="noopener">DOME Registry</a>,
-        and is developed by the
-        <a href="https://biocomputingup.it/" target="_blank" rel="noopener">BioComputing UP lab</a>
-        at the University of Padua.
+        DOME Observatory is part of
+        <a href="https://dome-ml.org/" target="_blank" rel="noopener">DOME-ML</a>, with the
+        <a href="https://registry.dome-ml.org/" target="_blank" rel="noopener">DOME Registry</a>.
+        It is developed by
+        <a href="https://biocomputingup.it/" target="_blank" rel="noopener">BioComputing UP</a>,
+        University of Padua.
       </p>
     </div>
 
@@ -39,14 +40,15 @@
       >
         <title id="pipeline-title">How DOME Observatory builds its corpus</title>
         <desc id="pipeline-desc">
-          A five-stage pipeline: the classification method is first validated against a
-          hand-annotated expert benchmark, then publications sourced from Europe PMC are screened by
-          an LLM, enriched with controlled-vocabulary tags, and published as a searchable corpus
+          Five steps. Papers come from Europe PMC. The classification method was first checked
+          against papers annotated by hand. A language model then classifies each paper and adds
+          model details from controlled vocabularies, and the result is published as a searchable
+          corpus
           @if (corpus(); as c) {
-            of {{ c.total | number }} screened publications, of which
-            {{ c.positive | number }} are classified as AI/ML methods papers.
+            of {{ c.total | number }} screened papers, of which
+            {{ c.positive | number }} are AI/ML methods papers.
           } @else {
-            of screened publications and the AI/ML methods papers among them.
+            of screened papers and the AI/ML methods papers among them.
           }
         </desc>
 
@@ -57,7 +59,7 @@
           <circle class="node" cx="42" cy="46" r="13" />
           <circle class="node-core" cx="42" cy="46" r="4" />
           <text class="stage-label" x="70" y="42">Europe PMC</text>
-          <text class="stage-sub" x="70" y="58">Source metadata</text>
+          <text class="stage-sub" x="70" y="58">Paper metadata</text>
         </g>
 
         <!-- Validation sits here, ahead of screening, because that is when it happened: the
@@ -66,29 +68,29 @@
         <g class="stage">
           <circle class="node" cx="42" cy="123" r="13" />
           <circle class="node-core" cx="42" cy="123" r="4" />
-          <text class="stage-label" x="70" y="119">Method validation</text>
-          <text class="stage-sub" x="70" y="135">6,179-paper expert benchmark</text>
+          <text class="stage-label" x="70" y="119">Validation</text>
+          <text class="stage-sub" x="70" y="135">6,179 papers annotated by hand</text>
         </g>
 
         <g class="stage">
           <circle class="node" cx="42" cy="200" r="13" />
           <circle class="node-core" cx="42" cy="200" r="4" />
-          <text class="stage-label" x="70" y="196">LLM screening</text>
-          <text class="stage-sub" x="70" y="212">Positive · negative · undeterminable</text>
+          <text class="stage-label" x="70" y="196">Classification</text>
+          <text class="stage-sub" x="70" y="212">AI/ML methods paper or not</text>
         </g>
 
         <g class="stage">
           <circle class="node" cx="42" cy="277" r="13" />
           <circle class="node-core" cx="42" cy="277" r="4" />
-          <text class="stage-label" x="70" y="273">Enrichment</text>
-          <text class="stage-sub" x="70" y="289">EDAM domain · paradigm · model</text>
+          <text class="stage-label" x="70" y="273">Model details</text>
+          <text class="stage-sub" x="70" y="289">Domain, paradigm and model</text>
         </g>
 
         <!-- Terminal node: the only filled one, and the only place live counts appear. -->
         <g class="stage stage-terminal">
           <circle class="node node-filled" cx="42" cy="354" r="13" />
           <path class="node-glyph" d="M37 354 h10 M42 349 v10" />
-          <text class="stage-label" x="70" y="344">Searchable corpus</text>
+          <text class="stage-label" x="70" y="344">Search</text>
           <text class="stage-count" x="70" y="362">{{ (corpus()?.total | number) ?? '—' }} screened</text>
           <text class="stage-count" x="70" y="378">{{ (corpus()?.positive | number) ?? '—' }} AI/ML methods papers</text>
         </g>
@@ -104,47 +106,37 @@
     </div>
     <ol class="method-steps">
       <li>
-        <div class="step-head">
-          <span class="step-num" aria-hidden="true">1</span>
-          <h3>Method validation</h3>
-        </div>
+        <h3>Validation</h3>
         <p>
-          The classification method was benchmarked against
-          <strong>6,179 publications hand-annotated by an expert curator</strong>. Every
-          expert–LLM disagreement was adjudicated, and reconciled agreement exceeded
-          <strong>90%</strong> before the bulk run was authorised. What was validated is the
-          method, <em>not</em> each record.
+          Before the method was run on the whole corpus, it was tested on 6,179 papers that an
+          expert had annotated by hand. Each case where the expert and the model disagreed was
+          reviewed, and agreement after review was above 90%. This checks the method as a whole.
+          Individual records have not been checked by hand.
         </p>
       </li>
       <li>
-        <div class="step-head">
-          <span class="step-num" aria-hidden="true">2</span>
-          <h3>Screening</h3>
-        </div>
+        <h3>Classification</h3>
         <p>
-          Every publication is classified by an LLM as <em>positive</em>, <em>negative</em> or
-          <em>undeterminable</em>, with a written rationale kept beside the verdict, against the
-          <a [href]="criteriaUrl" target="_blank" rel="noopener">curation criteria</a> through
-          <a [href]="promptUrl" target="_blank" rel="noopener">the classification prompt</a>. Each
-          record page carries the model, prompt version and rationale behind its own decision,
-          linked to the exact criteria it was judged by; the
-          <a routerLink="/about/processing">processing history</a> shows when each batch ran.
+          A language model reads each paper's title and abstract and classifies it as an AI/ML
+          methods paper (<em>positive</em>), not one (<em>negative</em>), or
+          <em>undeterminable</em>. It follows the
+          <a [href]="criteriaUrl" target="_blank" rel="noopener">published criteria</a> through a
+          fixed <a [href]="promptUrl" target="_blank" rel="noopener">prompt</a>, and writes down its
+          reason. Each record page shows that reason and the model that gave it. The
+          <a routerLink="/about/processing">processing history</a> lists when each batch ran.
         </p>
       </li>
       <li>
-        <div class="step-head">
-          <span class="step-num" aria-hidden="true">3</span>
-          <h3>Enrichment</h3>
-        </div>
+        <h3>Model details</h3>
         <p>
-          A separate pass tags positively-classified records with EDAM domain, learning paradigm,
-          model family, model use and model type, drawn from published controlled vocabularies,
-          reading each record's title and abstract.
+          For each AI/ML methods paper, a second step reads the title and abstract again and records
+          the domain (from EDAM), learning paradigm, model family, model use and model type, each
+          from a published vocabulary.
           @if (corpus(); as c) {
-            {{ c.enriched | number }} of the {{ c.positive | number }} positive records are enriched.
+            {{ c.enriched | number }} of the {{ c.positive | number }} AI/ML methods papers have
+            model details.
           }
-          The <a routerLink="/about/processing">processing history</a> lists each enrichment round,
-          and the <a routerLink="/models">Models page</a> shows what it has found.
+          The <a routerLink="/models">Models page</a> summarises them.
         </p>
       </li>
     </ol>
@@ -157,19 +149,22 @@
       <h2>Limitations</h2>
     </div>
     <ul class="limitations">
-      <li><strong>Machine-generated throughout:</strong> every classification and enrichment in the
-        corpus comes from a language model. The method was validated against a hand-annotated
-        expert benchmark before it was run on the whole corpus (see <em>Method validation</em>
-        above), so figures across the corpus are reliable. No individual record has been checked
-        by a curator, though, so treat a single record's tags as a starting point.</li>
-      <li><strong>Enrichment reads the abstract, not the full text:</strong> a record's tags say
-        what its title and abstract report. A positive record with no abstract is not enriched, and
-        one added since the last enrichment round waits for the next.</li>
-      <li><strong>Cross-links are partly filled:</strong> data links from Europe PMC and EBI Search,
-        and DOME Registry entries, are on the records. The Hugging Face, Kaggle and Zenodo fields
-        are reserved in <a [href]="schemaUrl()" target="_blank" rel="noopener">the schema</a> but
-        still empty. <a routerLink="/about/integrations">Integrations</a> lists what is live and
-        what is planned.</li>
+      <li>
+        Every classification and model detail comes from a language model. Totals across the
+        corpus are reliable, because the method was validated. A single record may be wrong, so
+        treat its details as a starting point.
+      </li>
+      <li>
+        Model details come from the title and abstract only. A paper with no abstract has none,
+        and a paper added since the last round gets them in the next one.
+      </li>
+      <li>
+        Links to data in Europe PMC and EBI Search, and to DOME Registry entries, are on the
+        records. Links to Hugging Face, Kaggle and Zenodo have a place in
+        <a [href]="schemaUrl()" target="_blank" rel="noopener">the schema</a> but are not filled
+        yet. <a routerLink="/about/integrations">Integrations</a> lists what is available and what
+        is planned.
+      </li>
     </ul>
   </div>
 </div>
@@ -218,8 +213,8 @@
     </ul>
 
     <p class="pub-note">
-      The corpus itself is derived from Europe PMC, which has its own citation.
-      <a routerLink="/about/licensing">Licensing &amp; citation</a> gives the full attribution.
+      The paper metadata comes from Europe PMC, which should be cited too. See
+      <a routerLink="/about/licensing">Licensing and citation</a>.
     </p>
   </div>
 </div>
@@ -230,8 +225,8 @@
       <h2>Get involved</h2>
     </div>
     <p>
-      <a href="https://github.com/BioComputingUP/dome-ml-observatory" target="_blank" rel="noopener">Contribute on GitHub</a>.
-      Who's behind this and how to cite the data are in the menu on the left.
+      The code is open. Report a problem or suggest a change on
+      <a href="https://github.com/BioComputingUP/dome-ml-observatory" target="_blank" rel="noopener">GitHub</a>.
     </p>
   </div>
 </div>

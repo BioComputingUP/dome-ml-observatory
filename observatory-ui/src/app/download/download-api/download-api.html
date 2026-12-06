@@ -2,11 +2,10 @@
   <div class="band-inner">
     <h1>API</h1>
     <p class="lead">
-      A read-only REST API over the same corpus <a routerLink="/search">Search</a> uses. Good for
-      targeted queries, and for taking the corpus out whole: <code>/api/export</code> pages on a
-      cursor with no result window, so any part of the data, up to all of it, can be pulled
-      through the API. For a single citable file, <a routerLink="/download/bulk">bulk download</a>
-      is still the better route.
+      A read-only REST API over the same data as <a routerLink="/search">Search</a>. Use it for
+      searches and lookups from your own code, or use <code>/api/export</code> to take out any
+      filtered slice, up to the whole corpus. For one citable file, use
+      <a routerLink="/download/bulk">bulk download</a>.
     </p>
 
     <div class="explorer-cta-row">
@@ -14,13 +13,12 @@
         Open the interactive API explorer
       </a>
       <a [href]="openApiSpecUrl" target="_blank" rel="noopener" class="cta-pill cta-pill-primary">
-        Raw OpenAPI spec
+        OpenAPI specification
       </a>
     </div>
     <p class="spec-note">
-      The API is documented as an OpenAPI 3.0 contract. The explorer is a Swagger UI rendering of
-      that same document; the raw spec is the machine-readable source, suitable for generating a
-      client.
+      The explorer lets you try each endpoint in the browser. The specification (OpenAPI 3.0) can
+      be used to generate a client.
     </p>
   </div>
 </div>
@@ -75,11 +73,39 @@
   </div>
 </div>
 
+<div class="band" id="mcp">
+  <div class="band-inner">
+    <h2>AI assistants (MCP)</h2>
+    <p>
+      AI assistants and agents that support the Model Context Protocol can search the corpus
+      directly. Add this address to your assistant as a remote MCP server. No key is needed.
+    </p>
+    <div class="code-block-row">
+      <pre class="code-block">https://observatory.dome-ml.org/api/mcp</pre>
+    </div>
+    <p>
+      It uses the Streamable HTTP transport without sessions, and every tool is read-only. The
+      tools are:
+    </p>
+    <table class="params">
+      <tbody>
+        <tr><td><code>search_papers</code></td><td>Search with the same filters as the Search page, up to 25 papers at a time.</td></tr>
+        <tr><td><code>get_paper</code></td><td>Everything held about one paper, by the record ID a search returns.</td></tr>
+        <tr><td><code>corpus_stats</code></td><td>Corpus totals and the number of papers for each filter value.</td></tr>
+        <tr><td><code>facet_values</code></td><td>Journal names, MeSH headings and other filter values that match a word.</td></tr>
+        <tr><td><code>list_journals</code></td><td>Journals ranked by AI/ML methods papers or by their share of all papers.</td></tr>
+        <tr><td><code>journal_detail</code></td><td>One journal: its AI/ML methods papers by year, its rank, and the models its papers report.</td></tr>
+        <tr><td><code>data_resource</code></td><td>One data resource, such as PDB or GEO: how many papers link to it, by year, and the models they use.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
 <div class="band band-tint">
   <div class="band-inner">
-    <h2>Fair use &amp; limits</h2>
+    <h2>Limits</h2>
     <p class="limits-intro">
-      These limits are enforced server-side and apply to every client.
+      The same limits apply to every client.
     </p>
     <div class="limits-grid">
       @for (limit of limits(); track limit.title) {
@@ -94,11 +120,11 @@
     <div class="recommendations info-panel">
       <h3>Recommendations</h3>
       <ul>
-        <li>Pulling the whole corpus, or any large slice of it? Use <code>/api/export</code> rather than paging <code>/api/records</code>. It is faster, lighter on the service, and the only route past 10,000 records.</li>
-        <li>Ask for <code>limit=1000</code> per export chunk, or <code>pageSize=100</code> per search page, to cut down round trips.</li>
-        <li>Keep the <code>X-Next-Cursor</code> value between export calls and stop when it stops coming back. Do not guess at the number of chunks.</li>
-        <li>On a <code>429</code> or <code>503</code>, back off exponentially rather than retrying immediately.</li>
-        <li>Cache <code>/api/stats</code> client-side: it only changes when the server-side cache refreshes, at most once a day.</li>
+        <li>For the whole corpus or a large part of it, use <code>/api/export</code> instead of paging through <code>/api/records</code>. It is faster, and it is the only way past 10,000 records.</li>
+        <li>Ask for <code>limit=1000</code> per export chunk, or <code>pageSize=100</code> per search page, to make fewer requests.</li>
+        <li>Pass each <code>X-Next-Cursor</code> value to the next export call, and stop when the header no longer comes back.</li>
+        <li>After a <code>429</code> or <code>503</code>, wait before retrying, and wait longer each time.</li>
+        <li>Keep your own copy of <code>/api/stats</code>. It changes at most once a day.</li>
       </ul>
     </div>
   </div>
