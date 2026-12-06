@@ -340,95 +340,49 @@ app-side-nav {
   margin-inline: auto;
 }
 
-// ============ Shared card / icon-badge / status-pill / search-field primitives ============
-// Used by About and Download so their pages pick up the home page's card language (rounded
-// icon badges, restrained accent, hover lift instead of underlines) from one place, rather
-// than each page hand-rolling its own near-identical .page/.section CSS the way both already
-// did before this. Deliberately kept separate from home.scss's own .route-card (which looks the
-// same) rather than merging the two -- home just shipped and shouldn't have to take on risk
-// from a shared-class refactor to get pages that come after it caught up.
+// ============ Shared card, search field and status pill primitives ============
+// A .card is a plain bordered box. Only a card that is itself a link reacts to the pointer, and it
+// says so the ordinary way: its title is styled as a link (underlined), and the border takes the
+// accent colour on hover and focus. No lift, no arrow, no icon tile -- the title is enough.
 .card {
   display: block;
   background-color: var(--surface-card);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
   padding: var(--space-5);
-  text-decoration: none;
-  transition: all 0.2s ease;
+}
 
-  &:hover {
+a.card {
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+
+  h2,
+  h3 {
+    color: var(--observatory-primary);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: inherit;
     border-color: var(--observatory-accent);
-    box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
+
+    h2,
+    h3 {
+      color: var(--observatory-accent-dark);
+    }
   }
 }
 
-// A card that is itself a link opts out of the global `a:hover { color: accent }` above. That
-// rule repaints every descendant without an explicit colour of its own, so hovering a whole-card
-// link turned its body copy orange and made it hard to read. The border, the lift, the icon-badge
-// flip and the CTA arrow already signal the affordance clearly enough on their own.
-a.card,
-a.card:hover {
-  color: inherit;
-}
-
 .card-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
   margin-bottom: var(--space-3);
 
   h2,
   h3 {
     margin: 0;
-  }
-}
-
-.icon-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
-  background-color: var(--status-neutral-bg);
-  color: var(--observatory-primary);
-  font-size: 1.3rem;
-
-  .card:hover & {
-    background-color: var(--observatory-accent);
-    color: #ffffff;
-  }
-}
-
-// Static badges (About/Download section headers, and the icon on a non-clickable .info-panel)
-// never sit inside a .card, so they could never reach the accent state above and every one read
-// as the same grey-tile/blue-glyph. Tinting them orange gives each section a scannable anchor and
-// matches the accent language the rest of the site already uses for emphasis. Scoped to bands so
-// the badge inside a real hoverable .card keeps its grey-to-orange flip.
-.band .card-header .icon-badge,
-.band .info-panel > .icon-badge {
-  background-color: rgba(246, 103, 41, 0.12);
-  color: var(--observatory-accent-dark);
-}
-
-.card-cta {
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--observatory-accent);
-
-  i {
-    margin-left: var(--space-1);
-    font-size: 0.75em;
-    transition: transform 0.2s ease;
-  }
-
-  .card:hover & i {
-    transform: translateX(3px);
   }
 }
 
@@ -544,7 +498,6 @@ a.card:hover {
   background-color: var(--surface-card);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
   padding: var(--space-5);
 }
 
@@ -601,30 +554,17 @@ a.card:hover {
 .stat-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-3) var(--space-6);
   margin-top: var(--space-5);
 }
 
 .stat-pill {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  padding: var(--space-3) var(--space-4);
-
-  > i {
-    flex-shrink: 0;
-    font-size: 1.4rem;
-    color: var(--observatory-accent);
-  }
+  min-width: 9rem;
 }
 
 .stat-pill-value {
   display: block;
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-xl);
   font-weight: 700;
   color: var(--observatory-primary);
   line-height: 1.2;
@@ -632,11 +572,8 @@ a.card:hover {
 
 .stat-pill-label {
   display: block;
-  font-size: var(--font-size-xs);
-  font-weight: 600;
+  font-size: var(--font-size-sm);
   color: var(--status-neutral);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 // ============ Person card (Team, Governance) ============

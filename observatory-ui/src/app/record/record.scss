@@ -10,12 +10,16 @@
 
 // ---------- Header band ----------------------------------------------------------------------
 .record-header {
-  .back-pill {
-    margin-bottom: var(--space-5);
+  // A plain text link on the dark band, like a breadcrumb.
+  .back-link {
+    display: inline-block;
+    margin-bottom: var(--space-4);
+    color: #ffffff;
+    font-size: var(--font-size-sm);
 
-    // .cta-pill's own colour rules assume a light ground; on the dark band the accent fill still
-    // reads, but the focus ring needs the lighter offset to be visible at all.
+    &:hover,
     &:focus-visible {
+      color: var(--observatory-accent);
       outline-color: #ffffff;
     }
   }
@@ -176,8 +180,6 @@
 .access-label {
   font-size: var(--font-size-xs);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--status-neutral);
 }
 
@@ -257,11 +259,6 @@
 .asset-see-all {
   font-size: var(--font-size-sm);
   font-weight: 600;
-  text-decoration: none;
-
-  &::after {
-    content: ' →';
-  }
 
   &:hover,
   &:focus-visible {
@@ -333,19 +330,12 @@
 .source-id-label {
   font-size: var(--font-size-xs);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--observatory-accent-dark);
 }
 
 .source-open {
   font-size: var(--font-size-sm);
   font-weight: 600;
-  text-decoration: none;
-
-  &::after {
-    content: ' →';
-  }
 
   &:hover,
   &:focus-visible {
@@ -380,8 +370,6 @@
   > h3 {
     font-size: var(--font-size-xs);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--observatory-accent-dark);
     margin-bottom: var(--space-3);
   }
@@ -516,8 +504,6 @@
   h4 {
     font-size: var(--font-size-xs);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--status-neutral);
     margin-bottom: var(--space-2);
   }

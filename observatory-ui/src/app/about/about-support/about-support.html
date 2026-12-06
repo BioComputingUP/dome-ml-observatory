@@ -11,7 +11,6 @@
 <div class="band band-tint">
   <div class="band-inner">
     <div class="card-header">
-      <span class="icon-badge"><i class="icon icon-common icon-support" aria-hidden="true"></i></span>
       <h2>Ways to get help</h2>
     </div>
 
@@ -23,7 +22,6 @@
     <div class="support-cards">
       <article class="support-card info-panel status-live">
         <header class="card-header">
-          <span class="icon-badge"><i class="icon icon-common icon-envelope" aria-hidden="true"></i></span>
           <div class="support-title">
             <h3>Email us</h3>
             <span class="badge-chip tone-positive">Available now</span>
@@ -34,14 +32,12 @@
           public, or a request to have a record removed.
         </p>
         <a href="mailto:contact@dome-ml.org" class="cta-pill cta-pill-accent">
-          <i class="icon icon-common icon-envelope" aria-hidden="true"></i>
           contact&#64;dome-ml.org
         </a>
       </article>
 
       <article class="support-card info-panel status-live">
         <header class="card-header">
-          <span class="icon-badge"><i class="icon icon-common icon-question-circle" aria-hidden="true"></i></span>
           <div class="support-title">
             <h3>Read the FAQ</h3>
             <span class="badge-chip tone-positive">Available now</span>
@@ -57,14 +53,12 @@
           class="cta-pill cta-pill-primary"
           (click)="jumpToFaq()"
         >
-          <i class="icon icon-common icon-arrow-down" aria-hidden="true"></i>
           Jump to the FAQ
         </a>
       </article>
 
       <article class="support-card info-panel status-live">
         <header class="card-header">
-          <span class="icon-badge"><i class="icon icon-common icon-github" aria-hidden="true"></i></span>
           <div class="support-title">
             <h3>Open an issue</h3>
             <span class="badge-chip tone-positive">Available now</span>
@@ -74,25 +68,21 @@
         <ul class="issue-links">
           <li>
             <a [href]="recordIssueUrl" target="_blank" rel="noopener">
-              <i class="icon icon-common icon-edit" aria-hidden="true"></i>
               <span>A record is wrong or missing</span>
             </a>
           </li>
           <li>
             <a [href]="searchIssueUrl" target="_blank" rel="noopener">
-              <i class="icon icon-common icon-search" aria-hidden="true"></i>
               <span>Search isn't finding what I expect</span>
             </a>
           </li>
           <li>
             <a [href]="bugIssueUrl" target="_blank" rel="noopener">
-              <i class="icon icon-common icon-bug" aria-hidden="true"></i>
               <span>Something on the site is broken</span>
             </a>
           </li>
           <li>
             <a [href]="questionIssueUrl" target="_blank" rel="noopener">
-              <i class="icon icon-common icon-comments" aria-hidden="true"></i>
               <span>A question or suggestion</span>
             </a>
           </li>
@@ -101,7 +91,6 @@
 
       <article class="support-card info-panel status-live">
         <header class="card-header">
-          <span class="icon-badge"><i class="icon icon-common icon-users" aria-hidden="true"></i></span>
           <div class="support-title">
             <h3>Google Group</h3>
             <span class="badge-chip tone-positive">Available now</span>
@@ -117,7 +106,6 @@
           rel="noopener"
           class="cta-pill cta-pill-primary"
         >
-          <i class="icon icon-common icon-users" aria-hidden="true"></i>
           Join dome-support
           <span class="visually-hidden">(opens in a new tab)</span>
         </a>
@@ -135,21 +123,20 @@
 <div class="band" id="faq">
   <div class="band-inner">
     <div class="card-header">
-      <span class="icon-badge"><i class="icon icon-common icon-question" aria-hidden="true"></i></span>
       <h2>Frequently asked questions</h2>
     </div>
 
     <dl class="faq-meta">
       <div>
-        <dt><i class="icon icon-common icon-calendar" aria-hidden="true"></i>Last updated</dt>
+        <dt>Last updated</dt>
         <dd>{{ lastUpdated }}</dd>
       </div>
       <div>
-        <dt><i class="icon icon-common icon-user" aria-hidden="true"></i>Maintained by</dt>
+        <dt>Maintained by</dt>
         <dd>{{ maintainer }}</dd>
       </div>
       <div>
-        <dt><i class="icon icon-common icon-code-branch" aria-hidden="true"></i>Applies to schema</dt>
+        <dt>Applies to schema</dt>
         <dd>
           <a [href]="schemaUrl()" target="_blank" rel="noopener">v{{ schemaVersion() }}</a>
         </dd>
@@ -327,37 +314,36 @@
 <div class="band band-tint">
   <div class="band-inner">
     <div class="card-header">
-      <span class="icon-badge"><i class="icon icon-common icon-sitemap" aria-hidden="true"></i></span>
       <h2>Where to go next</h2>
     </div>
     <ul class="next-links">
       <li>
         <a routerLink="/download/api">
-          <i class="icon icon-common icon-cogs" aria-hidden="true"></i><span>API reference</span>
+          <span>API reference</span>
         </a>
         <span class="next-note">Endpoints, parameters and rate limits.</span>
       </li>
       <li>
         <a href="/api/docs" target="_blank" rel="noopener">
-          <i class="icon icon-common icon-book" aria-hidden="true"></i><span>Live API docs</span>
+          <span>Live API docs</span>
         </a>
         <span class="next-note">The Swagger interface, to try a request in the browser.</span>
       </li>
       <li>
         <a [href]="schemaUrl()" target="_blank" rel="noopener">
-          <i class="icon icon-common icon-code-branch" aria-hidden="true"></i><span>The record schema</span>
+          <span>The record schema</span>
         </a>
         <span class="next-note">Every field defined, with a real example record and the controlled vocabularies.</span>
       </li>
       <li>
         <a routerLink="/about/processing">
-          <i class="icon icon-common icon-calendar" aria-hidden="true"></i><span>Processing history</span>
+          <span>Processing history</span>
         </a>
         <span class="next-note">What has been run over the corpus, and when.</span>
       </li>
       <li>
         <a routerLink="/about/licensing">
-          <i class="icon icon-common icon-copy" aria-hidden="true"></i><span>Licensing &amp; citation</span>
+          <span>Licensing &amp; citation</span>
         </a>
         <span class="next-note">What you may reuse, and how to cite it.</span>
       </li>

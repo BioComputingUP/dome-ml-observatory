@@ -7,7 +7,7 @@
         <h1>Temporarily unavailable</h1>
         <p>The database couldn't be reached just now. The record may well exist; please try again shortly.</p>
         <a routerLink="/search" [queryParams]="backToSearch()" class="cta-pill cta-pill-accent">
-          <i class="icon icon-common icon-search" aria-hidden="true"></i> Back to search
+          Back to search
         </a>
       </div>
     </div></div>
@@ -17,7 +17,7 @@
         <h1>Record not found</h1>
         <p>No record matches that identifier. It may have been removed, or the link may be wrong.</p>
         <a routerLink="/search" [queryParams]="backToSearch()" class="cta-pill cta-pill-accent">
-          <i class="icon icon-common icon-search" aria-hidden="true"></i> Back to search
+          Back to search
         </a>
       </div>
     </div></div>
@@ -26,8 +26,8 @@
       <!-- ===== Header: identity, on the same dark band the search page uses ===== -->
       <div class="band band-brand record-header">
         <div class="band-inner">
-          <a routerLink="/search" [queryParams]="backToSearch()" class="cta-pill cta-pill-accent back-pill">
-            <span aria-hidden="true">←</span> Back to search
+          <a routerLink="/search" [queryParams]="backToSearch()" class="back-link">
+            Back to search
           </a>
 
           <h1 [innerHTML]="titleHtml()"></h1>
@@ -37,25 +37,25 @@
           <dl class="record-facts">
             @if (authors()) {
               <div class="record-fact">
-                <dt><i class="icon icon-common icon-users" aria-hidden="true"></i> Authors</dt>
+                <dt>Authors</dt>
                 <dd>{{ authors() }}</dd>
               </div>
             }
             @if (venue(); as v) {
               <div class="record-fact">
-                <dt><i class="icon icon-common" [class]="v.icon" aria-hidden="true"></i> {{ v.label }}</dt>
+                <dt>{{ v.label }}</dt>
                 <dd>{{ v.value }}</dd>
               </div>
             }
             @if (year()) {
               <div class="record-fact">
-                <dt><i class="icon icon-common icon-calendar" aria-hidden="true"></i> Year</dt>
+                <dt>Year</dt>
                 <dd>{{ year() }}</dd>
               </div>
             }
             @if (citationCount() !== null) {
               <div class="record-fact">
-                <dt><i class="icon icon-common icon-quote-right" aria-hidden="true"></i> Citations</dt>
+                <dt>Citations</dt>
                 <dd [title]="citationNote()">
                   {{ citationCount() | number }}
                   <span class="fact-note">
@@ -69,7 +69,7 @@
               </div>
             }
             <div class="record-fact">
-              <dt><i class="icon icon-common icon-id-badge" aria-hidden="true"></i> Observatory PID</dt>
+              <dt>Observatory PID</dt>
               <dd class="pid-value">
                 <code>{{ pid() }}</code>
                 <app-copy-button [value]="pid()" label="Observatory PID" />
@@ -86,7 +86,6 @@
         <div class="band">
           <div class="band-inner">
             <div class="card-header">
-              <span class="icon-badge"><i class="icon icon-common icon-documentation" aria-hidden="true"></i></span>
               <h2>Abstract</h2>
             </div>
             <div class="abstract" [innerHTML]="abstractHtml()"></div>
@@ -98,7 +97,6 @@
       <div class="band band-tint">
         <div class="band-inner">
           <div class="card-header">
-            <span class="icon-badge"><i class="icon icon-common icon-cogs" aria-hidden="true"></i></span>
             <h2>AI/ML Methods Publication Information</h2>
           </div>
           <p class="section-note process-note">
@@ -112,8 +110,7 @@
             <section class="process-card info-panel">
               <div class="process-head">
                 <span class="process-badge" aria-hidden="true">
-                  <i class="icon icon-common icon-filter"></i>
-                </span>
+                  </span>
                 <h3>Screening decision</h3>
                 <span class="badge-chip tone-neutral">Machine-generated</span>
               </div>
@@ -127,7 +124,7 @@
               <dl class="process-facts">
                 @for (fact of screeningFacts(); track fact.label) {
                   <div>
-                    <dt><i class="icon icon-common" [class]="fact.icon" aria-hidden="true"></i> {{ fact.label }}</dt>
+                    <dt>{{ fact.label }}</dt>
                     <dd [class.mono]="fact.mono">
                       @if (fact.value && fact.href) {
                         <a [href]="fact.href" target="_blank" rel="noopener">{{ fact.value }}<span class="visually-hidden"> (opens in a new tab)</span></a>
@@ -144,8 +141,7 @@
             <section class="process-card info-panel" [class.process-pending]="!enriched()">
               <div class="process-head">
                 <span class="process-badge" aria-hidden="true">
-                  <i class="icon icon-common icon-tags"></i>
-                </span>
+                  </span>
                 <h3>AI/ML enrichment</h3>
                 @if (enriched()) {
                   <span class="badge-chip tone-neutral">Machine-generated</span>
@@ -173,7 +169,7 @@
                 <dl class="process-facts">
                   @for (fact of enrichmentFacts(); track fact.label) {
                     <div>
-                      <dt><i class="icon icon-common" [class]="fact.icon" aria-hidden="true"></i> {{ fact.label }}</dt>
+                      <dt>{{ fact.label }}</dt>
                       <dd>
                         @if (fact.value && fact.href) {
                           <a [href]="fact.href" target="_blank" rel="noopener">{{ fact.value }}<span class="visually-hidden"> (opens in a new tab)</span></a>
@@ -192,7 +188,7 @@
                 <dl class="process-facts process-facts-pending">
                   @for (label of enrichmentPlaceholders; track label) {
                     <div>
-                      <dt><i class="icon icon-common icon-tags" aria-hidden="true"></i> {{ label }}</dt>
+                      <dt>{{ label }}</dt>
                       <dd aria-label="Not yet assigned">—</dd>
                     </div>
                   }
@@ -209,7 +205,6 @@
       <div class="band">
         <div class="band-inner">
           <div class="card-header">
-            <span class="icon-badge"><i class="icon icon-common icon-sitemap" aria-hidden="true"></i></span>
             <h2>Cross-linked assets</h2>
           </div>
           <p class="section-note">
@@ -315,7 +310,6 @@
       <div class="band band-tint">
         <div class="band-inner">
           <div class="card-header">
-            <span class="icon-badge"><i class="icon icon-common icon-globe" aria-hidden="true"></i></span>
             <h2>Article sources</h2>
           </div>
           <p class="section-note">
@@ -375,15 +369,14 @@
       <div class="band">
         <div class="band-inner">
           <div class="card-header">
-            <span class="icon-badge"><i class="icon icon-common icon-copyright" aria-hidden="true"></i></span>
             <h2>Cite this record</h2>
           </div>
           <div class="cite-buttons">
             <button type="button" class="cta-pill cta-pill-primary" (click)="showCitation('bibtex')">
-              <i class="icon icon-common icon-file-signature" aria-hidden="true"></i> BibTeX
+              BibTeX
             </button>
             <button type="button" class="cta-pill cta-pill-primary" (click)="showCitation('ris')">
-              <i class="icon icon-common icon-download" aria-hidden="true"></i> RIS
+              RIS
             </button>
           </div>
           @if (citationFormat()) {

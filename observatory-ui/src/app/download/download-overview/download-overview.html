@@ -9,21 +9,18 @@
 
     <div class="stat-pills">
       <div class="stat-pill">
-        <i class="icon icon-common icon-database" aria-hidden="true"></i>
         <div>
           <span class="stat-pill-value">{{ (corpus()?.total | number) ?? '—' }}</span>
           <span class="stat-pill-label">Publications screened</span>
         </div>
       </div>
       <div class="stat-pill">
-        <i class="icon icon-common icon-check-circle" aria-hidden="true"></i>
         <div>
           <span class="stat-pill-value">{{ (corpus()?.positive | number) ?? '—' }}</span>
           <span class="stat-pill-label">AI/ML methods papers</span>
         </div>
       </div>
       <div class="stat-pill">
-        <i class="icon icon-common icon-code-branch" aria-hidden="true"></i>
         <div>
           <span class="stat-pill-value">
             <a [href]="schemaUrl()" target="_blank" rel="noopener">v{{ schemaVersion() }}</a>
@@ -41,29 +38,25 @@
     <div class="route-compare">
       <a routerLink="/download/bulk" class="card route route-bulk">
         <div class="card-header">
-          <span class="icon-badge"><i class="icon icon-common icon-download" aria-hidden="true"></i></span>
           <h3>Bulk download</h3>
         </div>
         <p class="route-for">For: whole-corpus analysis, local indexing, reproducible snapshots.</p>
         <ul class="route-facts">
-          <li><i class="icon icon-common icon-file-signature" aria-hidden="true"></i> One JSONL archive, versioned and DOI-citable</li>
-          <li><i class="icon icon-common icon-signal" aria-hidden="true"></i> One file, one request, no paging</li>
-          <li><i class="icon icon-common icon-bullseye" aria-hidden="true"></i> Best for: bulk analysis, reproducible pipelines</li>
+          <li>One JSONL archive, versioned and DOI-citable</li>
+          <li>One file, one request, no paging</li>
+          <li>Best for: bulk analysis, reproducible pipelines</li>
         </ul>
-        <span class="card-cta">See what a release contains <i class="icon icon-common icon-arrow-right" aria-hidden="true"></i></span>
       </a>
       <a routerLink="/download/api" class="card route route-api">
         <div class="card-header">
-          <span class="icon-badge"><i class="icon icon-common icon-cogs" aria-hidden="true"></i></span>
           <h3>API</h3>
         </div>
         <p class="route-for">For: targeted queries, live lookups in a tool, and scripted retrieval of any slice up to the whole corpus.</p>
         <ul class="route-facts">
-          <li><i class="icon icon-common icon-terminal" aria-hidden="true"></i> Live JSON over HTTPS, current data</li>
-          <li><i class="icon icon-common icon-signal" aria-hidden="true"></i> 1,200 requests/min; <code>/api/export</code> walks any slice, up to the whole corpus</li>
-          <li><i class="icon icon-common icon-bullseye" aria-hidden="true"></i> Best for: lookups, integrations, filtered extracts</li>
+          <li>Live JSON over HTTPS, current data</li>
+          <li>1,200 requests/min; <code>/api/export</code> walks any slice, up to the whole corpus</li>
+          <li>Best for: lookups, integrations, filtered extracts</li>
         </ul>
-        <span class="card-cta">See the API reference <i class="icon icon-common icon-arrow-right" aria-hidden="true"></i></span>
       </a>
     </div>
   </div>

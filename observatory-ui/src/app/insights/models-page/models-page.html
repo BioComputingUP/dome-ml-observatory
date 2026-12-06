@@ -2,21 +2,18 @@
   <div class="band-inner">
     <div class="stat-pills" [attr.aria-busy]="data() ? null : 'true'">
       <div class="stat-pill">
-        <i class="icon icon-common icon-microchip" aria-hidden="true"></i>
         <div>
           <span class="stat-pill-value">{{ (data()?.coverage?.enriched | number) ?? '—' }}</span>
           <span class="stat-pill-label">Papers with model details</span>
         </div>
       </div>
       <div class="stat-pill">
-        <i class="icon icon-common icon-classification" aria-hidden="true"></i>
         <div>
           <span class="stat-pill-value">{{ coveragePct() !== null ? (coveragePct() | number: '1.0-0') + '%' : '—' }}</span>
           <span class="stat-pill-label">Of all AI/ML methods papers</span>
         </div>
       </div>
       <div class="stat-pill">
-        <i class="icon icon-common icon-tags" aria-hidden="true"></i>
         <div>
           <span class="stat-pill-value">{{ (data()?.modelTypes?.distinct | number) ?? '—' }}</span>
           <span class="stat-pill-label">Model types named</span>
@@ -126,7 +123,7 @@
             </p>
             <div class="ins-movers-cols">
               <div>
-                <h3><i class="icon icon-common icon-arrow-up" aria-hidden="true"></i> Gaining ground</h3>
+                <h3>Gaining ground</h3>
                 <ol>
                   @for (x of m.rising; track x.value) {
                     <li>
@@ -138,7 +135,7 @@
                 </ol>
               </div>
               <div>
-                <h3><i class="icon icon-common icon-arrow-down" aria-hidden="true"></i> Losing ground</h3>
+                <h3>Losing ground</h3>
                 <ol>
                   @for (x of m.falling; track x.value) {
                     <li>

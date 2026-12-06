@@ -71,7 +71,7 @@
             </div>
             <div class="journal-actions">
               <a routerLink="/search" [queryParams]="recordsLink()" class="cta-pill cta-pill-accent">
-                Browse its records <span aria-hidden="true">→</span>
+                Browse its records
               </a>
               @if ((result()?.journal?.enriched ?? 0) > 0) {
                 <a routerLink="/models" [queryParams]="{ j: journal }" class="cta-pill cta-pill-primary">
@@ -86,49 +86,42 @@
 
           <div class="stat-pills" [attr.aria-busy]="result() ? null : 'true'">
             <div class="stat-pill">
-              <i class="icon icon-common icon-classification" aria-hidden="true"></i>
               <div>
                 <span class="stat-pill-value">{{ (result()?.journal?.positive | number) ?? '—' }}</span>
                 <span class="stat-pill-label">AI/ML methods papers</span>
               </div>
             </div>
             <div class="stat-pill">
-              <i class="icon icon-common icon-search" aria-hidden="true"></i>
               <div>
                 <span class="stat-pill-value">{{ (result()?.journal?.screened | number) ?? '—' }}</span>
                 <span class="stat-pill-label">Screened from this journal</span>
               </div>
             </div>
             <div class="stat-pill">
-              <i class="icon icon-common icon-filter" aria-hidden="true"></i>
               <div>
                 <span class="stat-pill-value">{{ (result()?.journal?.negative | number) ?? '—' }}</span>
                 <span class="stat-pill-label">Screened out</span>
               </div>
             </div>
             <div class="stat-pill">
-              <i class="icon icon-common icon-pie-chart" aria-hidden="true"></i>
               <div>
                 <span class="stat-pill-value">{{ (detailRatePct() | number: '1.0-1') ?? '—' }}%</span>
                 <span class="stat-pill-label">AI/ML share of screened</span>
               </div>
             </div>
             <div class="stat-pill">
-              <i class="icon icon-common icon-book" aria-hidden="true"></i>
               <div>
                 <span class="stat-pill-value">{{ (result()?.journal?.published | number) ?? '—' }}</span>
                 <span class="stat-pill-label">Published in Europe PMC</span>
               </div>
             </div>
             <div class="stat-pill">
-              <i class="icon icon-common icon-pie-chart" aria-hidden="true"></i>
               <div>
                 <span class="stat-pill-value">{{ (detailOutputPct() | number: '1.0-2') ?? '—' }}%</span>
                 <span class="stat-pill-label">AI/ML share of output</span>
               </div>
             </div>
             <div class="stat-pill">
-              <i class="icon icon-common icon-text-mining" aria-hidden="true"></i>
               <div>
                 <span class="stat-pill-value">{{ (result()?.journal?.enriched | number) ?? '—' }}</span>
                 <span class="stat-pill-label">Entries enriched</span>
@@ -153,7 +146,6 @@
       <div class="band band-tint">
         <div class="band-inner">
           <div class="card-header">
-            <span class="icon-badge"><i class="icon icon-common icon-chart-line" aria-hidden="true"></i></span>
             <h2>Temporal trend</h2>
           </div>
 
@@ -204,7 +196,6 @@
       <div class="band">
         <div class="band-inner">
           <div class="card-header">
-            <span class="icon-badge"><i class="icon icon-common icon-info" aria-hidden="true"></i></span>
             <h2>In context</h2>
           </div>
           <dl class="context-grid">
@@ -250,21 +241,18 @@
              stays conditional: a sentence of dashes reads worse than a sentence arriving. -->
         <div class="stat-pills" [attr.aria-busy]="corpus() ? null : 'true'">
           <div class="stat-pill">
-            <i class="icon icon-common icon-book" aria-hidden="true"></i>
             <div>
               <span class="stat-pill-value">{{ (corpus()?.journals | number) ?? '—' }}</span>
               <span class="stat-pill-label">Journals with AI/ML papers</span>
             </div>
           </div>
           <div class="stat-pill">
-            <i class="icon icon-common icon-classification" aria-hidden="true"></i>
             <div>
               <span class="stat-pill-value">{{ (corpus()?.positive | number) ?? '—' }}</span>
               <span class="stat-pill-label">AI/ML papers with a journal</span>
             </div>
           </div>
           <div class="stat-pill">
-            <i class="icon icon-common icon-search" aria-hidden="true"></i>
             <div>
               <span class="stat-pill-value">{{ (corpus()?.screened | number) ?? '—' }}</span>
               <span class="stat-pill-label">Journal papers screened</span>
@@ -291,7 +279,6 @@
     <div class="band band-tint">
       <div class="band-inner">
         <div class="card-header">
-          <span class="icon-badge"><i class="icon icon-common icon-list" aria-hidden="true"></i></span>
           <h2>Top {{ topN }} journals</h2>
         </div>
 

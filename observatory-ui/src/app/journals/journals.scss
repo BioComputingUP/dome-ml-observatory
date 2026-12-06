@@ -115,8 +115,6 @@ h2 {
   dt {
     font-size: var(--font-size-xs);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--observatory-accent-dark);
     margin-bottom: var(--space-1);
   }
@@ -202,7 +200,6 @@ h2 {
   background-color: var(--surface-card);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
   transition: opacity 0.15s ease;
 
   // While the lens or floor changes, the old ranking stays on screen, dimmed, rather than
@@ -250,8 +247,6 @@ h2 {
   thead th {
     font-size: var(--font-size-xs);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--status-neutral);
     white-space: nowrap;
   }
