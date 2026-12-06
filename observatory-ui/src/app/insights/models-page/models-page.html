@@ -1,5 +1,7 @@
 <div class="band">
   <div class="band-inner">
+    <h1 class="ins-title">Models</h1>
+    <p class="ins-page-lead">The kinds of model AI/ML methods papers report, year by year.</p>
     <div class="stat-pills" [attr.aria-busy]="data() ? null : 'true'">
       <div class="stat-pill">
         <i class="icon icon-common icon-microchip" aria-hidden="true"></i>
@@ -25,12 +27,15 @@
     </div>
 
     @if (data(); as d) {
-      <p class="ins-note">
-        A language model read each paper's title and abstract and described its models using the
-        Observatory's published vocabularies. {{ d.coverage.enriched | number }} of the
-        {{ d.coverage.positive | number }} AI/ML methods papers have these details; most of the rest
-        have no abstract. <a routerLink="/about/processing">How the corpus is processed</a>
-      </p>
+      <details class="ins-method">
+        <summary>How these are counted</summary>
+        <p class="ins-note">
+          A language model read each paper's title and abstract and described its models using the
+          Observatory's published vocabularies. {{ d.coverage.enriched | number }} of the
+          {{ d.coverage.positive | number }} AI/ML methods papers have these details; most of the rest
+          have no abstract. <a routerLink="/about/processing">How the corpus is processed</a>
+        </p>
+      </details>
     }
   </div>
 </div>
@@ -113,7 +118,7 @@
         name {{ d.modelTypes.distinct | number }} different types in all.
       </p>
       <div class="ins-methods">
-        <app-bump-chart [series]="bump().series" [labels]="bump().years" caption="Rank of the most named model types by year. 1 is the most named." />
+        <app-bump-chart [series]="bump().series" [labels]="bump().years" [lastPartial]="lastPartial()" [caption]="'Rank of the most named model types by year. 1 is the most named.' + (lastPartial() ? ' ' + bump().years[bump().years.length - 1] + ' is still filling (dashed).' : '')" />
 
         @if (movers(); as m) {
           <div class="ins-movers">

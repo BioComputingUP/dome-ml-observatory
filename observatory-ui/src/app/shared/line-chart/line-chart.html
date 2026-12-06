@@ -61,6 +61,9 @@
       <g class="chart-series">
         @for (p of paths(); track p.key) {
           <path [attr.d]="p.d" [attr.stroke]="p.color" />
+          @if (p.tail) {
+            <path class="chart-tail" [attr.d]="p.tail" [attr.stroke]="p.color" />
+          }
         }
       </g>
 

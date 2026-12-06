@@ -40,8 +40,6 @@
     <p class="card-snippet" [innerHTML]="snippetHtml()"></p>
   }
 
-  <app-status-badge [record]="record()" context="card" />
-
   @if (sources().length) {
     <div class="card-outbound" aria-label="Read this article at">
       @for (source of sources(); track source.label) {

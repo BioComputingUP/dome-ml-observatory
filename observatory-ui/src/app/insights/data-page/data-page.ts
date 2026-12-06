@@ -139,12 +139,6 @@ export class DataPage {
     return d && d.scope.positive ? (d.scope.linking / d.scope.positive) * 100 : null;
   });
 
-  readonly ebiPct = computed(() => {
-    const d = this.data();
-    const ebi = d?.designations.find((x) => x.key === 'embl_ebi');
-    return d && ebi && d.scope.linking ? (ebi.papers / d.scope.linking) * 100 : null;
-  });
-
   readonly designations = computed(() =>
     DESIGNATIONS.map((key) => {
       const summary = this.data()?.designations.find((x) => x.key === key);

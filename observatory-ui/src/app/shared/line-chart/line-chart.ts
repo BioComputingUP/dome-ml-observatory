@@ -62,6 +62,8 @@ export class LineChart {
   /** Reveals the data table that is otherwise present for assistive tech only. */
   readonly showTable = input<boolean>(false);
   readonly tableLabel = input<string>('Year');
+  /** The last label is a year still filling: its segment is drawn dashed so it never reads as a drop. */
+  readonly lastPartial = input<boolean>(false);
 
   readonly W = W;
   readonly H = H;
@@ -102,13 +104,21 @@ export class LineChart {
   });
 
   readonly paths = computed(() =>
-    this.series().map((s) => ({
+    this.series().map((s) => {
+      const last = s.values.length - 1;
+      const partial = this.lastPartial() && last > 0;
+      const solid = partial ? s.values.slice(0, -1) : s.values;
+      return {
       ...s,
-      d: s.values.map((v, i) => `${i === 0 ? 'M' : 'L'}${this.xAt(i)} ${this.yAt(v)}`).join(' '),
+      d: solid.map((v, i) => `${i === 0 ? 'M' : 'L'}${this.xAt(i)} ${this.yAt(v)}`).join(' '),
+      tail: partial
+        ? `M${this.xAt(last - 1)} ${this.yAt(s.values[last - 1])} L${this.xAt(last)} ${this.yAt(s.values[last])}`
+        : '',
       // The end marker doubles as the anchor for the direct label -- see the template.
       endX: this.xAt(s.values.length - 1),
       endY: this.yAt(s.values[s.values.length - 1] ?? 0),
-    })),
+      };
+    }),
   );
 
   /** Crosshair position and the per-series readout for the active point. */

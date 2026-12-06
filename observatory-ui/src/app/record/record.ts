@@ -17,7 +17,7 @@ import {
 } from '../core/data-links';
 import { plainText, richAbstract, richTitle, truncatePlain } from '../core/rich-text';
 import { StructuredData } from '../core/structured-data';
-import { publicationVenue } from '../core/venue';
+import { isPreprint, preprintServer, publicationVenue } from '../core/venue';
 import { SearchStateService } from '../core/search-state.service';
 import { toBibtex, toRis } from '../core/citation';
 import { citationCountDate, citationCountNote } from '../core/citation-count';
@@ -190,14 +190,20 @@ export class RecordPage {
 
   // ---- Access. `null` means "not recorded", which is not the same as "no". -------------------
   readonly access = computed(() => {
-    const a = this.rec().source.access;
+    const rec = this.rec();
+    const a = rec.source.access;
     const yesNo = (value: boolean | null | undefined, yes: string, no: string) =>
       value == null ? { text: 'Not recorded', tone: 'unknown' } : value
         ? { text: yes, tone: 'positive' }
         : { text: no, tone: 'neutral' };
     return {
-      openAccess: yesNo(a.open_access, 'Open access', 'Closed access'),
-      fulltext: yesNo(a.fulltext_available, 'Available', 'Not available'),
+      // A preprint is free to read on its server, whatever Europe PMC holds (status-badge.ts).
+      openAccess: isPreprint(rec)
+        ? { text: 'Open access', tone: 'positive' }
+        : yesNo(a.open_access, 'Open access', 'Closed access'),
+      fulltext: isPreprint(rec)
+        ? { text: `On ${preprintServer(rec) ?? 'the preprint server'}`, tone: 'positive' }
+        : yesNo(a.fulltext_available, 'Available', 'Not available'),
       licence: a.license
         ? { text: a.license.toUpperCase(), tone: 'positive' }
         : { text: 'Not recorded', tone: 'unknown' },

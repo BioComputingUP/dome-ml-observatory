@@ -29,6 +29,73 @@
   color: var(--status-neutral);
 }
 
+.ins-title {
+  color: var(--observatory-primary);
+  font-weight: 700;
+  font-size: var(--font-size-2xl);
+  margin-bottom: var(--space-2);
+}
+
+.ins-page-lead {
+  font-size: var(--font-size-lg);
+  color: var(--status-neutral);
+  margin-bottom: var(--space-5);
+}
+
+// Section headings the side rail scrolls to: land with the band's padding above them.
+.section-content h2[id] {
+  scroll-margin-top: var(--space-6);
+}
+
+// The method behind a page's figures: closed until asked for.
+.ins-method {
+  margin-top: var(--space-4);
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    list-style: none;
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--observatory-primary);
+    border-radius: var(--radius-sm);
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    // A chevron drawn from two borders, turned down when open.
+    &::before {
+      content: '';
+      width: 0.45em;
+      height: 0.45em;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(-45deg);
+      transition: transform 0.15s ease;
+    }
+
+    &:hover {
+      color: var(--observatory-accent-dark);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--observatory-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  &[open] summary::before {
+    transform: rotate(45deg);
+  }
+
+  .ins-note {
+    margin-top: var(--space-2);
+  }
+}
+
 .ins-state {
   text-align: center;
 }

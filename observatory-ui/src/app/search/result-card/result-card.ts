@@ -7,13 +7,12 @@ import { articleSources } from '../../core/outbound-links';
 import { plainText, richTitle } from '../../core/rich-text';
 import { escapeHtml, markTerms, snippetAround } from '../../core/highlight';
 import { publicationVenue } from '../../core/venue';
-import { StatusBadge } from '../../shared/status-badge/status-badge';
 
 const SNIPPET_LENGTH = 240;
 
 @Component({
   selector: 'app-result-card',
-  imports: [DecimalPipe, RouterLink, StatusBadge],
+  imports: [DecimalPipe, RouterLink],
   templateUrl: './result-card.html',
   styleUrl: './result-card.scss',
 })

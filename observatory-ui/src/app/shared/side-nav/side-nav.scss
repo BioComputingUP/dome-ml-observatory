@@ -73,6 +73,38 @@
   }
 }
 
+// The open page's sections, under its entry.
+.side-nav-sections {
+  list-style: none;
+  margin: var(--space-1) 0 var(--space-2) calc(var(--space-2) + 0.6rem);
+  padding: 0 0 0 var(--space-3);
+  border-left: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.side-nav-section-link {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--status-neutral);
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background-color: rgba(246, 103, 41, 0.1);
+    color: var(--observatory-accent-dark);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--observatory-accent);
+    outline-offset: 1px;
+  }
+}
+
 // Mobile fallback: the section's pages as a bar of links that wraps onto a second row when it
 // needs to. It used to scroll sideways with the scrollbar hidden, so pages past the right edge
 // were out of sight with nothing to say they were there.

@@ -190,3 +190,8 @@ figcaption {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
+
+// The still-filling last year.
+.chart-series path.chart-tail {
+  stroke-dasharray: 4 4;
+}

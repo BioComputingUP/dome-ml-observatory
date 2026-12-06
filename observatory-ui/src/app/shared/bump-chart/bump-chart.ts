@@ -32,6 +32,8 @@ export class BumpChart {
   readonly series = input.required<BumpSeries[]>();
   readonly labels = input.required<number[]>();
   readonly caption = input<string>('');
+  /** The last year is still filling: its segment is drawn dashed. */
+  readonly lastPartial = input<boolean>(false);
 
   readonly ROW = ROW;
   readonly W = W;
@@ -71,7 +73,11 @@ export class BumpChart {
     this.series().map((s, k) => {
       let d = '';
       let pen = false;
-      this.ranks()[k].forEach((r, i) => {
+      const ranks = this.ranks()[k];
+      const last = ranks.length - 1;
+      const partial = this.lastPartial() && last > 0;
+      ranks.forEach((r, i) => {
+        if (partial && i === last) return;
         if (r === null) {
           pen = false;
           return;
@@ -82,7 +88,11 @@ export class BumpChart {
       const points = this.ranks()[k]
         .map((r, i) => (r === null ? null : { x: this.x(i), y: this.y(r), r }))
         .filter((p): p is { x: number; y: number; r: number } => p !== null);
-      return { key: s.key, d: d.trim(), points };
+      const tail =
+        partial && ranks[last - 1] !== null && ranks[last] !== null
+          ? `M${this.x(last - 1)} ${this.y(ranks[last - 1]!)} L${this.x(last)} ${this.y(ranks[last]!)}`
+          : '';
+      return { key: s.key, d: d.trim(), tail, points };
     }),
   );
 

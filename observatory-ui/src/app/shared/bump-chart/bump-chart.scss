@@ -122,3 +122,8 @@
   margin: var(--space-2) 0 0;
   font-size: var(--font-size-sm);
 }
+
+// The still-filling last year.
+.bump-tail {
+  stroke-dasharray: 4 4;
+}

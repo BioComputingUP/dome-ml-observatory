@@ -1,5 +1,7 @@
 <div class="band">
   <div class="band-inner">
+    <h1 class="ins-title">Data</h1>
+    <p class="ins-page-lead">The data resources AI/ML methods papers link to, year by year.</p>
     <div class="stat-pills" [attr.aria-busy]="data() ? null : 'true'">
       <div class="stat-pill">
         <i class="icon icon-common icon-database" aria-hidden="true"></i>
@@ -22,24 +24,20 @@
           <span class="stat-pill-label">Data resources linked</span>
         </div>
       </div>
-      <div class="stat-pill">
-        <i class="icon icon-common icon-globe" aria-hidden="true"></i>
-        <div>
-          <span class="stat-pill-value">{{ ebiPct() !== null ? (ebiPct() | number: '1.0-0') + '%' : '—' }}</span>
-          <span class="stat-pill-label">Of those papers use an EMBL-EBI resource</span>
-        </div>
-      </div>
     </div>
 
     @if (data(); as d) {
-      <p class="ins-note">
-        A paper is counted here if it links at least one data resource. The link is either an
-        accession number Europe PMC found in its text, or an entry in an EMBL-EBI database that
-        cites the paper. Links to {{ excludedText() }} are not counted. Neither is the BioStudies
-        record Europe PMC keeps of each PMC article's supplementary files, which
-        {{ d.scope.derivedBioStudies | number }} AI/ML methods papers have. A BioStudies study that
-        a paper links to directly does count.
-      </p>
+      <details class="ins-method">
+        <summary>How these are counted</summary>
+        <p class="ins-note">
+          A paper is counted here if it links at least one data resource. The link is either an
+          accession number Europe PMC found in its text, or an entry in an EMBL-EBI database that
+          cites the paper. Links to {{ excludedText() }} are not counted. Neither is the BioStudies
+          record Europe PMC keeps of each PMC article's supplementary files, which
+          {{ d.scope.derivedBioStudies | number }} AI/ML methods papers have. A BioStudies study that
+          a paper links to directly does count.
+        </p>
+      </details>
     }
   </div>
 </div>
@@ -150,7 +148,7 @@
           <div class="ins-detail-grid">
             <div>
               <h3>Papers per year</h3>
-              <app-line-chart [series]="detailSeries()" [labels]="det.years" [caption]="'AI/ML methods papers linking ' + det.resource.label + ', by year.' + (det.lastYearPartial ? ' ' + det.years[det.years.length - 1] + ' is still filling.' : '')" />
+              <app-line-chart [series]="detailSeries()" [labels]="det.years" [lastPartial]="det.lastYearPartial" [caption]="'AI/ML methods papers linking ' + det.resource.label + ', by year.' + (det.lastYearPartial ? ' ' + det.years[det.years.length - 1] + ' is still filling (dashed).' : '')" />
               <p class="ins-note">
                 {{ det.resource.deposited | number }} deposited a record in it and
                 {{ det.resource.mentioned | number }} mention an accession number in the text.

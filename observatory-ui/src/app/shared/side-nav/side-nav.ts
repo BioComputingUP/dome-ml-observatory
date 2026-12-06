@@ -3,10 +3,18 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 
+export interface SideNavSection {
+  label: string;
+  /** The id of the heading the link scrolls to. */
+  fragment: string;
+}
+
 export interface SideNavItem {
   label: string;
   icon: string;
   route: string;
+  /** The page's own sections, listed under the item while its page is open. */
+  sections?: SideNavSection[];
 }
 
 /** Persistent left-hand section nav for a route with real sub-pages (Download, About) --
@@ -41,6 +49,11 @@ export class SideNav {
         // ".active" class isn't guaranteed to be on the DOM yet within this same callback.
         setTimeout(() => this.scrollActivePillIntoView());
       });
+  }
+
+  /** Section links scroll in place: the app's router does not do anchor scrolling. */
+  scrollToSection(fragment: string): void {
+    document.getElementById(fragment)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   private scrollActivePillIntoView(): void {

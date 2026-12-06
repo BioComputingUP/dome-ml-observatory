@@ -16,11 +16,17 @@
         @for (line of lines(); track line.key) {
           @if (line.key !== picked()) {
             <path class="bump-line" [attr.d]="line.d" (pointerenter)="picked.set(line.key)" />
+            @if (line.tail) {
+              <path class="bump-line bump-tail" [attr.d]="line.tail" (pointerenter)="picked.set(line.key)" />
+            }
           }
         }
         @for (line of lines(); track line.key) {
           @if (line.key === picked()) {
             <path class="bump-line picked" [attr.d]="line.d" />
+            @if (line.tail) {
+              <path class="bump-line bump-tail picked" [attr.d]="line.tail" />
+            }
           }
         }
       </svg>

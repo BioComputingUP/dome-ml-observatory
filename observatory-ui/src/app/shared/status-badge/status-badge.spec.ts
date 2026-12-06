@@ -15,10 +15,9 @@ function record(access: AiMlRecord['source']['access']): AiMlRecord {
   };
 }
 
-function chips(rec: AiMlRecord, context: 'card' | 'record'): string[] {
+function chips(rec: AiMlRecord): string[] {
   const fixture = TestBed.createComponent(StatusBadge);
   fixture.componentRef.setInput('record', rec);
-  fixture.componentRef.setInput('context', context);
   fixture.detectChanges();
   const items = (fixture.nativeElement as HTMLElement).querySelectorAll('.badge-chip');
   return Array.from(items, (li) => li.textContent?.trim() ?? '');
@@ -29,34 +28,33 @@ describe('StatusBadge', () => {
     await TestBed.configureTestingModule({ imports: [StatusBadge] }).compileComponents();
   });
 
-  describe('card context', () => {
-    it('shows "Full text" when the flag is set', () => {
-      expect(chips(record({ open_access: true, license: 'cc by', fulltext_available: true }), 'card')).toContain('Full text');
-    });
-
-    it('never tells an open-access paper it has no full text', () => {
-      // AlphaFold 2's shape on 2026-09-25: open access, cc by, a PMCID, and the flag false.
-      const shown = chips(record({ open_access: true, license: 'cc by', fulltext_available: false }), 'card');
-      expect(shown).toContain('Open access');
-      expect(shown).not.toContain('No full text');
-    });
-
-    it('says "No full text" only when the paper is neither full text nor open access', () => {
-      expect(chips(record({ open_access: false, license: null, fulltext_available: false }), 'card')).toContain('No full text');
-    });
-  });
-
-  it('record context keeps open access and full text as separate chips', () => {
-    const shown = chips(record({ open_access: true, license: 'cc by', fulltext_available: true }), 'record');
+  it('shows open access and full text as separate chips', () => {
+    const shown = chips(record({ open_access: true, license: 'cc by', fulltext_available: true }));
     expect(shown).toContain('Open access');
     expect(shown).toContain('Full text');
   });
 
+  it('says closed access, and no full text chip, when neither flag is set', () => {
+    const shown = chips(record({ open_access: false, license: null, fulltext_available: false }));
+    expect(shown).toContain('Closed access');
+    expect(shown).not.toContain('Full text');
+  });
+
+  it('counts a preprint as open access with full text, whatever Europe PMC holds', () => {
+    // A bioRxiv preprint's shape on 2026-12-06: both Europe PMC flags false.
+    const rec = record({ open_access: false, license: '', fulltext_available: false });
+    rec.source.epmc_source = 'PPR';
+    const shown = chips(rec);
+    expect(shown).toContain('Open access');
+    expect(shown).toContain('Full text');
+    expect(shown).not.toContain('Closed access');
+  });
+
   it('says "No model details" only on a positive record: the others are never enriched', () => {
     const access = { open_access: false, license: null, fulltext_available: false };
-    expect(chips(record(access), 'record')).toContain('No model details');
+    expect(chips(record(access))).toContain('No model details');
     const negative = record(access);
     negative.llm_classification.classification = 'negative';
-    expect(chips(negative, 'record')).not.toContain('No model details');
+    expect(chips(negative)).not.toContain('No model details');
   });
 });
