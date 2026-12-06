@@ -15,6 +15,7 @@ import { InsightsModule } from './insights/insights.module';
 import { ExportModule } from './export/export.module';
 import { MetadataModule } from './metadata/metadata.module';
 import { OaiModule } from './oai/oai.module';
+import { McpModule } from './mcp/mcp.module';
 import { IpThrottlerGuard } from './common/ip-throttler.guard';
 import { MatomoInterceptor } from './analytics/matomo.interceptor';
 
@@ -26,10 +27,10 @@ import { MatomoInterceptor } from './analytics/matomo.interceptor';
       validate,
     }),
 
-    // Three named throttlers, all per client IP over a rolling minute. Every route is subject to
+    // Four named throttlers, all per client IP over a rolling minute. Every route is subject to
     // all three by default, so each controller opts out of the ones that do not apply to it with
-    // @SkipThrottle -- 'export' and 'oai' everywhere except their own controllers, 'default' on
-    // ExportController and OaiController, and all three on HealthController. A new named throttler
+    // @SkipThrottle -- 'export', 'oai' and 'mcp' everywhere except their own controllers, 'default'
+    // on ExportController, OaiController and McpController, and all four on HealthController. A new named throttler
     // therefore means naming it in every controller's @SkipThrottle.
     //
     // The limits are deliberately generous. They exist as a backstop against a runaway client on a
@@ -59,6 +60,11 @@ import { MatomoInterceptor } from './analytics/matomo.interceptor';
           name: 'oai',
           ttl: RATE_LIMIT_TTL_MS,
           limit: config.get('rateLimit.oaiPerMinute', { infer: true }),
+        },
+        {
+          name: 'mcp',
+          ttl: RATE_LIMIT_TTL_MS,
+          limit: config.get('rateLimit.mcpPerMinute', { infer: true }),
         },
       ],
     }),
@@ -122,6 +128,7 @@ import { MatomoInterceptor } from './analytics/matomo.interceptor';
     ExportModule,
     MetadataModule,
     OaiModule,
+    McpModule,
   ],
   providers: [
     // IpThrottlerGuard, not the stock ThrottlerGuard: the stock key includes the controller and

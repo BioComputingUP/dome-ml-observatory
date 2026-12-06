@@ -14,7 +14,7 @@ import { DataOverview, ResourceDetail } from './data-insights';
 import { JournalModelProfile, ModelsOverview } from './models-insights';
 
 // Subject to the 'default' throttler only, like every other read-only table endpoint.
-@SkipThrottle({ export: true, oai: true })
+@SkipThrottle({ export: true, oai: true, mcp: true })
 @ApiTags('insights')
 @ApiTooManyRequestsResponse({
   description:

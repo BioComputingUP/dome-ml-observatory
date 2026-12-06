@@ -99,8 +99,10 @@ Two `.env.example` files exist and are kept identical: the root one feeds the Co
 both if either changes.**
 
 The service binds `0.0.0.0` and expects to sit behind a proxy forwarding `X-Forwarded-For`. It sets
-`trust proxy` to **1**, meaning exactly one proxy hop; raise it to match if another reverse proxy is
-added in front, or a client can spoof `X-Forwarded-For` and evade the rate limit.
+`trust proxy` to `TRUST_PROXY_HOPS` (default **1**, the UI's nginx). Production has the host's own
+proxy in front as well and needs **2**. Set it lower than the real number of proxies and every client
+shares the nearest proxy's rate-limit bucket; set it higher and a client can spoof
+`X-Forwarded-For` and evade the limit.
 
 ## Database expectations
 

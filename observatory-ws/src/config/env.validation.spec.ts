@@ -25,4 +25,11 @@ describe('validate (env)', () => {
       validate({ ...REQUIRED, MATOMO_TOKEN: 'secret', MATOMO_SITE_ID: '7' }),
     ).not.toThrow();
   });
+
+  it('accepts TRUST_PROXY_HOPS from 0 to 5 and refuses anything else', () => {
+    expect(() => validate({ ...REQUIRED, TRUST_PROXY_HOPS: '2' })).not.toThrow();
+    expect(() => validate({ ...REQUIRED, TRUST_PROXY_HOPS: '0' })).not.toThrow();
+    expect(() => validate({ ...REQUIRED, TRUST_PROXY_HOPS: '6' })).toThrow(/TRUST_PROXY_HOPS/);
+    expect(() => validate({ ...REQUIRED, TRUST_PROXY_HOPS: '-1' })).toThrow(/TRUST_PROXY_HOPS/);
+  });
 });

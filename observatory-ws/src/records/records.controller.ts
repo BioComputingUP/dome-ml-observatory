@@ -16,7 +16,7 @@ import { RecordDocument } from './schemas/record.schema';
 
 // Subject to the 'default' throttler only -- 'export' and 'oai' exist for their endpoints' own
 // traffic and would otherwise also apply here. See app.module.ts.
-@SkipThrottle({ export: true, oai: true })
+@SkipThrottle({ export: true, oai: true, mcp: true })
 @ApiTags('records')
 @ApiTooManyRequestsResponse({
   description:

@@ -7,5 +7,6 @@ import { ContentModelModule } from '../database/content-model.module';
   imports: [ContentModelModule],
   controllers: [FacetsController],
   providers: [FacetsService],
+  exports: [FacetsService],
 })
 export class FacetsModule {}

@@ -23,7 +23,7 @@ const DESCRIPTION =
 
 // Limited by the 'oai' throttler only: a harvest is a long run of sequential requests and gets
 // its own bucket, as /api/export does -- see app.module.ts.
-@SkipThrottle({ default: true, export: true })
+@SkipThrottle({ default: true, export: true, mcp: true })
 @ApiTags('oai-pmh')
 @ApiTooManyRequestsResponse({
   description:

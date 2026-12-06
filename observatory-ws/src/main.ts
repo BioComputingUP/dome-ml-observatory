@@ -27,9 +27,11 @@ async function bootstrap(): Promise<void> {
   // under the same origin -- nginx's frontend image, not this one, is where a real CSP belongs.
   app.use(helmet({ contentSecurityPolicy: false }));
 
-  // nginx forwards X-Forwarded-For in both the Docker and bare-metal deployment; the throttler
-  // guard keys on req.ip, which only reads X-Forwarded-For once Express is told to trust it.
-  app.set('trust proxy', 1);
+  // The throttler guard keys on req.ip, which Express reads from X-Forwarded-For only as far back
+  // as it is told to trust. Behind the UI's nginx alone that is 1 hop. Production also has the
+  // host's own proxy in front, so it needs 2: at 1, every visitor resolved to that proxy's address
+  // and shared a single rate-limit bucket (seen 2026-12-06).
+  app.set('trust proxy', config.get('trustProxyHops', { infer: true }));
 
   // FRONTEND_URL is optional and defaults to the dev origin, so a deployment that forgets it
   // boots clean and silently trusts localhost as its CORS origin. Harmless in the shipped

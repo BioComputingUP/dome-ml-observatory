@@ -28,7 +28,7 @@ import {
 const CACHE_CONTROL = 'public, max-age=3600';
 
 // Subject to the 'default' throttler only, like /api/records -- see app.module.ts.
-@SkipThrottle({ export: true, oai: true })
+@SkipThrottle({ export: true, oai: true, mcp: true })
 @ApiTags('metadata')
 @ApiTooManyRequestsResponse({
   description: 'Rate limit exceeded -- back off and retry. Shares the default per-IP budget.',

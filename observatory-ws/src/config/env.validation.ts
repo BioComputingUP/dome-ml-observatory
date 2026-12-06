@@ -75,6 +75,14 @@ class EnvironmentVariables {
   @Max(MAX_QUERY_BUDGET_MS)
   MONGO_EXPORT_MAX_TIME_MS?: number;
 
+  // Reverse proxies in front of this process: 1 behind the UI's nginx alone (local stack), 2 when
+  // the host's own proxy also sits in front (production). 0 is allowed for a bare process.
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(5)
+  TRUST_PROXY_HOPS?: number;
+
   // Both rate limits are per minute per client IP. @Min(1) rather than @Min(0): zero would mean
   // "refuse every request", which is never what an operator means to type, and is indistinguishable
   // from the service being down.
@@ -95,6 +103,12 @@ class EnvironmentVariables {
   @Min(1)
   @Max(MAX_RATE_LIMIT)
   OAI_RATE_LIMIT_PER_MINUTE?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(MAX_RATE_LIMIT)
+  MCP_RATE_LIMIT_PER_MINUTE?: number;
 
   // All four are optional and all four are inert unless MATOMO_TOKEN is set -- see
   // analytics/matomo.interceptor.ts. MATOMO_TOKEN is the only credential this service has.

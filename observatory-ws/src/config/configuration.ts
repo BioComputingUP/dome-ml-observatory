@@ -10,6 +10,10 @@ export interface AppConfig {
   /** The public origin every URL in the published metadata is built on -- JSON-LD ids, sitemap
    *  locations, the OAI-PMH baseURL. No trailing slash. */
   publicOrigin: string;
+  /** How many reverse proxies sit between the client and this process. req.ip, and so the
+   *  per-client rate limit, is the address that many hops back along X-Forwarded-For. Too low and
+   *  every client shares the nearest proxy's bucket; too high and a client can spoof its address. */
+  trustProxyHops: number;
   rateLimit: {
     /** Requests per minute per client IP for the ordinary read endpoints. */
     perMinute: number;
@@ -19,6 +23,9 @@ export interface AppConfig {
     /** Requests per minute per client IP for /api/oai. Its own bucket, so a harvester working
      *  through the corpus page by page never spends a browsing client's budget, or theirs its. */
     oaiPerMinute: number;
+    /** Requests per minute per client IP for /api/mcp. Its own bucket, so an agent's tool calls
+     *  never spend the website's budget. */
+    mcpPerMinute: number;
   };
   mongo: {
     uri: string;
@@ -61,10 +68,12 @@ export const configuration = (): AppConfig => ({
     /\/+$/,
     '',
   ),
+  trustProxyHops: parseInt(process.env.TRUST_PROXY_HOPS ?? '1', 10),
   rateLimit: {
     perMinute: parseInt(process.env.RATE_LIMIT_PER_MINUTE ?? '1200', 10),
     exportPerMinute: parseInt(process.env.EXPORT_RATE_LIMIT_PER_MINUTE ?? '60', 10),
     oaiPerMinute: parseInt(process.env.OAI_RATE_LIMIT_PER_MINUTE ?? '120', 10),
+    mcpPerMinute: parseInt(process.env.MCP_RATE_LIMIT_PER_MINUTE ?? '120', 10),
   },
   mongo: {
     uri: process.env.MONGODB_URI!,

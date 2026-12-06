@@ -7,7 +7,7 @@ import { ConfigService } from '@nestjs/config';
 import { AppConfig } from '../config/configuration';
 import { CURRENT_SCHEMA_VERSION } from '../common/schema-version';
 
-// Exempt from all three throttlers -- EVERY one has to be named. @SkipThrottle()'s default argument
+// Exempt from all four throttlers -- EVERY one has to be named. @SkipThrottle()'s default argument
 // is `{ default: true }`, which skips only the throttler literally called 'default' and would leave
 // health subject to 'export' and 'oai'. Confirmed the hard way: with a bare @SkipThrottle(), /api/health
 // started returning 429 once the export bucket was spent.
@@ -17,7 +17,7 @@ import { CURRENT_SCHEMA_VERSION } from '../common/schema-version';
 // else. It matters in practice -- the Docker HEALTHCHECK polls /api/health every 10s, and a
 // liveness probe that can be rate-limited into failing would restart-loop a healthy container
 // under load, which is the exact opposite of what a liveness check is for.
-@SkipThrottle({ default: true, export: true, oai: true })
+@SkipThrottle({ default: true, export: true, oai: true, mcp: true })
 @ApiTags('health')
 @Controller('health')
 export class HealthController {

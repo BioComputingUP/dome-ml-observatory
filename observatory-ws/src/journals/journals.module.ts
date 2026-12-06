@@ -8,5 +8,6 @@ import { JournalTotalsModelModule } from '../database/journal-totals-model.modul
   imports: [ContentModelModule, JournalTotalsModelModule],
   controllers: [JournalsController],
   providers: [JournalsService],
+  exports: [JournalsService],
 })
 export class JournalsModule {}

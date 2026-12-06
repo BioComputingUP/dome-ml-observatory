@@ -7,5 +7,6 @@ import { ContentModelModule } from '../database/content-model.module';
   imports: [ContentModelModule],
   controllers: [StatsController],
   providers: [StatsService],
+  exports: [StatsService],
 })
 export class StatsModule {}
