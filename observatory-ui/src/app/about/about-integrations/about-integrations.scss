@@ -180,3 +180,14 @@ h2 {
   background-color: var(--surface-sunken);
   color: var(--observatory-primary);
 }
+
+// The Observatory's own entry in the service (e.g. its FAIRsharing record). Pushed to the far end
+// of the footer so it reads as an action, not as another fact chip beside the protocol.
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}

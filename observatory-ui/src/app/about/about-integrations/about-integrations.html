@@ -35,6 +35,12 @@
           </dl>
           <footer class="tags">
             <span class="tag protocol-tag">{{ i.protocol }}</span>
+            @if (i.link) {
+              <a class="card-link" [href]="i.link.href" target="_blank" rel="noopener">
+                <i class="icon icon-common icon-external-link-alt" aria-hidden="true"></i>
+                {{ i.link.label }}
+              </a>
+            }
           </footer>
         </article>
       }
@@ -69,6 +75,12 @@
           </dl>
           <footer class="tags">
             <span class="tag protocol-tag">{{ i.protocol }}</span>
+            @if (i.link) {
+              <a class="card-link" [href]="i.link.href" target="_blank" rel="noopener">
+                <i class="icon icon-common icon-external-link-alt" aria-hidden="true"></i>
+                {{ i.link.label }}
+              </a>
+            }
           </footer>
         </article>
       }

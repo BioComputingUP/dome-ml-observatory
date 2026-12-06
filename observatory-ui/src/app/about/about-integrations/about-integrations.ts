@@ -13,6 +13,9 @@ interface Integration {
    *  tile (about-integrations.html) so the grid never has a broken image -- sourced opportunistically
    *  from each service's own brand assets, not every integration has one available yet. */
   logo?: string;
+  /** The Observatory's own entry in that service, when it has one (e.g. its FAIRsharing record).
+   *  Shown at the foot of the card. */
+  link?: { href: string; label: string };
 }
 
 const INTEGRATIONS: Integration[] = [
@@ -157,6 +160,7 @@ const INTEGRATIONS: Integration[] = [
     how: 'Observatory is registered in FAIRsharing as a database record.',
     benefit: 'Researchers, journals and funders can find the Observatory where they look for databases.',
     logo: 'assets/img/fairsharing-logo.svg',
+    link: { href: 'https://fairsharing.org/9290', label: 'View the FAIRsharing record' },
   },
   {
     name: 'MCP',
