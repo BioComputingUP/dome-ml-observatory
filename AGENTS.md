@@ -197,7 +197,10 @@ host are not.
   withheld. `PUBLIC_RECORD_PROJECTION` in `observatory-ws/src/records/schemas/record.schema.ts` is
   that list -- `enrichment_history` (schema v1.8.0, superseded enrichment snapshots) -- and every
   query returning whole documents passes it, OAI-PMH's included; `records.service.spec.ts` drives
-  each search path and fails on a fetch without it. Add a field there, not to one query.
+  each search path and fails on a fetch without it. Add a field there, not to one query. The
+  sister repository's Zenodo archive leaves out the same fields (`WITHHELD_FIELDS` in its
+  `scripts/zenodo_archive.py`), and its `check_alignment.py` fails when the two lists differ, so a
+  field added here needs adding there in the same change.
 - `observatory-ws/src/metadata/` and `src/oai/` — the FAIR metadata: per-record JSON-LD and
   Signposting linkset, sitemaps, the corpus catalogue, and OAI-PMH 2.0 in `oai_dc`. Pure mappers
   (`record-jsonld.mapper.ts`, `oai-dc.ts`, `oai.query.ts`) under thin services, read-only like
