@@ -211,7 +211,9 @@ function articleNode(
   const journal = nonEmpty(pm.journal);
   const server = nonEmpty(pm.preprint_server);
   const licence = articleLicence(r.source?.access?.license);
-  const openAccess = r.source?.access?.open_access;
+  // A preprint is free to read on its server whatever Europe PMC holds (common/free-to-read.ts).
+  const openAccess =
+    nonEmpty(r.source?.epmc_source)?.toUpperCase() === 'PPR' ? true : r.source?.access?.open_access;
 
   const identifier: JsonNode[] = [];
   for (const [propertyID, value] of [

@@ -3,6 +3,7 @@ import { BadRequestException } from '@nestjs/common';
 import { escapeRegex } from '../common/escape-regex';
 import { RecordDocument } from './schemas/record.schema';
 import { synonymsFor } from './search-synonyms';
+import { freeToReadMatch } from '../common/free-to-read';
 
 export type Classification = 'positive' | 'negative' | 'undeterminable';
 export type SortOrder = 'relevance' | 'year_desc' | 'year_asc' | 'citations_desc' | 'citations_asc';
@@ -701,12 +702,11 @@ function impliedByTerms(name: AuthorName, terms: string[]): boolean {
 function structuredClauses(filters: ParsedFilters): FilterQuery<RecordDocument>[] {
   const clauses: FilterQuery<RecordDocument>[] = [];
 
+  // A preprint counts as open and full text: it is free to read on its server (free-to-read.ts).
   if (filters.openAccess !== undefined)
-    clauses.push({ 'source.access.open_access': filters.openAccess });
+    clauses.push(freeToReadMatch('source.access.open_access', filters.openAccess));
   if (filters.fulltextAvailable !== undefined) {
-    clauses.push({
-      'source.access.fulltext_available': filters.fulltextAvailable,
-    });
+    clauses.push(freeToReadMatch('source.access.fulltext_available', filters.fulltextAvailable));
   }
   // BSON comparison order places null below every number, so a null/missing year is already
   // excluded by a plain $gte/$lte -- no separate $ne: null clause needed (matches the frontend's

@@ -329,7 +329,20 @@ describe('buildMongoFilter', () => {
       fulltextAvailable: false,
     });
     expect(filter).toEqual({
-      $and: [{ 'source.access.open_access': true }, { 'source.access.fulltext_available': false }],
+      $and: [
+        {
+          $or: [
+            { 'source.access.open_access': true },
+            { 'source.epmc_source': 'PPR' },
+            { 'content_filters.pub_types': 'Preprint' },
+          ],
+        },
+        {
+          'source.access.fulltext_available': false,
+          'source.epmc_source': { $ne: 'PPR' },
+          'content_filters.pub_types': { $ne: 'Preprint' },
+        },
+      ],
     });
   });
 
@@ -404,7 +417,13 @@ describe('buildMongoFilter', () => {
     expect(filter).toEqual({
       $and: [
         { 'llm_classification.classification': { $eq: 'positive' } },
-        { 'source.access.open_access': true },
+        {
+          $or: [
+            { 'source.access.open_access': true },
+            { 'source.epmc_source': 'PPR' },
+            { 'content_filters.pub_types': 'Preprint' },
+          ],
+        },
         { 'publication_metadata.year': { $gte: 2020 } },
       ],
     });

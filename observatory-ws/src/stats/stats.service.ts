@@ -6,6 +6,7 @@ import { StaleWhileRevalidate } from '../common/stale-while-revalidate';
 import { RecordDocument } from '../records/schemas/record.schema';
 import { AppConfig } from '../config/configuration';
 import { CURRENT_SCHEMA_VERSION } from '../common/schema-version';
+import { freeToReadExpr } from '../common/free-to-read';
 
 export interface FacetCount {
   value: string;
@@ -217,12 +218,12 @@ function buildCorpusPipeline() {
         },
         openAccess: {
           $sum: {
-            $cond: [{ $eq: ['$source.access.open_access', true] }, 1, 0],
+            $cond: [freeToReadExpr('source.access.open_access'), 1, 0],
           },
         },
         fulltextAvailable: {
           $sum: {
-            $cond: [{ $eq: ['$source.access.fulltext_available', true] }, 1, 0],
+            $cond: [freeToReadExpr('source.access.fulltext_available'), 1, 0],
           },
         },
         enriched: {
@@ -267,12 +268,12 @@ function buildSearchSpacePipeline() {
               total: { $sum: 1 },
               fulltextAvailable: {
                 $sum: {
-                  $cond: [{ $eq: ['$source.access.fulltext_available', true] }, 1, 0],
+                  $cond: [freeToReadExpr('source.access.fulltext_available'), 1, 0],
                 },
               },
               openAccess: {
                 $sum: {
-                  $cond: [{ $eq: ['$source.access.open_access', true] }, 1, 0],
+                  $cond: [freeToReadExpr('source.access.open_access'), 1, 0],
                 },
               },
               enriched: {
