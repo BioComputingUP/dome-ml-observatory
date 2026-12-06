@@ -23,6 +23,27 @@ updated except the two published releases below: `v1.2.0/` and `v1.3.0/` still n
 published (see `README.md`) and is never edited in place. GitHub redirects the old name, so those
 strings still resolve. The next release will carry the new name.
 
+## v1.10.0 — 2026-12-06
+
+**Added (record schema):** `publication_metadata.journal_ids` {`key`, `nlmid`, `issn`, `essn`,
+`iso_abbreviation`}: the journal's identifiers as Europe PMC gives them on the record, and `key`, the
+stable journal identity (`nlm:<NLM id>`, else `issn:<ISSN>`, else `essn:<eISSN>`). The Journals page
+groups on `key`, so title variants of one journal ("PloS one" / "PLoS One") count as one journal. Null
+throughout means never looked up; `key: ""` means looked up, with no journal identifier (preprints).
+
+**Added (second collection):** `journal-totals.schema.json` describes `JournalTotals`, one document
+per journal key in the same database. Each holds the journal's whole Europe PMC output (every record,
+AI/ML or not), overall and per publication year, counted to the same cutoff the corpus was fetched
+to (`as_of`, read off dome-ml-observatory-triage's coverage ledger). The Journals page divides a
+journal's AI/ML papers by it, which separates journals that publish mostly AI/ML from large journals
+that publish many AI/ML papers among many more. The totals are recounted after every batch load
+(that repository's `journal-totals` skill), so a cutoff change is not a schema change.
+
+**Migration note:** additive. `migrate_v1_10_0.py` stamps 1.10.0 and sets every `journal_ids` leaf to
+null on existing records, then `load_fields.py --mode journal_ids` fills them from a Europe PMC
+metadata pass. New batches carry them from ingestion. Consumers that ignore unknown fields need
+nothing. The example record shows the group null: it was published before the backfill.
+
 ## v1.9.2 — 2026-11-25
 
 **Changed (vocabulary, `vocab/data-resources.json` only):** adds `modelarchive` (ModelArchive,

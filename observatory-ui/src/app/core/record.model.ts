@@ -32,6 +32,16 @@ export interface PublicationMetadata {
   /** Null on 56,863 preprints, which have no journal by definition rather than by omission --
    *  read `preprint_server` for those. See core/venue.ts, which resolves the one venue row. */
   journal: string | null;
+  /** The journal's identifiers and grouping key (schema v1.10.0); every leaf null until the record
+   *  is looked up, `key: ""` when Europe PMC named none. Optional: records served before the
+   *  migration lack the group. */
+  journal_ids?: {
+    key: string | null;
+    nlmid: string | null;
+    issn: string | null;
+    essn: string | null;
+    iso_abbreviation: string | null;
+  };
   /** Preprint server name as Europe PMC records it, e.g. "bioRxiv". Populated by the capture pass
    *  (schema v1.3.0); optional for the same reason as `epmc_id`. core/venue.ts falls back to the
    *  DOI prefix for any preprint without it. */
