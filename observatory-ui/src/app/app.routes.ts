@@ -128,7 +128,7 @@ export const routes: Routes = [
   { path: 'faq', redirectTo: '/about/support', pathMatch: 'full' },
   {
     path: 'news',
-    title: 'News & events',
+    title: 'News & Events',
     loadComponent: () => import('./news/news').then((m) => m.News),
   },
   {
