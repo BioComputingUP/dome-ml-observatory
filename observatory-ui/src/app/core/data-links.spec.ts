@@ -226,9 +226,9 @@ describe('dataLinksNote', () => {
     expect(dataLinksNote(record({ ...LINKS, fetched_at: null }))).toBeNull();
   });
 
-  it('says how many links, from where, and when', () => {
-    expect(dataLinksNote(record(LINKS))).toBe('4 links across 3 resources, from Europe PMC on 2026-09-14.');
-    expect(dataLinksNote(record(DOME))).toBe('2 links across 2 resources, from Europe PMC and EBI Search on 2026-09-14.');
+  it('says where the links came from, and when', () => {
+    expect(dataLinksNote(record(LINKS))).toBe('Source: Europe PMC, 14 September 2026.');
+    expect(dataLinksNote(record(DOME))).toBe('Sources: Europe PMC and EBI Search, 14 September 2026.');
   });
 
   it('says so plainly when nothing was found', () => {

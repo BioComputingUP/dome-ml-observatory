@@ -7,27 +7,10 @@
           [routerLink]="item.route"
           routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: true }"
-          #rla="routerLinkActive"
         >
           <i class="icon icon-common {{ item.icon }}" aria-hidden="true"></i>
           <span>{{ item.label }}</span>
         </a>
-        @if (item.sections?.length && rla.isActive) {
-          <ul class="side-nav-sections">
-            @for (section of item.sections; track section.fragment) {
-              <li>
-                <a
-                  class="side-nav-section-link"
-                  [routerLink]="item.route"
-                  [fragment]="section.fragment"
-                  (click)="scrollToSection(section.fragment)"
-                >
-                  {{ section.label }}
-                </a>
-              </li>
-            }
-          </ul>
-        }
       </li>
     }
   </ul>

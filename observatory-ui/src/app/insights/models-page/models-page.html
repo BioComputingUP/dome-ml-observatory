@@ -1,7 +1,5 @@
 <div class="band">
   <div class="band-inner">
-    <h1 class="ins-title">Models</h1>
-    <p class="ins-page-lead">The kinds of model AI/ML methods papers report, year by year.</p>
     <div class="stat-pills" [attr.aria-busy]="data() ? null : 'true'">
       <div class="stat-pill">
         <i class="icon icon-common icon-microchip" aria-hidden="true"></i>
@@ -27,7 +25,7 @@
     </div>
 
     @if (data(); as d) {
-      <details class="ins-method">
+      <details class="explainer">
         <summary>How these are counted</summary>
         <p class="ins-note">
           A language model read each paper's title and abstract and described its models using the

@@ -1,0 +1,24 @@
+<nav class="section-nav-floating" [attr.aria-label]="ariaLabel()">
+  <ul class="section-nav-list">
+    @for (s of sections(); track s.id) {
+      <li>
+        <a
+          class="section-nav-link"
+          [href]="'#' + s.id"
+          [class.active]="active() === s.id"
+          [attr.aria-current]="active() === s.id ? 'location' : null"
+          (click)="go($event, s.id)"
+        >
+          <i class="icon icon-common {{ s.icon }}" aria-hidden="true"></i>
+          <span>{{ s.label }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</nav>
+
+<nav class="section-nav-pillbar" [attr.aria-label]="ariaLabel()">
+  @for (s of sections(); track s.id) {
+    <a class="section-nav-pill-link" [href]="'#' + s.id" (click)="go($event, s.id)">{{ s.label }}</a>
+  }
+</nav>

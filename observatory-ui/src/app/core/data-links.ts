@@ -380,12 +380,16 @@ export function recordAssets(record: AiMlRecord): DataLinkAsset[] {
 export function dataLinksNote(record: AiMlRecord): string | null {
   const dl = record.data_links;
   if (!dl?.fetched_at) return null;
-  const date = dl.fetched_at.slice(0, 10);
-  const sources = dl.sources?.includes('ebisearch') ? 'Europe PMC and EBI Search' : 'Europe PMC';
-  const total = dl.link_count ?? 0;
-  const base = total
-    ? `${total} ${total === 1 ? 'link' : 'links'} across ${dl.resources.length} ${dl.resources.length === 1 ? 'resource' : 'resources'}, from ${sources} on ${date}.`
-    : `${sources} recorded no data links for this paper as of ${date}.`;
+  const date = new Date(`${dl.fetched_at.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+  const both = dl.sources?.includes('ebisearch');
+  const sources = both ? 'Europe PMC and EBI Search' : 'Europe PMC';
+  if (!(dl.link_count ?? 0)) return `${sources} recorded no data links for this paper as of ${date}.`;
+  const base = `${both ? 'Sources' : 'Source'}: ${sources}, ${date}.`;
   return dl.truncated
     ? `${base} Only the first links per resource are stored here; the sources list them all.`
     : base;

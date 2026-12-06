@@ -77,17 +77,8 @@ export function articleSources(record: AiMlRecord): ArticleSource[] {
     });
   }
 
-  if (ids.pmid) {
-    sources.push({
-      label: 'PubMed',
-      explainer: 'The MEDLINE record, MeSH indexing and related articles.',
-      url: `https://pubmed.ncbi.nlm.nih.gov/${ids.pmid}/`,
-      idLabel: 'PMID',
-      idValue: ids.pmid,
-      logo: 'assets/img/pubmed-logo.svg',
-      icon: 'icon-search',
-    });
-  }
+  // No PubMed link: Europe PMC shows the same record, so it was a second link to one page.
+
 
   if (ids.pmcid) {
     sources.push({

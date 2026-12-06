@@ -1,0 +1,93 @@
+// The same rail as SideNav (shared/side-nav/side-nav.scss), for a page's own sections.
+.section-nav-floating {
+  width: var(--rail-w, 240px);
+  position: sticky;
+  top: var(--space-4);
+  max-height: calc(100vh - var(--space-6));
+  overflow-y: auto;
+  z-index: 2;
+  background-color: #ffffff;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-4) var(--space-3);
+
+  @media (max-width: 991px) {
+    display: none;
+  }
+}
+
+.section-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.section-nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--observatory-primary);
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+  line-height: 1.3;
+  transition: all 0.2s ease;
+
+  i {
+    flex-shrink: 0;
+    width: 1.1em;
+    text-align: center;
+    color: var(--observatory-accent);
+  }
+
+  &:hover {
+    background-color: rgba(246, 103, 41, 0.1);
+    color: var(--observatory-accent);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--observatory-accent);
+    outline-offset: 1px;
+  }
+
+  &.active {
+    background-color: var(--observatory-primary);
+    color: #ffffff;
+
+    i {
+      color: #ffffff;
+    }
+  }
+}
+
+.section-nav-pillbar {
+  display: none;
+
+  @media (max-width: 991px) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    background-color: var(--observatory-primary);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-5);
+    padding: var(--space-2);
+  }
+}
+
+.section-nav-pill-link {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  color: #ffffff;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    background-color: rgba(246, 103, 41, 0.2);
+  }
+}

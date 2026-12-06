@@ -21,6 +21,9 @@ const PRIMARY = '16, 51, 68';
 const ACCENT = '246, 103, 41';
 /** Two nodes closer than this are joined by a line. */
 const LINK = 150;
+/** Elements over which the cursor does not disturb the network: the hero's text and controls. */
+const CALM_OVER = 'a, button, input, textarea, select, label, form, h1, h2, p, li';
+
 /** The cursor lights up and pulls on nodes inside this radius. */
 const REACH = 190;
 /** One node per this many square pixels, up to MAX_NODES. */
@@ -108,14 +111,20 @@ export class HeroNetwork {
       if (!still && this.frame === 0) this.frame = requestAnimationFrame(tick);
     };
 
-    const onMove = (event: PointerEvent): void => {
-      if (event.pointerType === 'touch') return;
-      const rect = canvas.getBoundingClientRect();
-      this.pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-      if (still) this.draw(ctx);
-    };
     const onLeave = (): void => {
       this.pointer = null;
+      if (still) this.draw(ctx);
+    };
+    const onMove = (event: PointerEvent): void => {
+      if (event.pointerType === 'touch') return;
+      // Over the hero's own text and controls the network leaves the pointer alone: nodes pulled
+      // in under "Browse all papers" or the search box bunched up and made them hard to read.
+      if ((event.target as Element | null)?.closest?.(CALM_OVER)) {
+        onLeave();
+        return;
+      }
+      const rect = canvas.getBoundingClientRect();
+      this.pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
       if (still) this.draw(ctx);
     };
 

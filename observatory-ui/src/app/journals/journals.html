@@ -269,6 +269,8 @@
           </div>
         </div>
         @if (corpus(); as c) {
+          <details class="explainer">
+          <summary>How these are counted</summary>
           <p class="muted footnote footnote-wide">
             {{ c.positive | number }} of Observatory's
             {{ c.positive + c.withoutJournal.positive | number }} AI/ML methods papers carry a
@@ -281,6 +283,7 @@
               {{ c.totalsAsOf.pdateThrough }}, the date the corpus was fetched to.
             }
           </p>
+          </details>
         }
       </div>
     </div>

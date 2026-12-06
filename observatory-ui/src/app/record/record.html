@@ -231,12 +231,15 @@
             <span class="icon-badge"><i class="icon icon-common icon-sitemap" aria-hidden="true"></i></span>
             <h2>Linked data and code</h2>
           </div>
-          <p class="section-note">
-            Datasets, code and other resources this paper cites, or that record this paper. Europe
-            PMC finds them in the article text and its supplementary files; EBI Search adds entries
-            in databases that name the paper. The <a routerLink="/data">Data page</a> shows which
-            resources AI/ML methods papers link to most.
-          </p>
+          <details class="explainer section-explainer">
+            <summary>Where these links come from</summary>
+            <p>
+              Datasets, code and other resources this paper cites, or that record this paper. Europe
+              PMC finds them in the article text and its supplementary files; EBI Search adds entries
+              in databases that name the paper. The <a routerLink="/data">Data page</a> shows which
+              resources AI/ML methods papers link to most.
+            </p>
+          </details>
           @if (assetGroups().length) {
             @for (group of assetGroups(); track group.group) {
               <section class="asset-group">

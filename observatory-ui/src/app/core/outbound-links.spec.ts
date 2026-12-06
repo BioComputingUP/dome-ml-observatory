@@ -18,7 +18,8 @@ describe('articleSources', () => {
   it('builds the live-verified URL templates', () => {
     const byLabel = Object.fromEntries(articleSources(record()).map((s) => [s.label, s.url]));
     expect(byLabel['Europe PMC']).toBe('https://europepmc.org/article/MED/19964568');
-    expect(byLabel['PubMed']).toBe('https://pubmed.ncbi.nlm.nih.gov/19964568/');
+    // No PubMed link: Europe PMC shows the same record.
+    expect(byLabel['PubMed']).toBeUndefined();
     // Canonical PMC host -- the www.ncbi.nlm.nih.gov/pmc/articles form 301-redirects here.
     expect(byLabel['PMC full text']).toBe('https://pmc.ncbi.nlm.nih.gov/articles/PMC4013747/');
     expect(byLabel['Publisher']).toBe('https://doi.org/10.1109/iembs.2009.5333926');
@@ -61,8 +62,6 @@ describe('articleSources', () => {
     const epmc = articleSources(preprint).find((s) => s.label === 'Europe PMC');
     expect(epmc?.url).toBe('https://europepmc.org/article/PPR/PPR18364');
     expect([epmc?.idLabel, epmc?.idValue]).toEqual(['Europe PMC ID', 'PPR18364']);
-    // PubMed is still reached by the PMID
-    expect(articleSources(preprint).map((s) => s.label)).toContain('PubMed');
   });
 
   it('keeps the PMID label for a MEDLINE record whose identity is stored', () => {

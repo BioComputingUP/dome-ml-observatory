@@ -521,3 +521,13 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
+
+// The collapsed note under the linked-data heading.
+.section-explainer {
+  margin: 0 0 var(--space-4);
+
+  > p {
+    max-width: 70ch;
+    color: var(--status-neutral);
+  }
+}

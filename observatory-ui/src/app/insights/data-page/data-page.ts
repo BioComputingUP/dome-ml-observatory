@@ -40,6 +40,14 @@ const BADGE: Record<DesignationKey, string> = {
   elixir_edd: 'ELIXIR DD',
   gcbr: 'GCBR',
 };
+/** Each designation's official logo, self-hosted (sources: EMBL-EBI; ELIXIR's elixir-europe
+ *  GitHub; the Global Biodata Coalition's GCBR page). Both ELIXIR designations use ELIXIR's. */
+const DESIGNATION_LOGO: Record<DesignationKey, string> = {
+  embl_ebi: 'assets/img/embl-ebi-logo.svg',
+  elixir_cdr: 'assets/img/elixir-logo.svg',
+  elixir_edd: 'assets/img/elixir-logo.svg',
+  gcbr: 'assets/img/gcbr-logo.svg',
+};
 const DESIGNATIONS = Object.keys(DESIGNATION_SHORT) as DesignationKey[];
 
 /** Plain names for the kinds the page leaves out. */
@@ -145,6 +153,7 @@ export class DataPage {
       return {
         key,
         label: DESIGNATION_SHORT[key],
+        logo: DESIGNATION_LOGO[key],
         pending: summary?.status === 'pending',
         papers: summary?.papers ?? 0,
         resources: summary?.resources ?? 0,
