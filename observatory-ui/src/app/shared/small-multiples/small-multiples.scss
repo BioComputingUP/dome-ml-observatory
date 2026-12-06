@@ -33,9 +33,8 @@
   font-weight: 700;
   font-size: var(--font-size-sm);
   color: var(--observatory-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  // Long resource and family names wrap rather than being cut off.
+  overflow-wrap: anywhere;
 }
 
 a.panel-title:hover {

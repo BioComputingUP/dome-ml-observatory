@@ -49,13 +49,14 @@
               [class.picked]="picked() === n.key"
               [routerLink]="link.path"
               [queryParams]="link.queryParams"
+              [title]="n.label"
               (pointerenter)="picked.set(n.key)"
               (focus)="picked.set(n.key)"
               (blur)="picked.set(null)"
               >{{ n.label }}</a
             >
           } @else {
-            <button type="button" class="bump-name" [class.picked]="picked() === n.key" (click)="picked.set(n.key)" (focus)="picked.set(n.key)">
+            <button type="button" class="bump-name" [title]="n.label" [class.picked]="picked() === n.key" (click)="picked.set(n.key)" (focus)="picked.set(n.key)">
               {{ n.label }}
             </button>
           }
@@ -68,7 +69,7 @@
     @if (readout(); as text) {
       {{ text }}
     } @else {
-      <span class="viz-muted-text">Point at or tab to a name to follow its line.</span>
+      <span class="viz-muted-text">Hover over or tab to a name to highlight its line.</span>
     }
   </p>
 

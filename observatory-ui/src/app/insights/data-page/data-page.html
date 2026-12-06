@@ -29,11 +29,12 @@
 
     @if (data(); as d) {
       <p class="ins-note">
-        A paper counts here when it links at least one data resource: an accession number Europe
-        PMC found in its text, or an entry in an EMBL-EBI database that cites it. Links to
-        {{ excludedText() }} are left out. So is the BioStudies record Europe PMC keeps of every PMC
-        article's supplementary files, which {{ d.scope.derivedBioStudies | number }} AI/ML methods
-        papers have. A BioStudies study a paper links to in its own right still counts.
+        A paper is counted here if it links at least one data resource. The link is either an
+        accession number Europe PMC found in its text, or an entry in an EMBL-EBI database that
+        cites the paper. Links to {{ excludedText() }} are not counted. Neither is the BioStudies
+        record Europe PMC keeps of each PMC article's supplementary files, which
+        {{ d.scope.derivedBioStudies | number }} AI/ML methods papers have. A BioStudies study that
+        a paper links to directly does count.
       </p>
     }
   </div>
@@ -65,12 +66,12 @@
               type="button"
               class="ins-chip"
               [class.active]="tag() === des.key"
-              [attr.aria-pressed]="tag() === des.key"
-              [disabled]="des.pending"
-              [attr.title]="des.pending ? 'This list has not been added yet' : null"
+              [attr.aria-pressed]="tag() === des.key" [disabled]="des.pending"
+              [attr.title]="des.pending ? 'This list is not available yet' : null"
               (click)="setTag(des.key)"
             >
-              {{ des.label }}@if (des.pending) {<span class="ins-chip-note"> (list pending)</span>}
+              {{ des.label }}@if (des.pending) {<span class="ins-chip-note"> (not available
+              yet)</span>}
             </button>
           }
         </div>
@@ -78,7 +79,7 @@
           <label>
             <span>ELIXIR Node</span>
             <select [disabled]="nodesPending()" (change)="setNode($any($event.target).value)">
-              <option value="" [selected]="!node()">{{ nodesPending() ? 'List pending' : 'Any Node' }}</option>
+              <option value="" [selected]="!node()">{{ nodesPending() ? 'Not available yet' : 'Any Node' }}</option>
               @for (n of d.nodes; track n.code) {
                 <option [value]="n.code" [selected]="node() === n.code" [disabled]="!n.resources">
                   {{ n.name }} ({{ n.resources }})
@@ -192,9 +193,9 @@
     <div class="band-inner">
       <h2 id="top-h">Most linked resources</h2>
       <p class="ins-lead">
-        Papers linking each resource, split by how the link was found. Deposited means the resource
-        holds a record submitted with the paper or citing it; mentioned means an accession number
-        appears in the paper's text. Pick a resource for its own figures.
+        Papers linking each resource, split by how the link was found. Deposited: the resource holds
+        a record submitted with the paper, or one that cites it. Mentioned: the paper's text
+        includes an accession number. Select a resource to see its own figures.
       </p>
       @if (bars().length) {
         <app-ranked-bars [rows]="bars()" [segmentLegend]="linkKinds" caption="AI/ML methods papers linking each data resource." />
@@ -259,8 +260,8 @@
       <div>
         <h2 id="res-models-h">Resources and models</h2>
         <p class="ins-lead">
-          Which kinds of model are built on which resources. Covers the
-          {{ d.scope.enrichedLinking | number }} linking papers that have model details; the colour
+          Which model families are used with which resources, among the
+          {{ d.scope.enrichedLinking | number }} linking papers that have model details. The colour
           compares each resource with all of them.
         </p>
         @if (resourceFamilyRows().length) {

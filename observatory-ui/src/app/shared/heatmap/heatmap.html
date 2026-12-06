@@ -12,7 +12,7 @@
         <tr>
           <th scope="col" class="heat-corner"></th>
           @for (col of columns(); track col.key) {
-            <th scope="col" class="heat-col"><span>{{ col.label }}</span></th>
+            <th scope="col" class="heat-col" [title]="col.label"><span>{{ col.label }}</span></th>
           }
         </tr>
       </thead>
@@ -62,7 +62,7 @@
     @if (active(); as a) {
       {{ describe(a.row, a.column, a.cell) }}
     } @else {
-      <span class="viz-muted-text">Point at or tab to a cell for its figures; each opens those papers in Search. Cells with fewer than {{ minCount() }} papers are left uncoloured.</span>
+      <span class="viz-muted-text">Hover over or tab to a cell to see its figures, and select it to open those papers in Search. Cells with fewer than {{ minCount() }} papers are not coloured.</span>
     }
   </p>
 

@@ -19,9 +19,8 @@
         <div class="band-inner">
           <h2>No journal by that name</h2>
           <p class="muted">
-            Nothing in the corpus is published under “{{ journal }}”. Journal names are matched
-            exactly (any of a journal's title variants, or its key); search above to find the
-            exact spelling.
+            No paper in the corpus is published under “{{ journal }}”. The name must match one of
+            the journal's titles exactly, so search above for the spelling.
           </p>
           <button type="button" class="cta-pill cta-pill-accent" (click)="clearJournal()">
             Back to all journals
@@ -36,8 +35,7 @@
           <div role="alert">
             <h2>Temporarily unavailable</h2>
             <p class="muted">
-              The figures for “{{ journal }}” couldn't be loaded just now. The database may be
-              briefly unreachable; please try again shortly.
+              The figures for “{{ journal }}” could not be loaded. Try again in a moment.
             </p>
             <button type="button" class="cta-pill cta-pill-accent" (click)="retry()">
               Try again
@@ -64,9 +62,8 @@
               }
               <p class="muted journal-rank">
                 Ranked <strong>#{{ (result()?.rank | number) ?? '—' }}</strong> of
-                {{ (result()?.rankOf | number) ?? '—' }} journals by AI/ML methods papers —
-                {{ (detailSharePct() | number: '1.0-2') ?? '—' }}% of every AI/ML methods
-                paper Observatory holds.
+                {{ (result()?.rankOf | number) ?? '—' }} journals by number of AI/ML methods papers.
+                It accounts for {{ (detailSharePct() | number: '1.0-2') ?? '—' }}% of all of them.
               </p>
             </div>
             <div class="journal-actions">
@@ -124,7 +121,7 @@
             <div class="stat-pill">
               <div>
                 <span class="stat-pill-value">{{ (result()?.journal?.enriched | number) ?? '—' }}</span>
-                <span class="stat-pill-label">Entries enriched</span>
+                <span class="stat-pill-label">With model details</span>
               </div>
             </div>
           </div>
@@ -183,7 +180,7 @@
               }
             } @else {
               <p class="muted">
-                Too few years of data to plot a trend: this journal has records in a single year.
+                All of this journal's papers are from one year, so there is no trend to plot.
               </p>
             }
           } @else {
@@ -350,7 +347,7 @@
           <div role="alert">
             <h3 class="h5">Temporarily unavailable</h3>
             <p class="muted">
-              The ranking couldn't be loaded just now. The database may be briefly unreachable.
+              The ranking could not be loaded. Try again in a moment.
             </p>
             <button type="button" class="cta-pill cta-pill-accent" (click)="retry()">
               Try again
@@ -368,7 +365,7 @@
         } @else {
           @if (listError()) {
             <p class="muted refresh-note" role="alert">
-              Couldn't refresh just now, so this is the previous ranking.
+              Could not refresh, so this is the previous ranking.
               <button type="button" class="link-button" (click)="retry()">Try again</button>
             </p>
           }
@@ -384,7 +381,7 @@
                   <th scope="col" class="col-share">Share of screened</th>
                   <th scope="col" class="col-num">Published</th>
                   <th scope="col" class="col-share">Share of output</th>
-                  <th scope="col" class="col-num">Entries enriched</th>
+                  <th scope="col" class="col-num">With model details</th>
                 </tr>
               </thead>
               <tbody>

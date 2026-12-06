@@ -145,7 +145,7 @@ describe('Data page', () => {
     const { el } = await loaded();
     expect(el.querySelector('.stat-pill-value')?.textContent?.trim()).toBe('120');
     expect(el.textContent).toContain('12%');
-    expect(el.textContent).toContain('code hosts and software registries are left out');
+    expect(el.textContent).toContain('code hosts and software registries are not counted');
     expect(el.textContent).toContain('300 AI/ML methods');
   });
 
@@ -154,7 +154,7 @@ describe('Data page', () => {
     const chips = [...el.querySelectorAll<HTMLButtonElement>('.ins-chip')];
     const cdr = chips.find((c) => c.textContent?.includes('Core Data Resource'))!;
     expect(cdr.disabled).toBe(true);
-    expect(cdr.textContent).toContain('list pending');
+    expect(cdr.textContent).toContain('not available yet');
     expect(chips.find((c) => c.textContent?.includes('EMBL-EBI'))!.disabled).toBe(false);
   });
 
