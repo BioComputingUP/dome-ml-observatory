@@ -192,6 +192,7 @@ search starts from the AI/ML positives rather than the whole screened corpus, wo
 - [`AGENTS.md`](AGENTS.md) — working conventions, and a record of the things that have gone wrong
   before. Read it before changing code, whether you are a person or an AI coding agent.
 - [`CITATION.cff`](CITATION.cff) — how to cite this.
-- [`LICENSE.md`](LICENSE.md) — CC BY 4.0 on the classification/enrichment layer this project adds.
-  The underlying bibliographic metadata and abstracts come largely from Europe PMC and keep their
-  own terms; full text is linked, never hosted.
+- [`LICENSE`](LICENSE) — MIT on the source code.
+- [`LICENSING.md`](LICENSING.md) — CC BY 4.0 on the classification/enrichment layer this project
+  adds, and how the two licences divide the repository. The underlying bibliographic metadata and
+  abstracts come largely from Europe PMC and keep their own terms; full text is linked, never hosted.

@@ -231,8 +231,9 @@ this repo.
 
 ## Contribution Licensing
 By contributing to this project, you agree that your contributions will be licensed under the
-project's **CC-BY-4.0** license (see [`LICENSE.md`](LICENSE.md)). All contributed content must
-respect the copyrights and intellectual property of others.
+project's licences: code under the **MIT** license (see [`LICENSE`](LICENSE)), and data, schema,
+vocabularies and documentation under **CC BY 4.0** (see [`LICENSING.md`](LICENSING.md)). All
+contributed content must respect the copyrights and intellectual property of others.
 
 ---
 

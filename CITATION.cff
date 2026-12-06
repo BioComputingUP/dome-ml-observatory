@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use DOME Observatory, please cite the accompanying preprint, which will be posted on
   arXiv. It is still in preparation, so check back for a preferred-citation entry in this file before
-  submitting. Until then, cite the software as below, and cite Europe PMC alongside it (see LICENSE.md)."
+  submitting. Until then, cite the software as below, and cite Europe PMC alongside it (see LICENSING.md)."
 authors:
   - family-names: Farrell
     given-names: Gavin
@@ -11,3 +11,4 @@ version: 0.1.0
 date-released: 2026-08-31
 url: "https://observatory.dome-ml.org/"
 repository-code: "https://github.com/BioComputingUP/dome-ml-observatory"
+license: MIT

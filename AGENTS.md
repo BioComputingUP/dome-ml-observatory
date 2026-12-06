@@ -364,7 +364,7 @@ host are not.
   endpoint that owns the figure) and show '—' until it answers; there is no `CORPUS_STATS`-style
   fallback in `observatory-ui`; a figure scoped to a subset says so in its label, not only in a
   footnote. What cannot be live -- a dated measurement in a comment, the Swagger `example`, the
-  rounded figures in `README.md` and `LICENSE.md` -- is dated and marked `corpus-figures`, which
+  rounded figures in `README.md` and `LICENSING.md` -- is dated and marked `corpus-figures`, which
   the sister repository's refresh-cycle greps for after every load. Committed releases
   (`metadata/releases/`, `schema/releases/`) are snapshots by design and stay as they are.
 - **`dist/` (in any app) is gitignored and must stay that way** — it's a build artifact, not

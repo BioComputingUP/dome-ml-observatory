@@ -19,8 +19,15 @@ you give appropriate credit. Full text: https://creativecommons.org/licenses/by/
 Summary: https://creativecommons.org/licenses/by/4.0/
 
 This covers the **data and documentation**. Creative Commons licences are not intended for
-software, so CC BY 4.0 is not asserted over the application source code in this repository; no
-separate code licence has been declared yet.
+software, so CC BY 4.0 is not asserted over the source code, which has its own licence.
+
+## The source code: MIT
+
+The source code in this repository (`observatory-ui/`, `observatory-ws/`, `offline-database/`, the
+scripts under `schema/`, and the build and deployment files) is licensed under the **MIT License**:
+see [`LICENSE`](LICENSE). That file holds the MIT text alone, so that GitHub and other tools that
+read a repository's licence report it correctly; this file explains how the two licences divide the
+repository.
 
 ## What DOME Observatory does *not* license: the underlying publication data
 
