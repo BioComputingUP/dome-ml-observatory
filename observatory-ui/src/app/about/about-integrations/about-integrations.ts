@@ -148,7 +148,7 @@ const INTEGRATIONS: Integration[] = [
     status: 'live',
     protocol: 'Web link and deposit',
     what: 'The research data archive run by CERN. It holds deposits from individual papers and the Observatory’s corpus releases.',
-    how: 'Each corpus release is a new version of one Zenodo record, with the records, a checksum file and the schema. One DOI always points to the latest version. A paper’s own Zenodo deposits appear in its data links.',
+    how: 'Each corpus release is a new version of one Zenodo record, with the records, the journal totals, a checksum file, the schema and the vocabularies. One DOI always points to the latest version. A paper’s own Zenodo deposits appear in its data links.',
     benefit: 'Permanent, citable copies of the data.',
     logo: 'assets/img/zenodo-logo.svg',
   },

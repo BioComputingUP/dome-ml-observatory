@@ -63,8 +63,8 @@ export class DownloadBulk {
   readonly embargoed = new Date().toISOString().slice(0, 10) < ZENODO_EMBARGO_UNTIL;
 
   constructor() {
-    // The corpus catalogue does not name ZENODO_DOI yet: the sister repository's
-    // build_release_metadata.py adds the Zenodo version as a distribution in a later release.
+    // From the 2026-12 release the corpus catalogue names the month's Zenodo version and carries
+    // ZENODO_DOI on the series (the sister repository's build_release_metadata.py --zenodo-doi).
     embedCorpusCatalog();
   }
 }
