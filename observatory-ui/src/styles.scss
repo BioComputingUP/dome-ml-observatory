@@ -446,6 +446,7 @@ a.card:hover {
   background-color: var(--surface-card);
   border: 2px solid var(--border-strong);
   border-radius: var(--radius-pill);
+  overflow: hidden; // clip the input (and any autofill fill) to the pill, as .hero-search-field does
   box-shadow: inset 0 1px 2px rgba(16, 51, 68, 0.06);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
@@ -482,6 +483,15 @@ a.card:hover {
   // rather than lingering until the first character is typed.
   &:focus::placeholder {
     color: transparent;
+  }
+
+  // Chrome paints autofilled inputs light blue; keep the field's own card colour instead.
+  &:-webkit-autofill,
+  &:-webkit-autofill:hover,
+  &:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px var(--surface-card) inset;
+    -webkit-text-fill-color: var(--observatory-primary);
+    caret-color: var(--observatory-primary);
   }
 
   &:focus-visible {
