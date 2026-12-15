@@ -1,6 +1,51 @@
 [
   {
     "type": "event",
+    "date": "January 29, 2027",
+    "title": "DOME & OSAI Featured as Criteria for the FAIR for AI Badge Workshop",
+    "description": "The DOME Recommendations for ML validation and the Open and Sustainable AI (OSAI) guidelines are among the frameworks the draft badge criteria are drawn from at the workshop \"Transparent, reproducible and reusable research software and ML/AI models? Where's my pitchfork?\". Co-organised by TU Delft Library, 4TU.ResearchData and the KU Leuven RDM Competence Center as part of EU Open Source Week, the hands-on day (29 January 2027, Leuven) tests the Enabling FAIR for AI project's graded badge for software, model and data documentation. Free to attend; registration closes 21 January.",
+    "link": "https://www.kuleuven.be/rdm/en/training/events/transparent-reproducible-and-reusable-research-software-and-ml-ai-models",
+    "linkText": "Event details & registration",
+    "linkIcon": "icon-external-link-alt",
+    "tags": [
+      "Workshop",
+      "DOME",
+      "OSAI",
+      "FAIR",
+      "KU Leuven"
+    ]
+  },
+  {
+    "type": "news",
+    "date": "September 23, 2026",
+    "title": "DOME & OSAI Tutorial Published: Publishing Reusable AI/ML Models in the Life Sciences",
+    "description": "The materials from the MAQC 2026 Technical Tutorial P06 are now openly available on Zenodo (CC BY-SA 4.0). The tutorial covers the DOME Recommendations, the DOME Registry, DOME Copilot, the Open and Sustainable AI (OSAI) recommendations and agentic AI skills, with hands-on routes to produce a DOME transparency report using the DOME Wizard, DOME Copilot or the DOME Agent Skill.",
+    "link": "https://doi.org/10.5281/zenodo.22900624",
+    "linkText": "View on Zenodo",
+    "linkIcon": "icon-external-link-alt",
+    "tags": [
+      "Tutorial",
+      "Training",
+      "DOME",
+      "Zenodo"
+    ]
+  },
+  {
+    "type": "event",
+    "date": "September 23, 2026",
+    "title": "DOME Tutorial at MAQC 2026, Brescia",
+    "description": "Gavin Farrell led Technical Tutorial P06, \"Publishing Reusable AI/ML Models in the Life Sciences\", at the MAQC Society 2026 Annual Meeting (Precision in a Complex World, 22–26 September 2026, University of Brescia, Italy). Participants learned about DOME and OSAI and produced DOME transparency reports hands-on.",
+    "link": "https://themaqc.org/conferences/",
+    "linkText": "Visit MAQC 2026",
+    "linkIcon": "icon-external-link-alt",
+    "tags": [
+      "Tutorial",
+      "MAQC",
+      "DOME"
+    ]
+  },
+  {
+    "type": "event",
     "date": "March 20, 2026",
     "title": "OpenPharma DOME & OSAI talk",
     "description": "This session with OpenPharma will focus on engaging industry partners within the open science ecosystem for Artificial Intelligence. The talk will highlight best practices and resources provided by the DOME and OSAI initiatives, demonstrating how they can be leveraged to enhance transparency and reproducibility in pharmaceutical AI research.",
