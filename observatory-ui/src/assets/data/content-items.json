@@ -17,6 +17,22 @@
   },
   {
     "type": "news",
+    "date": "October 2026",
+    "title": "Gavin Farrell Selected for the RAISE Life Sciences AI in Science Working Group",
+    "description": "Gavin Farrell (University of Padova) has been selected as an expert in the Life Sciences AI in Science Working Group (AISWG) of RAISE, the Resource for AI Science in Europe, set up under the Horizon Europe SCIANCE project. He represents the DOME ecosystem, including the DOME Registry and OSAI.",
+    "link": "https://raise4science.eu/workinggroup/life-sciences/",
+    "linkText": "View the working group",
+    "linkIcon": "icon-external-link-alt",
+    "tags": [
+      "RAISE",
+      "SCIANCE",
+      "Working Group",
+      "DOME",
+      "OSAI"
+    ]
+  },
+  {
+    "type": "news",
     "date": "September 23, 2026",
     "title": "DOME & OSAI Tutorial Published: Publishing Reusable AI/ML Models in the Life Sciences",
     "description": "The materials from the MAQC 2026 Technical Tutorial P06 are now openly available on Zenodo (CC BY-SA 4.0). The tutorial covers the DOME Recommendations, the DOME Registry, DOME Copilot, the Open and Sustainable AI (OSAI) recommendations and agentic AI skills, with hands-on routes to produce a DOME transparency report using the DOME Wizard, DOME Copilot or the DOME Agent Skill.",
