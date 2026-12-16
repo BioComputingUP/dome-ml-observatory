@@ -7,10 +7,10 @@ import { Observable, Subject, catchError, debounceTime, distinctUntilChanged, of
  *
  * Two modes, chosen by whether `searchFn` is set:
  *  - **Local** (the default): filters the static `options` list client-side. Used for the
- *    vocabulary-driven facets (EDAM tier 2/3, model type) -- small, fixed lists that never need a
+ *    vocabulary-driven facets (EDAM tier 2/3) -- small, fixed lists that never need a
  *    network round trip.
  *  - **Remote**: `searchFn` is called (debounced 250ms, cancelling any in-flight request via
- *    switchMap) instead of filtering `options`. Used for journal and MeSH headings -- corpus-wide
+ *    switchMap) instead of filtering `options`. Used for journal, MeSH headings and model type -- corpus-wide
  *    cardinalities in the tens of thousands, served from observatory-ws's /api/facets/:field
  *    in-memory boot cache rather than shipped to the browser as a static list.
  *

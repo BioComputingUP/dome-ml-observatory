@@ -28,6 +28,12 @@ const FIELD_PATHS: Record<string, string> = {
   // biostudies, ...). Mongo's distinct() walks into the array of subdocuments, so nothing here
   // needs to know it is one. Answers empty until the data-links backfill lands.
   data_resource: 'data_links.resources.resource',
+  // Every model type the enrichment wrote, the vocabulary's canonical terms and the free-text
+  // ones alike ("spiking neural P system"). The search page used to offer only the vocabulary's
+  // seed list, so any corpus value outside it could be filtered on by URL but never found by
+  // typing. This is the same path records.query.ts matches `mt` against, so every suggestion
+  // matches at least one positive.
+  model_type: 'content_filters.model_type',
 };
 
 export const ALLOWED_FACET_FIELDS = Object.keys(FIELD_PATHS);
@@ -118,7 +124,9 @@ export class FacetsService implements OnModuleInit {
     try {
       const values = await this.model
         .distinct(path, POSITIVE_FILTER)
-        .maxTimeMS(Math.max(maxTimeMs, 10_000))
+        // Boot-only, so generous: model_type's distinct (~77k values) measured ~10s on the
+        // corpus server on 2026-12-16, right on the old 10s ceiling.
+        .maxTimeMS(Math.max(maxTimeMs, 30_000))
         .exec();
       const cleaned = (values as unknown[])
         .filter((v): v is string => typeof v === 'string' && v.trim() !== '')

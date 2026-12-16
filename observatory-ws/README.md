@@ -27,7 +27,7 @@ service serves the same reference as Swagger UI at
 | `GET /api/sitemap`, `/api/sitemaps/pages`, `/api/sitemaps/records/:n` | Sitemap index, the site's pages, and positive record pages 50,000 at a time. Public at `/sitemap.xml`, `/sitemaps/pages.xml` and `/sitemaps/records-<n>.xml` through nginx. |
 | `GET`, `POST /api/oai` | OAI-PMH 2.0 over the positives in Dublin Core (`oai_dc`), datestamped by `record_modified`. |
 | `GET /api/stats` | Corpus headline figures and facet counts. Cached 24 h. |
-| `GET /api/facets/:field` | Typeahead for `journal`, `preprint_server`, `mesh_headings`, `pub_types`, `license`, `data_resource`. Served from an in-memory cache — no database round trip. |
+| `GET /api/facets/:field` | Typeahead for `journal`, `preprint_server`, `mesh_headings`, `pub_types`, `license`, `data_resource`, `model_type`. Served from an in-memory cache — no database round trip. |
 | `GET /api/journals` | Journals ranked by AI/ML methods-paper count or share. |
 | `GET /api/journals/detail?journal=` | One journal: totals, year series, rank. |
 | `GET /api/insights/models[?journal=]` | Model families, paradigms, model use and model types by year; journal and domain profiles by family. Enriched papers only. |

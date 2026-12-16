@@ -82,7 +82,7 @@ export interface SearchResult {
 /** Facet fields observatory-ws serves a typeahead for -- keeps the string literal in one place
  *  rather than repeated at every call site. Deliberately excludes keywords_author: see
  *  observatory-ws/src/facets/facets.service.ts (hundreds of thousands of distinct values). */
-export type TypeaheadFacetField = 'journal' | 'mesh_headings' | 'pub_types' | 'license';
+export type TypeaheadFacetField = 'journal' | 'mesh_headings' | 'pub_types' | 'license' | 'model_type';
 
 const FACET_TYPEAHEAD_LIMIT = 20;
 

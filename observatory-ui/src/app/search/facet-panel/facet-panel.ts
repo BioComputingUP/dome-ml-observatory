@@ -36,6 +36,9 @@ export class FacetPanel {
    *  lookup (RecordsService.facetValues) instead, passed down from the parent search page. */
   readonly journalSearch = input<((q: string) => Observable<string[]>) | null>(null);
   readonly meshSearch = input<((q: string) => Observable<string[]>) | null>(null);
+  /** Corpus-wide model types from /api/facets/model_type. When unset (tests, or a host page
+   *  that doesn't pass it) the box falls back to the vocabulary's seed list below. */
+  readonly modelTypeSearch = input<((q: string) => Observable<string[]>) | null>(null);
 
   readonly filtersChange = output<Partial<SearchFilters>>();
 

@@ -30,7 +30,7 @@ export class FacetsController {
   @ApiOperation({
     summary:
       'Typeahead suggestions for a facet field. Allowed fields: journal, preprint_server, ' +
-      'mesh_headings, pub_types, license, data_resource. keywords_author is deliberately not ' +
+      'mesh_headings, pub_types, license, data_resource, model_type. keywords_author is deliberately not ' +
       'offered -- see /api for why.',
   })
   @ApiOkResponse({ type: [String] })

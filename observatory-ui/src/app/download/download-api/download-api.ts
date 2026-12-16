@@ -162,7 +162,7 @@ export class DownloadApi {
       {
         method: 'GET',
         path: '/api/facets/:field',
-        summary: 'Suggestions for a filter field, as used by the Search page’s type-ahead boxes. The fields are journal, preprint_server, mesh_headings, pub_types, license and data_resource. Author keywords are left out because there are hundreds of thousands of them.',
+        summary: 'Suggestions for a filter field, as used by the Search page’s type-ahead boxes. The fields are journal, preprint_server, mesh_headings, pub_types, license, data_resource and model_type. Author keywords are left out because there are hundreds of thousands of them.',
         params: [
           { name: 'q', type: 'string', note: 'Substring to filter suggestions by, case-insensitive.' },
           { name: 'limit', type: 'integer', note: 'Most suggestions to return. Defaults to 20.' },

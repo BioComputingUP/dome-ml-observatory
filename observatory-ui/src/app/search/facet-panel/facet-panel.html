@@ -273,6 +273,7 @@
       label="Model type"
       placeholder="Search model types…"
       [options]="modelTypes()"
+      [searchFn]="modelTypeSearch()"
       [selected]="filters().modelType ?? []"
       [displayFn]="modelTypeLabel"
       (selectionChange)="setList('modelType', $event)"

@@ -218,6 +218,7 @@ export class Search {
    *  query observatory-ws's /api/facets/:field cache live instead. */
   readonly journalSearch = (q: string) => this.records.facetValues('journal', q);
   readonly meshSearch = (q: string) => this.records.facetValues('mesh_headings', q);
+  readonly modelTypeSearch = (q: string) => this.records.facetValues('model_type', q);
 
   readonly activeCount = computed(() => activeFilterCount(this.filters()));
   readonly facetsOpen = signal(false);
