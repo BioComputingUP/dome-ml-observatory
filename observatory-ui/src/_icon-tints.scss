@@ -1,0 +1,55 @@
+// A colour for an icon only where the colour is part of what it shows: a gold lock, a yellow
+// pencil, a green tick, a red calendar, a brown book. --icon-on-dark is for navy grounds,
+// --icon-on-light for white and pale ones, and each clears 3 to 1, the minimum for an icon, on
+// every ground in use, hover tints included.
+//
+// The rule that draws an icon picks one and names its fallback, as in
+// `color: var(--icon-on-light, var(--observatory-primary))`. Every icon not listed here takes
+// that fallback: white on navy, navy on pale. Keep it that way. Light blue, violet, teal and grey
+// icons were tried and turned down, as were coloured icons in the side menus and the footer.
+// Never put a tint on the orange, where all of them fall to about 2 to 1: icons there stay white.
+//
+// DOME Registry and DOME Copilot keep the same short list.
+
+// Gold and yellow: keys, locks, bells, prizes, scales, lamps, pencils and warnings
+.icon-key,
+.icon-lock,
+.icon-bell,
+.icon-trophy,
+.icon-balance-scale,
+.icon-lightbulb,
+.icon-edit,
+.icon-pencil-alt,
+.icon-file-signature,
+.icon-exclamation-triangle {
+  --icon-on-dark: #ffd058;
+  --icon-on-light: #a87700;
+}
+
+// Green: done and growing
+.icon-check,
+.icon-check-circle,
+.icon-calendar-check,
+.icon-leaf {
+  --icon-on-dark: #86e3ab;
+  --icon-on-light: #1f9150;
+}
+
+// Red: calendars, targets, lifebuoys, hearts and stops
+.icon-calendar,
+.icon-bullseye,
+.icon-support,
+.icon-youtube,
+.icon-heartbeat,
+.icon-ban {
+  --icon-on-dark: #ffab9d;
+  --icon-on-light: #d63a26;
+}
+
+// Brown: books and boxes
+.icon-book,
+.icon-publication,
+.icon-archive {
+  --icon-on-dark: #f2c79c;
+  --icon-on-light: #a35c24;
+}

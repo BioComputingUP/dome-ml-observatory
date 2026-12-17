@@ -47,7 +47,7 @@ ul {
 }
 
 .section-icon {
-  color: var(--observatory-accent);
+  color: var(--icon-on-light, var(--observatory-primary));
   font-size: 0.9em;
 }
 

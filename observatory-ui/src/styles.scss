@@ -8,6 +8,7 @@
 );
 @use 'fonts';
 @use 'ebi-icons';
+@use 'icon-tints';
 @use 'skeleton';
 @use 'viz';
 @use 'insights';
@@ -368,7 +369,7 @@ app-section-nav {
 // A card that is itself a link opts out of the global `a:hover { color: accent }` above. That
 // rule repaints every descendant without an explicit colour of its own, so hovering a whole-card
 // link turned its body copy orange and made it hard to read. The border, the lift, the icon-badge
-// flip and the CTA arrow already signal the affordance clearly enough on their own.
+// ring and the CTA arrow already signal the affordance clearly enough on their own.
 a.card,
 a.card:hover {
   color: inherit;
@@ -394,25 +395,22 @@ a.card:hover {
   width: 48px;
   height: 48px;
   border-radius: var(--radius-md);
-  background-color: var(--status-neutral-bg);
-  color: var(--observatory-primary);
+  // Navy, so that each icon shows in its own colour (_icon-tints.scss). White and gold cannot be
+  // seen on a pale square.
+  background-color: var(--observatory-primary);
+  color: #ffffff;
   font-size: 1.3rem;
+  transition: box-shadow 0.2s ease;
 
-  .card:hover & {
-    background-color: var(--observatory-accent);
-    color: #ffffff;
+  > .icon {
+    color: var(--icon-on-dark, #ffffff);
   }
-}
 
-// Static badges (About/Download section headers, and the icon on a non-clickable .info-panel)
-// never sit inside a .card, so they could never reach the accent state above and every one read
-// as the same grey-tile/blue-glyph. Tinting them orange gives each section a scannable anchor and
-// matches the accent language the rest of the site already uses for emphasis. Scoped to bands so
-// the badge inside a real hoverable .card keeps its grey-to-orange flip.
-.band .card-header .icon-badge,
-.band .info-panel > .icon-badge {
-  background-color: rgba(246, 103, 41, 0.12);
-  color: var(--observatory-accent-dark);
+  // A ring and not an orange square: no icon colour can be seen on the orange.
+  .card:hover &,
+  .card:focus-visible & {
+    box-shadow: 0 0 0 2px var(--observatory-accent);
+  }
 }
 
 .card-cta {
@@ -599,6 +597,10 @@ a.card:hover {
 .cta-pill-primary {
   background-color: var(--observatory-primary);
 
+  > .icon {
+    color: var(--icon-on-dark, #ffffff);
+  }
+
   &:hover,
   &:focus-visible {
     background-color: var(--observatory-primary-dark);
@@ -629,7 +631,7 @@ a.card:hover {
   > i {
     flex-shrink: 0;
     font-size: 1.4rem;
-    color: var(--observatory-accent);
+    color: var(--icon-on-light, var(--observatory-primary));
   }
 }
 

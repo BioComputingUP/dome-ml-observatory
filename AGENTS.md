@@ -153,6 +153,14 @@ host are not.
   HTML like `line-chart`: no chart library, because the CSP allows nothing third-party. Colours
   come from the `--viz-*` tokens in `styles.scss`, which were checked with the dataviz palette
   validator; add a series colour there, validated, never inline.
+- **Icon colours** live in `observatory-ui/src/_icon-tints.scss`, and only an icon whose colour is
+  part of what it shows has one: a gold lock, a yellow pencil, a green tick, a red calendar, a
+  brown book. Each class sets `--icon-on-dark` (navy grounds) and `--icon-on-light` (pale ones),
+  and the rule that draws the icon picks one and names its fallback, navy on pale and white on
+  navy. Section and card icons sit in navy squares, which get an orange ring under the pointer
+  rather than turning orange. Light blue, violet, teal and grey icons, colours in the side menus,
+  section menus or footer, and any tint on orange were tried and turned down (2026-12-17); white
+  is the only icon colour on orange.
 - `observatory-ui/src/assets/data/content-items.json` — hand-maintained news/event feed consumed
   by the `news` feature. Entries are plain objects (`type`, `date`, `title`, `description`,
   `link`, `linkText`, `linkIcon`, `tags`); follow the existing shape and keep `date` as a

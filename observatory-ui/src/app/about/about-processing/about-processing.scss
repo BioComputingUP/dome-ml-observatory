@@ -15,7 +15,7 @@ h2 {
   margin-bottom: var(--space-4);
 
   i {
-    color: var(--observatory-accent);
+    color: var(--icon-on-light, var(--observatory-primary));
     font-size: 0.85em;
   }
 }
@@ -194,7 +194,7 @@ dt {
   color: var(--observatory-primary);
 
   i {
-    color: var(--observatory-accent);
+    color: var(--icon-on-light, var(--observatory-primary));
     font-size: 0.9em;
   }
 }
@@ -345,7 +345,7 @@ dd {
   i {
     flex-shrink: 0;
     margin-top: 0.2em;
-    color: var(--observatory-accent);
+    color: var(--icon-on-light, var(--observatory-primary));
     font-size: 1.1em;
   }
 }
