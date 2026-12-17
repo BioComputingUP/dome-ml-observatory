@@ -244,10 +244,6 @@
   background-color: rgba(255, 255, 255, 0.1);
   font-size: 1.15rem;
 
-  .metric:not(.headline) & .icon {
-    color: var(--icon-on-dark, #ffffff);
-  }
-
   .metric.headline & {
     background-color: rgba(246, 103, 41, 0.22);
     color: var(--observatory-accent);
@@ -339,18 +335,13 @@
   width: 48px;
   height: 48px;
   border-radius: var(--radius-md);
-  background-color: var(--observatory-primary);
+  background-color: var(--status-neutral-bg);
+  color: var(--observatory-primary);
   font-size: 1.3rem;
-  transition: box-shadow 0.2s ease;
 
-  // As .icon-badge in styles.scss: navy at rest, an orange ring under the pointer.
-  .icon {
-    color: var(--icon-on-dark, #ffffff);
-  }
-
-  .route-card:hover &,
-  .route-card:focus-visible & {
-    box-shadow: 0 0 0 2px var(--observatory-accent);
+  .route-card:hover & {
+    background-color: var(--observatory-accent);
+    color: white;
   }
 }
 

@@ -51,10 +51,6 @@
     text-decoration: none;
     transition: background-color 0.2s ease;
 
-    &:not(.active) .icon {
-      color: var(--icon-on-dark, #ffffff);
-    }
-
     &.active {
       background-color: var(--observatory-accent);
     }

@@ -40,7 +40,7 @@ h2 {
   margin-bottom: var(--space-4);
 
   i {
-    color: var(--icon-on-light, var(--observatory-primary));
+    color: var(--observatory-accent);
     font-size: 0.85em;
   }
 }
@@ -214,7 +214,7 @@ h2 {
     margin: 0 0 var(--space-3);
 
     i {
-      color: var(--icon-on-light, var(--observatory-primary));
+      color: var(--observatory-accent);
       font-size: 0.9em;
     }
   }
