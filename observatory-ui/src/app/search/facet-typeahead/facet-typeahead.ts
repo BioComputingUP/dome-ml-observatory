@@ -31,7 +31,7 @@ function rankLocal(options: string[], q: string): string[] {
   const rank = (o: string): number => {
     const lower = o.toLowerCase();
     if (lower.startsWith(q)) return 0;
-    return lower.split(/[\s(\[-]+/).some((word) => word.startsWith(q)) ? 1 : 2;
+    return lower.split(/[\s([-]+/).some((word) => word.startsWith(q)) ? 1 : 2;
   };
   return options
     .map((o, i) => ({ o, i, r: rank(o) }))
